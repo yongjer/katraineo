@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { MODE_PLAY, type Player, type UiMode } from "../core/constants";
 import type { LogLevel } from "../core/engine";
 import type { Game, StatusLevel } from "../core/game";
+import type { Deck } from "../core/deck";
 import type { Library } from "../core/library";
 import { parseSavedConfig, type AppConfig, type PlayerSetup } from "./config";
 import type { UpdateInfo, UpdateProgress } from "./platform";
@@ -35,7 +36,8 @@ export type DialogKind =
   | "shortcuts"
   | "importurl"
   | "batch"
-  | "progress";
+  | "progress"
+  | "deck";
 
 export type InfoTab = "info" | "details" | "notes" | "human";
 
@@ -134,6 +136,8 @@ export interface State {
   batch: BatchProgress | null;
   /** The analyzed games, once loaded (src/state/library.ts). */
   library: Library | null;
+  /** The mistake deck, once loaded (src/state/deck.ts). */
+  deck: Deck | null;
 }
 
 export const useStore = create<State>(() => ({
@@ -162,6 +166,7 @@ export const useStore = create<State>(() => ({
   activeTab: 0,
   batch: null,
   library: null,
+  deck: null,
 }));
 
 export const get = useStore.getState;

@@ -26,6 +26,7 @@ import {
   loadGame,
   newTab,
   openDialog,
+  startReview,
   pasteSgf,
   playAt,
   redo,
@@ -65,6 +66,8 @@ export const ACTIONS: ShortcutAction[] = [
   { id: "close-tab", label: "gametab:close", group: "file", defaults: ["Mod+W"], run: requestCloseActiveTab },
   { id: "batch", label: "batch:title", group: "file", defaults: [], run: () => openDialog("batch") },
   { id: "progress", label: "progress:title", group: "file", defaults: [], run: () => openDialog("progress") },
+  { id: "deck", label: "deck:title", group: "file", defaults: [], run: () => openDialog("deck") },
+  { id: "review", label: "deck:review-due", group: "file", defaults: [], run: () => void startReview() },
   {
     id: "next-tab",
     label: "gametab:next",

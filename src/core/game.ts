@@ -84,7 +84,14 @@ export class Game {
   constructor(
     private host: GameHost,
     public engine: KataGoEngine | null,
-    opts: { moveTree?: GameNode; newGame?: NewGameSettings; sgfFilename?: string | null; analyzeFast?: boolean } = {},
+    opts: {
+      moveTree?: GameNode;
+      newGame?: NewGameSettings;
+      sgfFilename?: string | null;
+      analyzeFast?: boolean;
+      /** false: ask KataGo about none of the positions yet */
+      analyze?: boolean;
+    } = {},
   ) {
     this.sgfFilename = opts.sgfFilename ?? null;
     if (opts.moveTree) {
@@ -123,7 +130,7 @@ export class Game {
       if (from && byShortcutId.has(from)) byShortcutId.get(from)!.addShortcut(n);
     }
     this.setCurrentNode(this.root);
-    this.analyzeAllNodes(PRIORITY_GAME_ANALYSIS, opts.analyzeFast ?? !opts.moveTree, false);
+    if (opts.analyze ?? true) this.analyzeAllNodes(PRIORITY_GAME_ANALYSIS, opts.analyzeFast ?? !opts.moveTree, false);
   }
 
   // ---------------------------------------------------------------- board state

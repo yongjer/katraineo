@@ -99,17 +99,18 @@ export function stashActiveTab() {
 }
 
 /**
- * Show a game that was just made or opened: in the active tab if that has nothing in it yet (unless `newTab`), or in a
- * new tab. The active tab was stashed (stashActiveTab) before the player setup was changed for the new game, and the
- * engine was told about the game (focusGame) before it was made, so that its analysis comes first.
+ * Show a game that was just made or opened: in the active tab if that has nothing in it yet (unless `newTab`) or if
+ * `replace` (the caller made sure it has nothing unsaved), or in a new tab. The active tab was stashed (stashActiveTab)
+ * before the player setup was changed for the new game, and the engine was told about the game (focusGame) before it
+ * was made, so that its analysis comes first.
  */
-export function showGame(game: Game, mode: UiMode, opts: { newTab?: boolean } = {}) {
+export function showGame(game: Game, mode: UiMode, opts: { newTab?: boolean; replace?: boolean } = {}) {
   const s = get();
   const tabs = s.tabs;
   const players = structuredClone(s.config.ui.players);
   const tab: GameTab = { id: nextTabId++, game, dirty: false, mode, players, lastActive: performance.now() };
   leaveActiveGame();
-  if (s.game && !opts.newTab && activeTabIsEmpty()) {
+  if (s.game && (opts.replace || (!opts.newTab && activeTabIsEmpty()))) {
     getEngine()?.forgetGame(s.game.root);
     set({ tabs: tabs.map((t) => (t.id === s.activeTab ? tab : t)) });
   } else {

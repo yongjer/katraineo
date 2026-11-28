@@ -113,5 +113,17 @@ export {
   setMyNames,
   startBatch,
 } from "./library";
+export {
+  addGameMistakes,
+  backToPosition,
+  gameMistakes,
+  giveUp,
+  loadDeck,
+  nextCard,
+  removeCard,
+  setDeckSettings,
+  startReview,
+} from "./deck";
+export { quizHidesAnalysis, quizOf, type Quiz } from "./quiz";
 export { MAX_TABS, cycleTab, newTab, requestCloseActiveTab, requestCloseTab, switchTab, tabTitle } from "./tabs";
 export { init } from "./lifecycle";

@@ -1850,3 +1850,147 @@ msgstr "best"
 
 msgid "human:katago-pick"
 msgstr "KataGo's choice"
+
+msgid "deck:title"
+msgstr "Mistake deck"
+
+msgid "deck:review-due"
+msgstr "Review the mistake deck"
+
+msgid "deck:hidden"
+msgstr "Hidden until you play your move"
+
+msgid "deck:tab"
+msgstr "Mistake, move {move}"
+
+msgid "deck:added"
+msgstr "Added to the mistake deck: {count}"
+
+msgid "deck:none-due"
+msgstr "Nothing to review now"
+
+msgid "deck:review"
+msgstr "Review {count} now"
+
+msgid "deck:summary"
+msgstr "Positions: {cards} · to review now: {due}"
+
+msgid "deck:empty"
+msgstr "No positions yet. Add the mistakes of an analyzed game below, or let Analyze a folder of games add yours."
+
+msgid "deck:settings"
+msgstr "Settings"
+
+msgid "deck:min-loss"
+msgstr "A mistake loses at least (points)"
+
+msgid "deck:pass-loss"
+msgstr "A move passes if it loses at most (points)"
+
+msgid "deck:per-game"
+msgstr "At most this many per player and game"
+
+msgid "deck:from-game"
+msgstr "From this game"
+
+msgid "deck:not-analyzed"
+msgstr "Analyze the game first: only moves KataGo has analyzed are looked at."
+
+msgid "deck:found"
+msgstr "Mistakes: {count}"
+
+msgid "deck:add"
+msgstr "Add"
+
+msgid "deck:game"
+msgstr "Game"
+
+msgid "deck:move"
+msgstr "Move played"
+
+msgid "deck:lost"
+msgstr "Lost"
+
+msgid "deck:next-review-short"
+msgstr "Next review"
+
+msgid "deck:tries"
+msgstr "Solved"
+
+msgid "deck:move-at"
+msgstr "{move} (move {number})"
+
+msgid "deck:practice"
+msgstr "Practice"
+
+msgid "deck:remove"
+msgstr "Remove from the deck"
+
+msgid "deck:new"
+msgstr "New"
+
+msgid "deck:due-now"
+msgstr "Now"
+
+msgid "deck:in-minutes"
+msgstr "in {count} min"
+
+msgid "deck:in-hours"
+msgstr "in {count} h"
+
+msgid "deck:in-days"
+msgstr "in {count} d"
+
+msgid "deck:source"
+msgstr "{game}, move {move}"
+
+msgid "deck:gave-up"
+msgstr "Answer shown: this position comes back soon."
+
+msgid "deck:best"
+msgstr "{move}: as good as KataGo's best move"
+
+msgid "deck:passed"
+msgstr "{move} loses only {lost} points: passed"
+
+msgid "deck:missed"
+msgstr "{move} loses {lost} points: not quite"
+
+msgid "deck:answer"
+msgstr "In the game {played} lost {lost} points; KataGo's best is {best}."
+
+msgid "deck:next-review"
+msgstr "Next review: {when}."
+
+msgid "deck:find-B"
+msgstr "Black to play: find a better move than in the game"
+
+msgid "deck:find-W"
+msgstr "White to play: find a better move than in the game"
+
+msgid "deck:checking"
+msgstr "{move}: KataGo is checking your move…"
+
+msgid "deck:count"
+msgstr "{index} of {total}"
+
+msgid "deck:give-up"
+msgstr "Show the answer"
+
+msgid "deck:to-position"
+msgstr "Back to the position"
+
+msgid "deck:next"
+msgstr "Next position ({count} left)"
+
+msgid "deck:finish"
+msgstr "Finish"
+
+msgid "batch:deck"
+msgstr "Add my mistakes to the mistake deck"
+
+msgid "batch:deck:hint"
+msgstr "The biggest mistakes of the side you played, by the deck's settings."
+
+msgid "batch:deck:names"
+msgstr "Needs the names you play under: set them in Progress."

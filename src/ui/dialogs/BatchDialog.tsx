@@ -136,6 +136,13 @@ export function BatchDialog() {
               onChange={(e) => edit({ skipAnalyzed: e.target.checked })}
             />
           </Field>
+          <Field label={t("batch:deck")} hint={t(library?.myNames.length ? "batch:deck:hint" : "batch:deck:names")}>
+            <input
+              type="checkbox"
+              checked={settings.addToDeck}
+              onChange={(e) => edit({ addToDeck: e.target.checked })}
+            />
+          </Field>
           {platform.isDesktop && (
             <Field label={t("batch:output")} hint={t("batch:output:hint")}>
               <span className="input-with-browse">

@@ -20,6 +20,7 @@ import { get, log, set, setStatus } from "./appState";
 import { recordRecentFile, rememberPlayerTypes, restorePlayerTypes, updateConfig } from "./configState";
 import { getEngine, host } from "./engineState";
 import { platform } from "./platform";
+import { quizOf } from "./quiz";
 import { anyUnsaved, currentTabs, resolveAllUnsaved, showGame, stashActiveTab, switchTab, tabWithFile } from "./tabs";
 import { openDialog } from "./uiState";
 
@@ -89,6 +90,7 @@ export async function flushAutosave() {
 
 /** The game has changed since it was last saved or loaded. */
 export function markDirty() {
+  if (quizOf(get().game)) return; // a position of the mistake deck is not a record to save
   if (!get().dirty) set({ dirty: true });
   syncWindowTitle(get().game, true);
   scheduleAutosave();

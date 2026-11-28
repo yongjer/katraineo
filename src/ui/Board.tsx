@@ -17,15 +17,23 @@ import { humanProfile, topHumanMoves } from "../core/humanReview";
 import { t, tf } from "../core/i18n";
 import { Move, type Coords } from "../core/move";
 import { formatVisits, varToGrid } from "../core/utils";
-import { addPvToTree, editAt, finishRegionSelect, playAt, useStore } from "../state/store";
+import { addPvToTree, editAt, finishRegionSelect, playAt, quizHidesAnalysis, useStore } from "../state/store";
 import { ContextMenu } from "./ContextMenu";
 import { previewPv, shownMoves, usePvPreview, wheelPvDepth } from "./pvPreview";
 import { useShortcutLabels } from "./shortcuts";
-import type { AppearanceSettings } from "../state/config";
+import type { AnalysisToggles, AppearanceSettings } from "../state/config";
 import { EVAL_COLORS, THEME, appearanceOf, evalColor, gtpColumn } from "./theme";
 import { woodTexture } from "./woodTexture";
 
 const STONE_R = 0.48;
+const NO_TOGGLES: AnalysisToggles = {
+  show_children: false,
+  eval: false,
+  hints: false,
+  policy: false,
+  ownership: false,
+  human: false,
+};
 
 interface PvOverlay {
   moves: string[];
@@ -68,7 +76,9 @@ export function Board() {
   const closeBoardMenu = useCallback(() => setBoardMenu(null), []);
   const key = useShortcutLabels();
 
-  const toggles = config.ui[mode];
+  // a position of the mistake deck shows none of KataGo's hints until a move is played and judged
+  const hideAnalysis = useStore((s) => quizHidesAnalysis(s.game));
+  const toggles = hideAnalysis ? NO_TOGGLES : config.ui[mode];
   const trainer = config.trainer;
   const humanRank = config.ui.human_rank;
   const theme = trainer.theme;
