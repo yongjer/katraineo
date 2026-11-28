@@ -36,7 +36,8 @@
         "load_sgf_rewind": true,
         "check_for_updates": true,
         "recent_files": [],
-        "watch_folder": ""
+        "watch_folder": "",
+        "touch_confirm": true
     },
     "timer": {
         "byo_length": 30,

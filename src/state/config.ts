@@ -59,6 +59,8 @@ export interface AppConfig {
     recent_files: string[];
     /** a folder to watch for new game records (src/state/watch.ts), or "" */
     watch_folder: string;
+    /** on a touch screen, the first tap on a point shows the stone (or the variation) and a second one plays it */
+    touch_confirm: boolean;
   };
   ui: {
     play: AnalysisToggles;

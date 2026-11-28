@@ -1925,3 +1925,15 @@ msgstr "依錯題庫的設定，加入你所執一方最大的幾個失誤。"
 
 msgid "batch:deck:names"
 msgstr "需要你的棋手名稱：請在「進度」中設定。"
+
+msgid "touch:confirm"
+msgstr "觸控螢幕點兩下才落子"
+
+msgid "touch:confirm:hint"
+msgstr "第一次點擊先顯示棋子或推薦著手的變化圖，再點同一點才下。"
+
+msgid "touch:tap-again"
+msgstr "再點一次落子"
+
+msgid "engine:browser"
+msgstr "在瀏覽器中，Katraineo 需要連到 KataGo 伺服器：請在「一般和引擎設定」的「遠端引擎」中輸入它的 ws:// 或 wss:// 位址。"

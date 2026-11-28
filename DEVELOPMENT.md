@@ -134,6 +134,12 @@ npm run dev
 node scripts/engine-bridge.mjs     # runs KataGo on 127.0.0.1:8765 and prints the URL to open (with a token)
 ```
 
+The web version (`npm run build:web`, into `dist-web/` with relative paths, so that it can be served from any folder)
+is the same app on the browser platform of `src/state/platform.ts`: it keeps its config and data in `localStorage`,
+reads and saves files through the browser, and talks to KataGo over a WebSocket (`?engine=wss://…` in its address sets
+the remote engine). Below 960px wide the panels go below the board (the end of `src/ui/styles.css`), and on a touch
+screen the board asks for a second tap before playing (`general.touch_confirm`).
+
 End-to-end tests drive the real bundled KataGo from the TypeScript core:
 
 ```sh

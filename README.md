@@ -63,6 +63,15 @@ installs verified updates from the menu (*Check for Updates*). Development test 
 * **Linux**:
   * Install the `.deb` package, or make the `.AppImage` executable and run it (AppImage requires FUSE: on
     Ubuntu/Debian, `sudo apt install libfuse2t64`, or `libfuse2` on older releases).
+* **Web version (tablets and phones)**:
+  * `npm run build:web` builds Katraineo as a web page in `dist-web/` (each CI run also keeps it as the
+    `katraineo-web` artifact). Serve that folder from any web server; on an iPad or Android tablet, *Add to Home
+    Screen* makes it an app of its own.
+  * In a browser Katraineo cannot run KataGo itself: it connects to a KataGo analysis engine served over a WebSocket,
+    set under *General & Engine Settings → Remote engine*, or given in the page's address:
+    `https://your-server/katraineo/?engine=wss://your-katago-server`.
+  * The layout follows the size of the screen, and on a touch screen the first tap on a point shows the stone (or the
+    variation of a top move) and a second tap plays it (*Tap twice to play on touch screens* in the settings).
 
 ## <a name="kata"></a> Configuring KataGo
 

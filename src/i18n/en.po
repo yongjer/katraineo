@@ -1994,3 +1994,15 @@ msgstr "The biggest mistakes of the side you played, by the deck's settings."
 
 msgid "batch:deck:names"
 msgstr "Needs the names you play under: set them in Progress."
+
+msgid "touch:confirm"
+msgstr "Tap twice to play on touch screens"
+
+msgid "touch:confirm:hint"
+msgstr "The first tap shows the stone, or the variation of a top move; tapping the point again plays it."
+
+msgid "touch:tap-again"
+msgstr "Tap again to play"
+
+msgid "engine:browser"
+msgstr "In a browser, Katraineo needs a KataGo server: enter its ws:// or wss:// address under General & Engine Settings, in Remote engine."

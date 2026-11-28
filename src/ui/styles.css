@@ -2337,3 +2337,127 @@ button.primary.small {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------------------------------------------------------------- narrow windows, tablets and phones */
+/* Below 960px the board takes the whole width, and the panels follow below it; the main area scrolls between the
+   bars, which wrap onto two lines. */
+@media (max-width: 959px) {
+  .app {
+    height: 100dvh;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .topbar .toggles {
+    order: 10;
+    flex-basis: 100%;
+  }
+
+  .toggle kbd {
+    display: none;
+  }
+
+  .main {
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .board-area {
+    flex: none;
+    /* the board is square: as wide as the window, but leaving some of the panels in view */
+    height: min(calc(100vw + 24px), 78dvh);
+    padding: 6px 4px;
+  }
+
+  .sidebar {
+    width: auto;
+    overflow: visible;
+    padding: 0 8px 8px;
+    min-height: auto;
+  }
+
+  .sidebar > * {
+    flex-shrink: 0;
+  }
+
+  .info.panel {
+    min-height: 160px;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 4px 6px;
+  }
+
+  .controls .status {
+    order: 10;
+    flex-basis: 100%;
+  }
+}
+
+/* two columns of panels where there is room for them (tablets held upright) */
+@media (min-width: 640px) and (max-width: 959px) {
+  .sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sidebar > .players,
+  .sidebar > .move-tree,
+  .sidebar > .info.panel {
+    grid-column: span 2;
+  }
+}
+
+/* fingers instead of a mouse: bigger targets, and no double-tap zoom on the board */
+@media (pointer: coarse) {
+  .board {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nav-button {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .toggle {
+    padding: 8px 10px;
+  }
+
+  .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .menu-item {
+    padding: 11px 12px;
+  }
+
+  .game-tab .tab-close {
+    visibility: visible;
+  }
+
+  .pv-badge-hint {
+    display: none;
+  }
+}
+
+/* the point tapped once, waiting for a second tap to be played */
+.touch-pending {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.07px;
+  stroke-dasharray: 0.18 0.1;
+  pointer-events: none;
+}
+
+.touch-hint {
+  font-weight: 600;
+}
