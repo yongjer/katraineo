@@ -1538,3 +1538,180 @@ msgstr "開啟"
 
 msgid "watch:failed"
 msgstr "無法監看 {folder}：{error}"
+
+msgid "gametab:games"
+msgstr "開啟的棋局"
+
+msgid "gametab:new-game"
+msgstr "新棋局"
+
+msgid "gametab:new"
+msgstr "新分頁"
+
+msgid "gametab:close"
+msgstr "關閉分頁"
+
+msgid "gametab:next"
+msgstr "下一個分頁"
+
+msgid "gametab:previous"
+msgstr "上一個分頁"
+
+msgid "gametab:unsaved"
+msgstr "有未儲存的變更"
+
+msgid "batch:title"
+msgstr "分析整個資料夾的棋局"
+
+msgid "batch:folder"
+msgstr "資料夾"
+
+msgid "batch:folder:hint"
+msgstr "資料夾中的棋譜（SGF、GIB、NGF）會逐一分析，排在你正在看的棋局之後，並加入你的進度。"
+
+msgid "batch:choose"
+msgstr "選擇資料夾…"
+
+msgid "batch:chosen"
+msgstr "{count} 個棋譜"
+
+msgid "batch:recursive"
+msgstr "包含子資料夾"
+
+msgid "batch:visits"
+msgstr "每手的訪問數"
+
+msgid "batch:visits:hint"
+msgstr "訪問數越多，找到的失誤越多，但也越久。"
+
+msgid "batch:skip"
+msgstr "略過已分析的棋局"
+
+msgid "batch:output"
+msgstr "分析後的棋局存到"
+
+msgid "batch:output:hint"
+msgstr "每局連同分析一起存在那裡，之後開啟就不必再分析。原本的檔案不會被修改。"
+
+msgid "batch:output:none"
+msgstr "不儲存"
+
+msgid "batch:start"
+msgstr "開始分析"
+
+msgid "batch:cancel"
+msgstr "停止"
+
+msgid "batch:background"
+msgstr "在背景繼續"
+
+msgid "batch:progress"
+msgstr "已完成 {done} / {total} 局"
+
+msgid "batch:current"
+msgstr "正在分析 {name}：{done} / {total} 個局面"
+
+msgid "batch:counts"
+msgstr "已分析 {analyzed}，略過 {skipped}，失敗 {failed}"
+
+msgid "batch:finished"
+msgstr "資料夾分析完成：已分析 {analyzed}，略過 {skipped}，失敗 {failed}"
+
+msgid "batch:failed"
+msgstr "無法分析資料夾：{error}"
+
+msgid "batch:no-engine"
+msgstr "KataGo 沒有在執行"
+
+msgid "progress:title"
+msgstr "進度"
+
+msgid "progress:empty"
+msgstr "還沒有分析過的棋局。分析一個裝著你棋譜的資料夾，就能在這裡追蹤進度。"
+
+msgid "progress:range"
+msgstr "顯示的棋局"
+
+msgid "progress:last"
+msgstr "最近 {count} 局"
+
+msgid "progress:all"
+msgstr "全部"
+
+msgid "progress:my-names"
+msgstr "你的名字"
+
+msgid "progress:my-names:hint"
+msgstr "你下棋用的名字，以逗號分隔"
+
+msgid "progress:add-name"
+msgstr "這是我"
+
+msgid "progress:names-first"
+msgstr "輸入你下棋用的名字，就能看到你的棋局。"
+
+msgid "progress:no-games-of-mine"
+msgstr "已分析的棋局中，沒有用這些名字下的。"
+
+msgid "progress:games"
+msgstr "棋局"
+
+msgid "progress:wins-losses"
+msgstr "勝 {wins} · 負 {losses}"
+
+msgid "progress:accuracy"
+msgstr "準確度"
+
+msgid "progress:loss-per-move"
+msgstr "每手平均損失目數"
+
+msgid "progress:blunders"
+msgstr "每局大失誤"
+
+msgid "progress:blunders-short"
+msgstr "大失誤"
+
+msgid "progress:mistakes-per-game"
+msgstr "每局失誤"
+
+msgid "progress:moves"
+msgstr "手"
+
+msgid "progress:no-change"
+msgstr "沒有變化"
+
+msgid "progress:vs-earlier"
+msgstr "相較於更早的棋局"
+
+msgid "progress:accuracy-chart"
+msgstr "準確度變化"
+
+msgid "progress:phase-chart"
+msgstr "各階段每手平均損失目數"
+
+msgid "progress:each-game"
+msgstr "每局"
+
+msgid "progress:trend"
+msgstr "{count} 局平均"
+
+msgid "progress:date"
+msgstr "日期"
+
+msgid "progress:opponent"
+msgstr "對手"
+
+msgid "progress:result"
+msgstr "結果"
+
+msgid "progress:won"
+msgstr "勝"
+
+msgid "progress:lost"
+msgstr "負"
+
+msgid "progress:played-black"
+msgstr "你執黑"
+
+msgid "progress:played-white"
+msgstr "你執白"

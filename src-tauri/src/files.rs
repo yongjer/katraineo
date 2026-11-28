@@ -250,6 +250,39 @@ pub fn clear_autosave(app: AppHandle) -> Result<(), String> {
     }
 }
 
+/// A file of the app's own data, such as the results of analyzing a folder of games: `name` is a plain file name
+/// ending in .json, kept in the app data folder.
+fn data_path(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
+    if !is_data_name(name) {
+        return Err(format!("{name} is not a data file name"));
+    }
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    Ok(dir.join(name))
+}
+
+fn is_data_name(name: &str) -> bool {
+    name.strip_suffix(".json").is_some_and(|stem| {
+        !stem.is_empty() && stem.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+    })
+}
+
+/// The contents of an app data file, or None when there is none yet.
+#[tauri::command]
+pub fn load_data(app: AppHandle, name: String) -> Result<Option<String>, String> {
+    let path = data_path(&app, &name)?;
+    match fs::read_to_string(&path) {
+        Ok(s) => Ok(Some(s)),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("Could not read {}: {e}", path.display())),
+    }
+}
+
+#[tauri::command]
+pub fn save_data(app: AppHandle, name: String, contents: String) -> Result<(), String> {
+    let path = data_path(&app, &name)?;
+    write_text_file(path.to_string_lossy().into_owned(), contents)
+}
+
 /// The largest game record "paste a link to an SGF" downloads.
 const MAX_GAME_RECORD: usize = 10 << 20;
 
@@ -295,6 +328,16 @@ async fn fetch_limited(client: &reqwest::Client, url: &str, limit: usize) -> Res
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accepts_plain_data_file_names_only() {
+        for good in ["library.json", "deck.json", "my-games_2.json"] {
+            assert!(is_data_name(good), "{good}");
+        }
+        for bad in [".json", "library", "library.sgf", "../library.json", "a/b.json", "a\\b.json", "Library.json", ""] {
+            assert!(!is_data_name(bad), "{bad}");
+        }
+    }
 
     #[test]
     fn decodes_utf8_and_charset() {

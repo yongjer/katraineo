@@ -269,6 +269,7 @@ export class KataGoEngine {
     return this.state === "starting" || this.state === "ready";
   }
 
+  /** A new game replaces all earlier ones: their queries are dropped. */
   onNewGame() {
     this.basePriority++;
     this.queryGeneration++;
@@ -276,6 +277,29 @@ export class KataGoEngine {
     this.ponderQuery = null;
     this.queries.clear();
     this.sentPayloads.clear();
+  }
+
+  /**
+   * Another game gets the user's attention (a new one, or another tab): its queries go before those of the games
+   * before it, which go on in the background, and AI moves and self-play under way stop.
+   */
+  focusGame() {
+    this.basePriority++;
+    this.queryGeneration++;
+    this.stopPondering();
+  }
+
+  /** Drop the queries of a game that is closed or replaced (its root node). */
+  forgetGame(root: GameNode) {
+    // oxlint-disable-next-line unicorn/no-useless-spread -- terminating a query removes it from the map
+    for (const [id, q] of [...this.queries]) if (q.node?.root === root) this.terminateQuery(id);
+  }
+
+  /** The nodes that have queries waiting for results. */
+  pendingNodes(): Set<GameNode> {
+    const nodes = new Set<GameNode>();
+    for (const q of this.queries.values()) if (q.node) nodes.add(q.node);
+    return nodes;
   }
 
   terminateQueries(onlyForNode: GameNode | null = null) {

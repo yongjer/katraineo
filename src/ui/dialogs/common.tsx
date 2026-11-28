@@ -3,21 +3,23 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { t } from "../../core/i18n";
 
-/** `footer` stays in view below the scrolling body. */
+/** `footer` stays in view below the scrolling body; `wide` for dashboards and tables. */
 export function Modal({
   title,
   children,
   onClose,
   footer,
+  wide = false,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   footer?: ReactNode;
+  wide?: boolean;
 }) {
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-label={title}>
+      <div className={`modal ${wide ? "wide" : ""}`} role="dialog" aria-label={title}>
         <div className="modal-header">
           <h2>{title}</h2>
           <button className="icon-button" aria-label={t("a11y:close")} onClick={onClose}>

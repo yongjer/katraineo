@@ -19,6 +19,10 @@
   --graph-w: #33475f;
   --graph-mid: #5a6f88;
   --tree-line: #b3b3b3;
+  /* charts (progress dashboard): the series and the gray of the context behind it, validated for color vision
+     deficiencies against --box */
+  --viz-series: #338ced;
+  --viz-context: #9a9a9a;
   /* the board */
   --board: #d9ad66;
   /* behind the text of hints, where it covers the lines */
@@ -59,6 +63,8 @@
   --graph-w: #eef2f6;
   --graph-mid: #9aabbd;
   --tree-line: #7d8a98;
+  --viz-series: #257de0;
+  --viz-context: #808080;
   color-scheme: light;
 }
 
@@ -81,6 +87,8 @@
     --graph-w: #eef2f6;
     --graph-mid: #9aabbd;
     --tree-line: #7d8a98;
+    --viz-series: #257de0;
+    --viz-context: #808080;
     color-scheme: light;
   }
 }
@@ -167,8 +175,85 @@ kbd {
 
 .app {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   height: 100%;
+}
+
+/* ------------------------------------------------------------ tabs of the open games */
+.tab-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  padding: 0 6px;
+  background: var(--box);
+  border-bottom: 1px solid var(--box-light);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+
+.game-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  min-width: 90px;
+  padding: 3px 4px 3px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  user-select: none;
+}
+
+.game-tab:hover {
+  background: var(--box-light);
+}
+
+.game-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.tab-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-dirty {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tab-close,
+.tab-new {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  color: var(--muted);
+  align-self: center;
+}
+
+.tab-new {
+  font-size: 18px;
+  margin-left: 4px;
+}
+
+.tab-close:hover,
+.tab-new:hover {
+  background: var(--box-light);
+  color: var(--text);
+}
+
+.game-tab:not(.active):not(:hover) .tab-close {
+  visibility: hidden;
 }
 
 /* ------------------------------------------------------------ top bar */
@@ -918,6 +1003,10 @@ kbd {
   border: 1px solid var(--box-light);
   border-radius: 10px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal.wide {
+  width: min(980px, calc(100vw - 32px));
 }
 
 .modal-header {
@@ -1701,4 +1790,326 @@ button.primary.small {
   font-size: 11px;
   color: var(--muted);
   word-break: break-all;
+}
+
+/* ------------------------------------------------------------ analyzing a folder of games */
+.batch-progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.batch-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+.batch-summary .icon-button {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.batch-counts p {
+  margin: 0;
+}
+
+.batch-failed {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  max-height: 120px;
+  overflow: auto;
+  font-size: 12px;
+  color: var(--error-text);
+}
+
+/* ------------------------------------------------------------ progress dashboard */
+.progress-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.progress-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.progress-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+}
+
+.my-names {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.my-names label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.name-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.chip:hover {
+  color: var(--text);
+  background: var(--box-light);
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-tile {
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.stat-delta {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 1.4em;
+}
+
+.delta-better {
+  color: var(--winrate);
+}
+
+.delta-worse {
+  color: var(--error-text);
+}
+
+.progress-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+}
+
+.progress-card {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.progress-card figcaption {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.chart {
+  position: relative;
+}
+
+.chart svg:focus {
+  outline: none;
+}
+
+.chart svg:focus-visible,
+.chart g:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart .grid {
+  stroke: var(--box-light);
+  stroke-width: 1;
+}
+
+.chart .crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.chart .axis,
+.chart .axis-label,
+.chart .value-label {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .axis-label {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.chart .value-label {
+  fill: var(--text);
+}
+
+.mark-context {
+  fill: var(--viz-context);
+}
+
+.mark-trend {
+  fill: var(--viz-series);
+}
+
+.mark-trend-line {
+  fill: none;
+  stroke: var(--viz-series);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the ring in the color of the surface keeps dots apart where they meet the line or each other */
+.chart .dot {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.chart .bar.hover {
+  filter: brightness(1.15);
+}
+
+.chart-tooltip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 6px 9px;
+  background: var(--box);
+  border: 1px solid var(--box-light);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tooltip-title {
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tooltip-row strong {
+  font-size: 13px;
+}
+
+.progress-table-wrap {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--box-light);
+  border-radius: var(--radius);
+}
+
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.progress-table th {
+  position: sticky;
+  top: 0;
+  background: var(--box);
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+}
+
+.progress-table th,
+.progress-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--box-light);
+  white-space: nowrap;
+}
+
+.progress-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.stone-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: -1px;
+  border: 1px solid var(--muted);
+}
+
+.stone-dot-B {
+  background: #111;
+}
+
+.stone-dot-W {
+  background: #f4f4f4;
+}
+
+@media (max-width: 760px) {
+  .stat-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .progress-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

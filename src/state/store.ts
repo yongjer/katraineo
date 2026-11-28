@@ -13,6 +13,8 @@
 //   trainer.ts      what runs after every change: teaching undos, AI moves, pondering
 //   timer.ts        the game clock
 //   watch.ts        watching a folder for new game records
+//   tabs.ts         the open games, each in a tab
+//   library.ts      analyzing a folder of games, and the library of analyzed games
 //   updates.ts      updates of the app
 //   lifecycle.ts    starting the app
 
@@ -22,6 +24,7 @@ export {
   setStatus,
   type DialogKind,
   type FocusMode,
+  type GameTab,
   type LogEntry,
   type SetupTool,
   type State,
@@ -99,4 +102,14 @@ export { aiMoveNow } from "./trainer";
 export { resetTimer, tickTimer, toggleTimerPaused, updateTimerSettings } from "./timer";
 export { checkForUpdates, installUpdate } from "./updates";
 export { dismissWatchedFile, openWatchedFile } from "./watch";
+export {
+  cancelBatch,
+  clearBatch,
+  forgetLibraryGame,
+  loadLibrary,
+  openLibraryGame,
+  setMyNames,
+  startBatch,
+} from "./library";
+export { MAX_TABS, cycleTab, newTab, requestCloseActiveTab, requestCloseTab, switchTab, tabTitle } from "./tabs";
 export { init } from "./lifecycle";

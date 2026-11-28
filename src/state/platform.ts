@@ -59,6 +59,16 @@ export interface Platform {
   watchGameFolder(path: string | null): Promise<void>;
   /** A new or changed game record in the watched folder, once it is finished. Resolves to an unsubscribe function. */
   onWatchedGameFile(cb: (path: string) => void): Promise<() => void>;
+  /** The game records in a folder, and in its subfolders when `recursive` (desktop only). */
+  listGameFiles(folder: string, recursive: boolean): Promise<string[]>;
+  /**
+   * Let the user choose a folder and read the game records in it and its subfolders, named by their path within it
+   * (a browser, which cannot read folders by path); null when cancelled.
+   */
+  pickGameFiles(): Promise<OpenedFile[] | null>;
+  /** A file of the app's own data (`name` like "library.json"), or null when there is none yet. */
+  loadData(name: string): Promise<string | null>;
+  saveData(name: string, contents: string): Promise<void>;
   readClipboard(): Promise<string | null>;
   writeClipboard(text: string): Promise<void>;
   /** Fetch a game record from an http(s) URL (pasting a link to an SGF). */
@@ -222,6 +232,21 @@ const tauriPlatform: Platform = {
   async onWatchedGameFile(cb) {
     const { listen } = await import("@tauri-apps/api/event");
     return listen<string>("watched-game-file", (e) => cb(e.payload));
+  },
+  async listGameFiles(folder, recursive) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<string[]>("list_game_files", { path: folder, recursive });
+  },
+  async pickGameFiles() {
+    return null;
+  },
+  async loadData(name) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<string | null>("load_data", { name });
+  },
+  async saveData(name, contents) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("save_data", { name, contents });
   },
   async readClipboard() {
     const { readText } = await import("@tauri-apps/plugin-clipboard-manager");
@@ -477,6 +502,36 @@ const browserPlatform: Platform = {
   async watchGameFolder() {},
   async onWatchedGameFile() {
     return () => {};
+  },
+  async listGameFiles() {
+    throw new Error("Reading folders by path needs the desktop app");
+  },
+  pickGameFiles() {
+    return new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.webkitdirectory = true;
+      input.onchange = async () => {
+        const files = [...(input.files ?? [])].filter((f) => /\.(sgf|gib|ngf)$/i.test(f.name));
+        resolve(
+          await Promise.all(
+            files.map(async (f) => ({ name: f.webkitRelativePath || f.name, path: null, contents: await f.text() })),
+          ),
+        );
+      };
+      input.oncancel = () => resolve(null);
+      input.click();
+    });
+  },
+  async loadData(name) {
+    try {
+      return localStorage.getItem(`katraineo-${name}`);
+    } catch {
+      return null;
+    }
+  },
+  async saveData(name, contents) {
+    localStorage.setItem(`katraineo-${name}`, contents);
   },
   async readClipboard() {
     return navigator.clipboard.readText();

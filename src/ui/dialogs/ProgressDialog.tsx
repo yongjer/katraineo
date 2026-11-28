@@ -1,0 +1,467 @@
+// Following one's progress over the analyzed games of the library (src/state/library.ts): the games played under the
+// user's names, how accurately they were played over time, and in which phase of the game the points went.
+
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { t, tf } from "../../core/i18n";
+import { frequentNames, meanOf, myGames, rollingMean, type MyGame, type Phase } from "../../core/library";
+import { platform } from "../../state/platform";
+import { loadLibrary, openDialog, openLibraryGame, setMyNames, useStore } from "../../state/store";
+import { Modal } from "./common";
+
+/** The games the dashboard covers: the last 20, the last 50, or all. */
+const RANGES = [20, 50, 0] as const;
+/** The trend line is the mean of this many games up to each. */
+const TREND_WINDOW = 10;
+
+export function ProgressDialog() {
+  const library = useStore((s) => s.library);
+  const [range, setRange] = useState<(typeof RANGES)[number]>(50);
+  useEffect(() => {
+    void loadLibrary();
+  }, []);
+  const all = useMemo(() => (library ? myGames(library) : []), [library]);
+  const shown = range ? all.slice(-range) : all;
+  const earlier = range ? all.slice(0, -range) : [];
+  const close = () => openDialog(null);
+  return (
+    <Modal title={t("progress:title")} onClose={close} wide>
+      {!library ? null : !library.games.length ? (
+        <div className="progress-empty">
+          <p>{t("progress:empty")}</p>
+          <button className="primary" onClick={() => openDialog("batch")}>
+            {t("batch:title")}
+          </button>
+        </div>
+      ) : (
+        <div className="progress-dialog">
+          <div className="progress-filters">
+            <MyNames />
+            <div className="tabs" role="radiogroup" aria-label={t("progress:range")}>
+              {RANGES.map((r) => (
+                <button
+                  key={r}
+                  role="radio"
+                  aria-checked={range === r}
+                  className={range === r ? "active" : ""}
+                  onClick={() => setRange(r)}
+                >
+                  {r ? tf("progress:last", { count: r }) : t("progress:all")}
+                </button>
+              ))}
+            </div>
+            <button className="text-button small" onClick={() => openDialog("batch")}>
+              {t("batch:title")}
+            </button>
+          </div>
+          {!shown.length ? (
+            <p className="progress-empty">
+              {library.myNames.length ? t("progress:no-games-of-mine") : t("progress:names-first")}
+            </p>
+          ) : (
+            <>
+              <StatTiles games={shown} earlier={earlier} />
+              <div className="progress-charts">
+                <figure className="progress-card">
+                  <figcaption>{t("progress:accuracy-chart")}</figcaption>
+                  <AccuracyChart games={shown} />
+                </figure>
+                <figure className="progress-card">
+                  <figcaption>{t("progress:phase-chart")}</figcaption>
+                  <PhaseChart games={shown} />
+                </figure>
+              </div>
+              <GamesTable games={shown} />
+            </>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+/** The names the user plays under, and names that play in many games as suggestions. */
+function MyNames() {
+  const library = useStore((s) => s.library)!;
+  const [text, setText] = useState(library.myNames.join(", "));
+  const suggestions = frequentNames(library.games).filter(
+    (n) => !library.myNames.some((m) => m.toLowerCase() === n.toLowerCase()),
+  );
+  const save = (names: string[]) => {
+    setText(names.join(", "));
+    void setMyNames(names);
+  };
+  return (
+    <div className="my-names">
+      <label>
+        <span className="field-label">{t("progress:my-names")}</span>
+        <input
+          value={text}
+          placeholder={t("progress:my-names:hint")}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => save(text.split(","))}
+          onKeyDown={(e) => e.key === "Enter" && save(text.split(","))}
+          spellCheck={false}
+        />
+      </label>
+      {suggestions.length > 0 && (
+        <span className="name-suggestions">
+          {suggestions.map((n) => (
+            <button
+              key={n}
+              className="chip"
+              title={t("progress:add-name")}
+              onClick={() => save([...library.myNames, n])}
+            >
+              + {n}
+            </button>
+          ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- stat tiles
+const fmt = (v: number | null, digits = 1) => (v === null ? "–" : v.toFixed(digits));
+
+function StatTiles({ games, earlier }: { games: MyGame[]; earlier: MyGame[] }) {
+  const wins = games.filter((g) => g.won === true).length;
+  const losses = games.filter((g) => g.won === false).length;
+  const blunders = (gs: MyGame[]) => (gs.length ? meanOf(gs, "game", "blunders") : null);
+  return (
+    <div className="stat-tiles">
+      <Tile label={t("progress:games")} value={String(games.length)}>
+        {tf("progress:wins-losses", { wins, losses })}
+      </Tile>
+      <Tile label={t("progress:accuracy")} value={fmt(meanOf(games, "game", "accuracy"))}>
+        <Delta now={meanOf(games, "game", "accuracy")} before={meanOf(earlier, "game", "accuracy")} upIsGood />
+      </Tile>
+      <Tile label={t("progress:loss-per-move")} value={fmt(meanOf(games, "game", "meanLoss"), 2)}>
+        <Delta now={meanOf(games, "game", "meanLoss")} before={meanOf(earlier, "game", "meanLoss")} digits={2} />
+      </Tile>
+      <Tile label={t("progress:blunders")} value={fmt(blunders(games))}>
+        <Delta now={blunders(games)} before={blunders(earlier)} />
+      </Tile>
+    </div>
+  );
+}
+
+function Tile({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
+  return (
+    <div className="stat-tile">
+      <div className="stat-label">{label}</div>
+      <div className="stat-value">{value}</div>
+      <div className="stat-delta">{children}</div>
+    </div>
+  );
+}
+
+/** The change against the games before the range: an arrow for its direction, colored by whether it is better. */
+function Delta({
+  now,
+  before,
+  upIsGood = false,
+  digits = 1,
+}: {
+  now: number | null;
+  before: number | null;
+  upIsGood?: boolean;
+  digits?: number;
+}) {
+  if (now === null || before === null) return null;
+  const d = now - before;
+  if (Math.abs(d) < 0.5 * 10 ** -digits) return <span>{t("progress:no-change")}</span>;
+  const better = d > 0 === upIsGood;
+  return (
+    <span className={better ? "delta-better" : "delta-worse"}>
+      {d > 0 ? "▲" : "▼"} {Math.abs(d).toFixed(digits)} {t("progress:vs-earlier")}
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------- charts
+/** The width of an element, following it as it resizes. */
+function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width];
+}
+
+/** Round tick values from lo to hi. */
+function ticks(lo: number, hi: number, count = 4): number[] {
+  const step = [1, 2, 5, 10, 20, 25, 50].find((s) => (hi - lo) / s <= count) ?? 100;
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v);
+  return out;
+}
+
+/** The accuracy of each game (gray dots) and its trend (the blue line: the mean of the last games up to each). */
+function AccuracyChart({ games }: { games: MyGame[] }) {
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const [hover, setHover] = useState<number | null>(null);
+  const values = games.map((g) => g.stats.game!.accuracy);
+  const trend = rollingMean(values, TREND_WINDOW);
+  const height = 220;
+  const pad = { left: 36, right: 12, top: 10, bottom: 26 };
+  const lo = Math.max(0, Math.floor((Math.min(...values) - 5) / 10) * 10);
+  const hi = Math.min(100, Math.ceil((Math.max(...values) + 5) / 10) * 10);
+  const plotW = Math.max(1, width - pad.left - pad.right);
+  const plotH = height - pad.top - pad.bottom;
+  const x = (i: number) => pad.left + (games.length === 1 ? plotW / 2 : (i * plotW) / (games.length - 1));
+  const y = (v: number) => pad.top + plotH - ((v - lo) / (hi - lo || 1)) * plotH;
+  const nearest = (clientX: number, rect: DOMRect) => {
+    const i = Math.round(((clientX - rect.left - pad.left) / plotW) * (games.length - 1));
+    return Math.max(0, Math.min(games.length - 1, i));
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const step = e.key === "ArrowLeft" ? -1 : 1;
+    setHover((h) => Math.max(0, Math.min(games.length - 1, (h ?? games.length - 1) + (h === null ? 0 : step))));
+  };
+  const labelIdx = [...new Set([0, Math.floor((games.length - 1) / 2), games.length - 1])];
+  const line = trend.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const hovered = hover === null ? null : games[hover];
+  return (
+    <div className="chart" ref={ref}>
+      <div className="chart-legend">
+        <span>
+          <svg width="10" height="10" aria-hidden>
+            <circle cx="5" cy="5" r="4" className="mark-context" />
+          </svg>
+          {t("progress:each-game")}
+        </span>
+        <span>
+          <svg width="16" height="10" aria-hidden>
+            <line x1="1" x2="15" y1="5" y2="5" className="mark-trend-line" />
+          </svg>
+          {tf("progress:trend", { count: TREND_WINDOW })}
+        </span>
+      </div>
+      {width > 0 && (
+        <svg
+          width={width}
+          height={height}
+          tabIndex={0}
+          role="img"
+          aria-label={t("progress:accuracy-chart")}
+          onPointerMove={(e) => setHover(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
+          onPointerLeave={() => setHover(null)}
+          onFocus={() => setHover(games.length - 1)}
+          onBlur={() => setHover(null)}
+          onKeyDown={onKey}
+        >
+          {ticks(lo, hi).map((v) => (
+            <g key={v}>
+              <line className="grid" x1={pad.left} x2={width - pad.right} y1={y(v)} y2={y(v)} />
+              <text className="axis" x={pad.left - 6} y={y(v)} textAnchor="end" dominantBaseline="middle">
+                {v}
+              </text>
+            </g>
+          ))}
+          {labelIdx.map((i) => (
+            <text
+              key={i}
+              className="axis"
+              x={x(i)}
+              y={height - 8}
+              textAnchor={labelIdx.length > 1 && i === 0 ? "start" : i === games.length - 1 && i ? "end" : "middle"}
+            >
+              {games[i].day}
+            </text>
+          ))}
+          {hover !== null && (
+            <line className="crosshair" x1={x(hover)} x2={x(hover)} y1={pad.top} y2={pad.top + plotH} />
+          )}
+          {values.map((v, i) => (
+            <circle key={i} className="mark-context dot" cx={x(i)} cy={y(v)} r={hover === i ? 5 : 4} />
+          ))}
+          <path className="mark-trend-line" d={line} />
+          <circle className="mark-trend dot" cx={x(trend.length - 1)} cy={y(trend[trend.length - 1])} r={4} />
+        </svg>
+      )}
+      {hovered && hover !== null && (
+        <div
+          className="chart-tooltip"
+          style={{ left: Math.min(Math.max(x(hover), 90), width - 90), top: Math.max(0, y(values[hover]) - 8) }}
+        >
+          <div className="tooltip-title">
+            {hovered.day} · {opponentLabel(hovered)}
+          </div>
+          <div className="tooltip-row">
+            <svg width="10" height="10" aria-hidden>
+              <circle cx="5" cy="5" r="4" className="mark-context" />
+            </svg>
+            <strong>{values[hover].toFixed(1)}</strong> {t("progress:each-game")}
+          </div>
+          <div className="tooltip-row">
+            <svg width="14" height="10" aria-hidden>
+              <line x1="1" x2="13" y1="5" y2="5" className="mark-trend-line" />
+            </svg>
+            <strong>{trend[hover].toFixed(1)}</strong> {tf("progress:trend", { count: TREND_WINDOW })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const PHASE_LABELS: [Exclude<Phase, "game">, string][] = [
+  ["opening", "Opening"],
+  ["midgame", "Midgame"],
+  ["endgame", "Endgame"],
+];
+
+/** Mean points lost per move in each phase of the game: where the points go. */
+function PhaseChart({ games }: { games: MyGame[] }) {
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const [hover, setHover] = useState<number | null>(null);
+  const rows = PHASE_LABELS.map(([phase, label]) => ({
+    label: t(label),
+    value: meanOf(games, phase, "meanLoss"),
+    moves: games.reduce((s, g) => s + (g.stats[phase]?.moves ?? 0), 0),
+    mistakes: meanOf(games, phase, "mistakes"),
+  }));
+  const max = Math.max(0.1, ...rows.map((r) => r.value ?? 0));
+  const labelW = 84;
+  const valueW = 44;
+  const barH = 20;
+  const rowH = 44;
+  const plotW = Math.max(1, width - labelW - valueW);
+  const height = rows.length * rowH;
+  return (
+    <div className="chart" ref={ref}>
+      {width > 0 && (
+        <svg width={width} height={height} role="img" aria-label={t("progress:phase-chart")}>
+          <line className="grid" x1={labelW} x2={labelW} y1={0} y2={height} />
+          {rows.map((r, i) => {
+            const w = r.value === null ? 0 : (r.value / max) * plotW;
+            const top = i * rowH + (rowH - barH) / 2;
+            return (
+              <g
+                key={r.label}
+                tabIndex={0}
+                onPointerEnter={() => setHover(i)}
+                onPointerLeave={() => setHover(null)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+              >
+                <rect x={0} y={i * rowH} width={width} height={rowH} fill="transparent" />
+                <text
+                  className="axis-label"
+                  x={labelW - 8}
+                  y={top + barH / 2}
+                  textAnchor="end"
+                  dominantBaseline="middle"
+                >
+                  {r.label}
+                </text>
+                {w > 0 && (
+                  <path
+                    className={`mark-trend bar ${hover === i ? "hover" : ""}`}
+                    d={barPath(labelW, top, Math.max(w, 4), barH)}
+                  />
+                )}
+                <text className="value-label" x={labelW + w + 6} y={top + barH / 2} dominantBaseline="middle">
+                  {fmt(r.value, 2)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      )}
+      {hover !== null && (
+        <div className="chart-tooltip" style={{ left: labelW + 120, top: hover * rowH + rowH / 2 - 10 }}>
+          <div className="tooltip-title">{rows[hover].label}</div>
+          <div className="tooltip-row">
+            <strong>{fmt(rows[hover].value, 2)}</strong> {t("progress:loss-per-move")}
+          </div>
+          <div className="tooltip-row">
+            <strong>{fmt(rows[hover].mistakes)}</strong> {t("progress:mistakes-per-game")}
+          </div>
+          <div className="tooltip-row">
+            <strong>{rows[hover].moves}</strong> {t("progress:moves")}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A horizontal bar, square at the baseline (x0) and rounded at its end. */
+function barPath(x0: number, y0: number, w: number, h: number): string {
+  const r = Math.min(4, w / 2, h / 2);
+  return `M${x0},${y0}H${x0 + w - r}Q${x0 + w},${y0} ${x0 + w},${y0 + r}V${y0 + h - r}Q${x0 + w},${y0 + h} ${
+    x0 + w - r
+  },${y0 + h}H${x0}Z`;
+}
+
+// ---------------------------------------------------------------- table
+function opponentLabel(g: MyGame): string {
+  const name = g.opponent.name || "?";
+  return g.opponent.rank ? `${name} (${g.opponent.rank})` : name;
+}
+
+function GamesTable({ games }: { games: MyGame[] }) {
+  const newest = [...games].reverse();
+  return (
+    <div className="progress-table-wrap">
+      <table className="progress-table">
+        <thead>
+          <tr>
+            <th>{t("progress:date")}</th>
+            <th>{t("progress:opponent")}</th>
+            <th>{t("progress:result")}</th>
+            <th className="num">{t("progress:accuracy")}</th>
+            <th className="num">{t("progress:loss-per-move")}</th>
+            <th className="num">{t("progress:blunders-short")}</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {newest.map((g) => (
+            <tr key={g.entry.id}>
+              <td>{g.day}</td>
+              <td title={g.entry.name}>
+                <span
+                  className={`stone-dot stone-dot-${g.color}`}
+                  title={t(g.color === "B" ? "progress:played-black" : "progress:played-white")}
+                  aria-label={t(g.color === "B" ? "progress:played-black" : "progress:played-white")}
+                />{" "}
+                {opponentLabel(g)}
+              </td>
+              <td>{g.won === null ? g.entry.result || "–" : g.won ? t("progress:won") : t("progress:lost")}</td>
+              <td className="num">{fmt(g.stats.game?.accuracy ?? null)}</td>
+              <td className="num">{fmt(g.stats.game?.meanLoss ?? null, 2)}</td>
+              <td className="num">{g.stats.game?.blunders ?? "–"}</td>
+              <td>
+                {g.entry.path && platform.isDesktop && (
+                  <button className="text-button small" onClick={() => openLibraryGame(g.entry)}>
+                    {t("watch:open")}
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

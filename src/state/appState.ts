@@ -2,10 +2,11 @@
 // and refresh(). The controller logic lives in the other modules of src/state; src/state/store.ts re-exports them all.
 
 import { create } from "zustand";
-import { MODE_PLAY, type UiMode } from "../core/constants";
+import { MODE_PLAY, type Player, type UiMode } from "../core/constants";
 import type { LogLevel } from "../core/engine";
 import type { Game, StatusLevel } from "../core/game";
-import { parseSavedConfig, type AppConfig } from "./config";
+import type { Library } from "../core/library";
+import { parseSavedConfig, type AppConfig, type PlayerSetup } from "./config";
 import type { UpdateInfo, UpdateProgress } from "./platform";
 
 export interface Status {
@@ -32,7 +33,40 @@ export type DialogKind =
   | "unsaved"
   | "recovery"
   | "shortcuts"
-  | "importurl";
+  | "importurl"
+  | "batch"
+  | "progress";
+
+/** Analyzing a folder of games (src/state/library.ts). */
+export interface BatchProgress {
+  running: boolean;
+  /** game records found */
+  total: number;
+  /** of them, analyzed or left out so far */
+  done: number;
+  analyzed: number;
+  /** left out: in the library already */
+  skipped: number;
+  /** "name: what went wrong" */
+  failed: string[];
+  /** the record being analyzed, and how many of its positions are */
+  current: string | null;
+  positions: [number, number];
+}
+
+/**
+ * An open game (src/state/tabs.ts). The active tab's game, dirty flag, mode and players are the store's and the
+ * config's; its entry here is only brought up to date when another tab becomes active.
+ */
+export interface GameTab {
+  id: number;
+  game: Game;
+  dirty: boolean;
+  mode: UiMode;
+  players: Record<Player, PlayerSetup>;
+  /** when it was last the active tab (performance.now()), to close the one unused longest when there are too many */
+  lastActive: number;
+}
 
 /** Focus modes (~ / F12): 0 shows everything, 1 hides the side panels, 2 shows only the board. */
 export type FocusMode = 0 | 1 | 2;
@@ -88,6 +122,14 @@ export interface State {
   setupTool: SetupTool | null;
   /** New game records found in the watched folder, newest first, not opened or dismissed yet. */
   watchedFiles: string[];
+  /** The open games, in the order of their tabs. */
+  tabs: GameTab[];
+  /** The id of the active tab. */
+  activeTab: number;
+  /** Analyzing a folder of games: under way, or how the last run went. */
+  batch: BatchProgress | null;
+  /** The analyzed games, once loaded (src/state/library.ts). */
+  library: Library | null;
 }
 
 export const useStore = create<State>(() => ({
@@ -111,6 +153,10 @@ export const useStore = create<State>(() => ({
   focusMode: 0,
   setupTool: null,
   watchedFiles: [],
+  tabs: [],
+  activeTab: 0,
+  batch: null,
+  library: null,
 }));
 
 export const get = useStore.getState;
