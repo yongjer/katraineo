@@ -14,6 +14,7 @@ import { analyzeMainLine, mainLine } from "../src/core/batch";
 import { AI_STRATEGIES_AVAILABLE, AI_STRATEGIES_HUMAN_MODEL } from "../src/core/constants";
 import { KataGoEngine, type EngineSettings, type EngineTransport } from "../src/core/engine";
 import { Game } from "../src/core/game";
+import { humanProfile, rankedMoves } from "../src/core/humanReview";
 import { libraryEntry } from "../src/core/library";
 import { Move } from "../src/core/move";
 import { parseSgf, writeSgf } from "../src/core/sgf";
@@ -220,6 +221,31 @@ describe.skipIf(!enabled)("KataGo end-to-end", () => {
     expect(entry.stats.W.game!.moves).toBe(4);
     expect(entry.stats.B.game!.accuracy).toBeGreaterThan(0);
   }, 120_000);
+
+  it.skipIf(!process.env.KATAGO_HUMAN_MODEL)(
+    "gives what players of a rank would play",
+    async () => {
+      const ask = (profile: string) =>
+        new Promise<number[] | undefined>((resolve, reject) =>
+          engine.requestAnalysis(game.root, {
+            callback: (r, partial) => !partial && resolve(r.humanPolicy),
+            errorCallback: (e) => reject(new Error(JSON.stringify(e))),
+            visits: 1,
+            ownership: false,
+            reportEvery: null,
+            extraSettings: { humanSLProfile: humanProfile(profile), ignorePreRootHistory: false },
+          }),
+        );
+      const [weak, strong] = await Promise.all([ask("20k"), ask("9d")]);
+      expect(weak).toHaveLength(82);
+      expect(strong).toHaveLength(82);
+      expect(weak!.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 2);
+      const top = (p: number[]) => rankedMoves(p, game.root).slice(0, 3);
+      expect(top(strong!).map((m) => m.move.gtp())).not.toEqual([]);
+      expect(weak).not.toEqual(strong);
+    },
+    60_000,
+  );
 
   it("forgets the queries of a closed game", async () => {
     const closed = new Game(host, engine, {

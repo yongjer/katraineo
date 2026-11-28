@@ -43,6 +43,7 @@ const TOGGLES: [keyof AnalysisToggles, string, string][] = [
   ["hints", "analysis:topmoves", "hints"],
   ["policy", "analysis:policy", "policy"],
   ["ownership", "analysis:territory", "ownership"],
+  ["human", "analysis:human", "human"],
 ];
 
 /** " (key)" for a tooltip, or nothing when the action has no key. */

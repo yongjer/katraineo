@@ -1784,3 +1784,69 @@ msgstr "You played Black"
 
 msgid "progress:played-white"
 msgstr "You played White"
+
+msgid "analysis:human"
+msgstr "Human Moves"
+
+msgid "tab:human"
+msgstr "Human"
+
+msgid "human:rank"
+msgstr "Compare with"
+
+msgid "human:no-model"
+msgstr "Comparing with human players needs KataGo's human-like model: download it under General & Engine Settings."
+
+msgid "human:no-policy"
+msgstr "KataGo gave no human policy: check the human-like model under General & Engine Settings."
+
+msgid "human:played"
+msgstr "Move played"
+
+msgid "human:played-detail"
+msgstr "lost {lost} points; {share} of {rank} players would play it."
+
+msgid "human:typical"
+msgstr "A typical {rank} mistake"
+
+msgid "human:typical:explain"
+msgstr "Many {rank} players would play this too: the better move is worth learning."
+
+msgid "human:rare"
+msgstr "A rare blunder for {rank}"
+
+msgid "human:rare:explain"
+msgstr "Few {rank} players would play this: most likely an oversight rather than a gap in understanding."
+
+msgid "human:mistake"
+msgstr "A mistake"
+
+msgid "human:mistake:explain"
+msgstr "Some {rank} players would play this."
+
+msgid "human:find"
+msgstr "A move few {rank} players find"
+
+msgid "human:find:explain"
+msgstr "KataGo agrees with it, though few {rank} players would see it."
+
+msgid "human:fine"
+msgstr "Fine"
+
+msgid "human:fine:explain"
+msgstr "No real loss."
+
+msgid "human:next"
+msgstr "Next move: {rank} players vs KataGo"
+
+msgid "human:move"
+msgstr "Move"
+
+msgid "human:share"
+msgstr "{rank} players"
+
+msgid "human:best"
+msgstr "best"
+
+msgid "human:katago-pick"
+msgstr "KataGo's choice"

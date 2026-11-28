@@ -598,6 +598,31 @@ kbd {
   font-weight: 500;
 }
 
+/* what players of a rank would play (the "Human moves" overlay): a ring, thicker for likelier moves, and its share */
+.human-ring {
+  fill: none;
+  stroke: #7b1fa2;
+}
+
+/* the share, in percent, in the corner of the point: clear of the text of the top moves */
+.human-share {
+  font-size: 0.24px;
+  font-weight: 700;
+  fill: #fff;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: #6a1b9a;
+  stroke-width: 0.1px;
+  stroke-linejoin: round;
+}
+
+.move-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .top-ring {
   fill: none;
   stroke: #0ac8fa;
@@ -2112,4 +2137,101 @@ button.primary.small {
   .progress-charts {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ------------------------------------------------------------ comparison with human players (Human tab) */
+.human-panel {
+  flex: 1;
+  overflow: auto;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.human-panel h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.human-panel p {
+  margin: 0 0 4px;
+}
+
+.human-rank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verdict {
+  font-weight: 600;
+}
+
+.verdict-good {
+  color: var(--winrate);
+}
+
+.verdict-warn {
+  color: var(--orange);
+}
+
+.verdict-bad {
+  color: var(--error-text);
+}
+
+.human-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.human-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.human-table td,
+.human-table th {
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+
+.human-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.human-table tr.best td:first-child {
+  font-weight: 600;
+}
+
+.share-bar {
+  display: inline-block;
+  width: 48px;
+  height: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: var(--box-light);
+  overflow: hidden;
+}
+
+.share-bar span {
+  display: block;
+  height: 100%;
+  background: #9c4dcc;
+  border-radius: 2px;
+}
+
+.eval-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 0;
 }

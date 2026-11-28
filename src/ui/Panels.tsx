@@ -12,7 +12,8 @@ import {
   type PlayerType,
 } from "../core/constants";
 import { t } from "../core/i18n";
-import { openDialog, setNote, setPlayer, useStore } from "../state/store";
+import { openDialog, setInfoTab, setNote, setPlayer, useStore } from "../state/store";
+import { HumanPanel } from "./HumanPanel";
 import { evalColor } from "./theme";
 
 export function PlayersPanel() {
@@ -128,10 +129,12 @@ export function StatsPanel() {
   );
 }
 
+const INFO_TABS = { info: "tab:info", details: "tab:info-details", notes: "tab:notes", human: "tab:human" } as const;
+
 export function InfoPanel() {
   const game = useStore((s) => s.game);
   useStore((s) => s.tick);
-  const [tab, setTab] = useState<"info" | "details" | "notes">("info");
+  const tab = useStore((s) => s.infoTab);
   const node = game?.currentNode;
   const [note, setNoteText] = useState(node?.note ?? "");
   const [noteNode, setNoteNode] = useState(node);
@@ -145,13 +148,15 @@ export function InfoPanel() {
   return (
     <div className="info panel">
       <div className="tabs">
-        {(["info", "details", "notes"] as const).map((k) => (
-          <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>
-            {t(k === "info" ? "tab:info" : k === "details" ? "tab:info-details" : "tab:notes")}
+        {(["info", "details", "notes", "human"] as const).map((k) => (
+          <button key={k} className={tab === k ? "active" : ""} onClick={() => setInfoTab(k)}>
+            {t(INFO_TABS[k])}
           </button>
         ))}
       </div>
-      {tab === "notes" ? (
+      {tab === "human" ? (
+        <HumanPanel />
+      ) : tab === "notes" ? (
         <textarea
           className="notes"
           placeholder={t("SGF Notes Hint")}

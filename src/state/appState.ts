@@ -37,6 +37,8 @@ export type DialogKind =
   | "batch"
   | "progress";
 
+export type InfoTab = "info" | "details" | "notes" | "human";
+
 /** Analyzing a folder of games (src/state/library.ts). */
 export interface BatchProgress {
   running: boolean;
@@ -122,6 +124,8 @@ export interface State {
   setupTool: SetupTool | null;
   /** New game records found in the watched folder, newest first, not opened or dismissed yet. */
   watchedFiles: string[];
+  /** The tab of the info panel: the comment, its details, the notes, or the comparison with human players. */
+  infoTab: InfoTab;
   /** The open games, in the order of their tabs. */
   tabs: GameTab[];
   /** The id of the active tab. */
@@ -153,6 +157,7 @@ export const useStore = create<State>(() => ({
   focusMode: 0,
   setupTool: null,
   watchedFiles: [],
+  infoTab: "info",
   tabs: [],
   activeTab: 0,
   batch: null,
