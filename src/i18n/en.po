@@ -1564,3 +1564,46 @@ msgstr "Show fewer moves of the variation"
 #. keyboard shortcut
 msgid "pv:longer"
 msgstr "Show more moves of the variation"
+
+#. opening games from links (OGS) and watching a folder for new games
+msgid "menu:import-url"
+msgstr "Open Game from Link…"
+
+msgid "import:link"
+msgstr "Link"
+
+msgid "import:link:hint"
+msgstr "A game or review on OGS (online-go.com), or a link to an SGF file."
+
+msgid "import:open"
+msgstr "Open"
+
+msgid "import:downloading"
+msgstr "Downloading {name}…"
+
+msgid "import:done"
+msgstr "Opened {name}"
+
+msgid "import:not-a-link"
+msgstr "Not a link to a game record: {contents}"
+
+msgid "watch:folder"
+msgstr "Watch folder for new games"
+
+msgid "watch:folder:hint"
+msgstr "Game records saved there, for example by Fox or Tygem, are offered for opening as soon as they are finished. Subfolders are watched too."
+
+msgid "watch:off"
+msgstr "Not watching"
+
+msgid "watch:stop"
+msgstr "Stop"
+
+msgid "watch:new-game"
+msgstr "New game record"
+
+msgid "watch:open"
+msgstr "Open"
+
+msgid "watch:failed"
+msgstr "Cannot watch {folder}: {error}"

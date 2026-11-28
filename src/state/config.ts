@@ -55,6 +55,8 @@ export interface AppConfig {
     debug_level: number;
     check_for_updates: boolean;
     recent_files: string[];
+    /** a folder to watch for new game records (src/state/watch.ts), or "" */
+    watch_folder: string;
   };
   ui: {
     play: AnalysisToggles;

@@ -25,7 +25,7 @@ Set up Katraineo (https://github.com/yongjer/katraineo) for my OS and architectu
 * **Safe editing workflow** — Protects unsaved games, notes, and branches before replacing or closing, automatically saves recovery snapshots on disk, and writes files atomically with full charset detection.
 * **Focused Go training & deep analysis** — Instant point-loss feedback dots, teaching mode with automatic mistake undo, calibrated & human-like AI opponents, performance reports by game phase, tsumego frames, region-of-interest search, and insert mode.
 * **Agent & automation friendly** — Ships with a UI-free TypeScript core (`src/core/`), a local browser engine bridge (`scripts/engine-bridge.mjs`), single-instance CLI file opening, WebDriver E2E harness, and semantic ARIA roles for AI coding and browser/desktop agents.
-* **Broad format & language support** — Reads and writes `.sgf` (including saved `KT` analysis caches), `.gib`, and `.ngf` files, imports games via drag-and-drop or clipboard URL, and ships with 11 UI languages.
+* **Broad format & language support** — Reads and writes `.sgf` (including saved `KT` analysis caches), `.gib`, and `.ngf` files, imports games via drag-and-drop, the clipboard, or a link (OGS games and reviews open straight from their page's address), offers new records in a watched folder (Fox, Tygem) with one click, and ships with 11 UI languages.
 
 ## Table of Contents
 
@@ -175,7 +175,8 @@ Deep analysis & study actions (*Analysis Options*):
 | Editing the position (<kbd>u</kbd>) | Click puts the tool's stone or mark on a point (again: takes it off); right-click puts the other color, or erases the mark; <kbd>1</kbd>–<kbd>9</kbd> choose the tool; <kbd>Esc</kbd> is done |
 | Right-click in move tree | Delete, promote to main branch, collapse, or prune |
 | Double-click / drop a file | Open `.sgf`, `.gib`, or `.ngf` game records directly in Katraineo |
-| <kbd>Ctrl</kbd> + <kbd>v</kbd> | Import an SGF (or an HTTP/HTTPS link to one) from the clipboard |
+| <kbd>Ctrl</kbd> + <kbd>v</kbd> | Import an SGF from the clipboard, or the game behind a link on it: an SGF file, or a game or review on OGS (`online-go.com/game/…`) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>v</kbd> | Open a game from a link (OGS game or review, or an SGF file) |
 | <kbd>Ctrl</kbd> + <kbd>c</kbd> | Copy the current game as SGF to the clipboard |
 
 On macOS, <kbd>Cmd</kbd> works wherever this table lists <kbd>Ctrl</kbd>.

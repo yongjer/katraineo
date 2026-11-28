@@ -4,6 +4,7 @@ mod files;
 mod models;
 mod paths;
 mod updates;
+mod watch;
 
 use tauri::{AppHandle, Emitter, Manager, RunEvent};
 
@@ -44,6 +45,7 @@ pub fn run() {
         .manage(models::Downloads::default())
         .manage(updates::PendingUpdate::default())
         .manage(files::PendingOpenFile::new(initial_file))
+        .manage(watch::FolderWatch::default())
         .invoke_handler(tauri::generate_handler![
             engine::engine_start,
             engine::engine_send,
@@ -65,6 +67,7 @@ pub fn run() {
             models::download_eigen_katago,
             updates::update_check,
             updates::update_install,
+            watch::watch_game_folder,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Katraineo");

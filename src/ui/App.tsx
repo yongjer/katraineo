@@ -23,6 +23,7 @@ import { SetupToolbar } from "./SetupToolbar";
 import { handleKeyDown, useShortcutLabels } from "./shortcuts";
 import { useAppearance } from "./theme";
 import { TimerPanel } from "./Timer";
+import { WatchNotices } from "./WatchNotices";
 import { InfoPanel, PlayersPanel, StatsPanel } from "./Panels";
 import { WheelStepper } from "./wheel";
 
@@ -110,6 +111,7 @@ export function App() {
           </button>
         </div>
       )}
+      <WatchNotices />
       <Dialogs />
     </div>
   );

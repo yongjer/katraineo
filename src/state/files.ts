@@ -14,6 +14,7 @@ import {
 import { Game, type NewGameSettings } from "../core/game";
 import type { GameNode } from "../core/gameNode";
 import { t, tf } from "../core/i18n";
+import { gameRecordLink, type GameRecordLink } from "../core/onlineGames";
 import { parseGameFile, parseSgf, writeSgf } from "../core/sgf";
 import { get, log, refresh, set, setStatus } from "./appState";
 import { recordRecentFile, rememberPlayerTypes, restorePlayerTypes, updateConfig } from "./configState";
@@ -171,6 +172,15 @@ export function requestFileDrop(file: { contents: string; name: string; path: st
   guardUnsaved(() => loadGameFromString(file.contents, file.name, file.path));
 }
 
+/** Loaded games (from files, the clipboard or links) are reviewed by humans, until the next new game. */
+function reviewWithHumans() {
+  rememberPlayerTypes();
+  updateConfig((c) => {
+    c.ui.players.B.type = PLAYER_HUMAN;
+    c.ui.players.W.type = PLAYER_HUMAN;
+  });
+}
+
 export function loadGameFromString(contents: string, filename: string, path: string | null) {
   try {
     const tree = parseGameFile(contents, filename);
@@ -183,12 +193,7 @@ export function loadGameFromString(contents: string, filename: string, path: str
       analyzeFast: cfg.general.load_fast_analysis,
     });
     if (!cfg.general.load_sgf_rewind) game.redo(9999);
-    // loaded games are reviewed by humans
-    rememberPlayerTypes();
-    updateConfig((c) => {
-      c.ui.players.B.type = PLAYER_HUMAN;
-      c.ui.players.W.type = PLAYER_HUMAN;
-    });
+    reviewWithHumans();
     if (path) recordRecentFile(path);
     startGame(game, MODE_ANALYZE);
     setStatus(`${filename}`, "info");
@@ -281,16 +286,39 @@ export async function pasteSgf() {
     setStatus(t("clipboard empty"), "info");
     return;
   }
-  const url = /^(https?:\/\/\S+)/.exec(text.trim());
-  if (url) {
-    log(`Recognized url: ${url[1]}`, "info");
-    try {
-      text = await platform.fetchText(url[1]);
-    } catch (e) {
-      setStatus(tf("Failed to import from clipboard", { error: String(e), contents: text.slice(0, 50) }), "error");
-      return;
-    }
+  const link = gameRecordLink(text);
+  if (link) {
+    await importFromLink(text, link);
+    return;
   }
+  importSgf(text, null);
+}
+
+/** Download and open the game record behind a link: an SGF file, or a game or review on OGS. */
+export async function importUrl(text: string) {
+  const link = gameRecordLink(text);
+  if (!link) {
+    setStatus(tf("import:not-a-link", { contents: text.trim().slice(0, 50) }), "error");
+    return;
+  }
+  await importFromLink(text, link);
+}
+
+async function importFromLink(text: string, link: GameRecordLink) {
+  log(`Recognized url: ${link.url}`, "info");
+  setStatus(tf("import:downloading", { name: link.name }), "info");
+  let sgf: string;
+  try {
+    sgf = await platform.fetchText(link.url);
+  } catch (e) {
+    setStatus(tf("Failed to import from clipboard", { error: String(e), contents: text.trim().slice(0, 50) }), "error");
+    return;
+  }
+  importSgf(sgf, link.name);
+}
+
+/** Open a game record from the clipboard or a download (`name` for a download). */
+function importSgf(text: string, name: string | null) {
   let tree: GameNode;
   try {
     tree = parseSgf(text);
@@ -303,7 +331,9 @@ export async function pasteSgf() {
     engine?.onNewGame();
     const game = new Game(host, engine, { moveTree: tree, analyzeFast: true });
     game.redo(9999);
+    reviewWithHumans();
     startGame(game, MODE_ANALYZE);
-    log("Imported game from clipboard.", "info");
+    if (name) setStatus(tf("import:done", { name }), "info");
+    log(name ? `Imported ${name}.` : "Imported game from clipboard.", "info");
   });
 }

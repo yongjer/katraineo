@@ -1495,3 +1495,46 @@ msgstr "變化少顯示一手"
 #. keyboard shortcut
 msgid "pv:longer"
 msgstr "變化多顯示一手"
+
+#. opening games from links (OGS) and watching a folder for new games
+msgid "menu:import-url"
+msgstr "從連結開啟棋譜…"
+
+msgid "import:link"
+msgstr "連結"
+
+msgid "import:link:hint"
+msgstr "OGS（online-go.com）的對局或覆盤，或 SGF 檔的連結。"
+
+msgid "import:open"
+msgstr "開啟"
+
+msgid "import:downloading"
+msgstr "正在下載 {name}…"
+
+msgid "import:done"
+msgstr "已開啟 {name}"
+
+msgid "import:not-a-link"
+msgstr "不是棋譜的連結：{contents}"
+
+msgid "watch:folder"
+msgstr "監看新棋譜的資料夾"
+
+msgid "watch:folder:hint"
+msgstr "存到這裡的棋譜（例如野狐或 Tygem 自動存的）一寫完就會提示你開啟，子資料夾也會一起監看。"
+
+msgid "watch:off"
+msgstr "未監看"
+
+msgid "watch:stop"
+msgstr "停止"
+
+msgid "watch:new-game"
+msgstr "新棋譜"
+
+msgid "watch:open"
+msgstr "開啟"
+
+msgid "watch:failed"
+msgstr "無法監看 {folder}：{error}"

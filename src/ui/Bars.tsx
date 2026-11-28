@@ -97,6 +97,11 @@ export function TopBar() {
             <hr />
             <MenuItem label={t("menu:copy-sgf")} shortcut={key("copy-sgf")} onClick={() => void copySgf()} />
             <MenuItem label={t("menu:paste-sgf")} shortcut={key("paste-sgf")} onClick={() => void pasteSgf()} />
+            <MenuItem
+              label={t("menu:import-url")}
+              shortcut={key("import-url")}
+              onClick={() => openDialog("importurl")}
+            />
             <MenuItem label={t("menu:katago-log")} onClick={() => openDialog("log")} />
             <hr />
             <MenuItem label={t("shortcuts:focus")} shortcut={key("focus")} onClick={cycleFocusMode} />

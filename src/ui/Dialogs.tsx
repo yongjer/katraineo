@@ -7,7 +7,7 @@ import { ReportDialog } from "./dialogs/ReportDialog";
 import { RecoveryDialog, UnsavedDialog, UpdateDialog } from "./dialogs/SessionDialogs";
 import { SettingsDialog } from "./dialogs/SettingsDialog";
 import { ShortcutsDialog } from "./dialogs/ShortcutsDialog";
-import { LogDialog, ReanalyzeDialog, TimerDialog, TsumegoDialog } from "./dialogs/ToolDialogs";
+import { ImportUrlDialog, LogDialog, ReanalyzeDialog, TimerDialog, TsumegoDialog } from "./dialogs/ToolDialogs";
 
 export function Dialogs() {
   const dialog = useStore((s) => s.dialog);
@@ -23,5 +23,6 @@ export function Dialogs() {
   if (dialog === "log") return <LogDialog />;
   if (dialog === "update") return <UpdateDialog />;
   if (dialog === "shortcuts") return <ShortcutsDialog />;
+  if (dialog === "importurl") return <ImportUrlDialog />;
   return null;
 }

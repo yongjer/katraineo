@@ -1,8 +1,11 @@
-// Smaller dialogs: the engine log, the clock settings, the tsumego frame and reanalyzing the game.
+// Smaller dialogs: the engine log, the clock settings, the tsumego frame, reanalyzing the game and importing a game
+// from a link.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { t } from "../../core/i18n";
-import { analyzeExtra, openDialog, tsumegoFrame, updateTimerSettings, useStore } from "../../state/store";
+import { gameRecordLink } from "../../core/onlineGames";
+import { platform } from "../../state/platform";
+import { analyzeExtra, importUrl, openDialog, tsumegoFrame, updateTimerSettings, useStore } from "../../state/store";
 import { Field, Modal, NumberInput } from "./common";
 
 export function LogDialog() {
@@ -130,6 +133,52 @@ export function ReanalyzeDialog() {
           {t("analysis:game")}
         </button>
       </div>
+    </Modal>
+  );
+}
+
+/** Open a game from a link: a game or review on OGS, or an SGF file. A link on the clipboard is filled in. */
+export function ImportUrlDialog() {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    // the desktop app reads the clipboard without asking; a browser would ask for permission first
+    if (!platform.isDesktop) return;
+    void platform
+      .readClipboard()
+      .then((clip) => clip && gameRecordLink(clip) && setText((t) => t || clip.trim()))
+      .catch(() => {});
+  }, []);
+  const link = gameRecordLink(text);
+  const close = () => openDialog(null);
+  const submit = () => {
+    if (!link) return;
+    close();
+    void importUrl(text);
+  };
+  return (
+    <Modal title={t("menu:import-url")} onClose={close}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <Field label={t("import:link")} hint={t("import:link:hint")}>
+          <input
+            type="url"
+            autoFocus
+            placeholder="https://online-go.com/game/12345"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </Field>
+        {link && <p className="dialog-note">{link.url}</p>}
+        <div className="modal-actions">
+          <button type="submit" className="primary" disabled={!link}>
+            {t("import:open")}
+          </button>
+        </div>
+      </form>
     </Modal>
   );
 }
