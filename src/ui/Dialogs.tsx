@@ -3,6 +3,7 @@
 import { useStore } from "../state/store";
 import { AiSettingsDialog } from "./dialogs/AiSettingsDialog";
 import { BatchDialog } from "./dialogs/BatchDialog";
+import { DeckDialog } from "./dialogs/DeckDialog";
 import { NewGameDialog } from "./dialogs/NewGameDialog";
 import { ProgressDialog } from "./dialogs/ProgressDialog";
 import { ReportDialog } from "./dialogs/ReportDialog";
@@ -28,5 +29,6 @@ export function Dialogs() {
   if (dialog === "importurl") return <ImportUrlDialog />;
   if (dialog === "batch") return <BatchDialog />;
   if (dialog === "progress") return <ProgressDialog />;
+  if (dialog === "deck") return <DeckDialog />;
   return null;
 }

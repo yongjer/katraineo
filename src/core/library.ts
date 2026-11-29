@@ -66,6 +66,8 @@ export interface BatchSettings {
   skipAnalyzed: boolean;
   /** save each game with its analysis here too (no folder: do not) */
   outputFolder: string;
+  /** add the user's mistakes in each game to the mistake deck (src/core/deck.ts) */
+  addToDeck: boolean;
 }
 
 export interface Library {
@@ -78,7 +80,7 @@ export interface Library {
 export function emptyLibrary(): Library {
   return {
     myNames: [],
-    batch: { folder: "", recursive: true, visits: 500, skipAnalyzed: true, outputFolder: "" },
+    batch: { folder: "", recursive: true, visits: 500, skipAnalyzed: true, outputFolder: "", addToDeck: true },
     games: [],
   };
 }

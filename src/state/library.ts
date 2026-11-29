@@ -10,6 +10,7 @@ import { t, tf } from "../core/i18n";
 import {
   libraryEntry,
   hashText,
+  myColor,
   readLibrary,
   writeLibrary,
   type BatchSettings,
@@ -18,6 +19,7 @@ import {
 } from "../core/library";
 import { parseGameFile } from "../core/sgf";
 import { get, log, set, setStatus, type BatchProgress } from "./appState";
+import { addMistakes } from "./deck";
 import { getEngine, host } from "./engineState";
 import { requestOpenGamePath } from "./files";
 import { platform, type OpenedFile } from "./platform";
@@ -177,6 +179,8 @@ async function analyzeSource(source: Source, settings: BatchSettings, signal: Ab
   const config = get().config;
   const entry = libraryEntry(game.root, config.trainer.eval_thresholds, { ...source, hash, visits: settings.visits });
   await changeLibrary((l) => ({ ...l, games: [...l.games.filter((g) => g.id !== entry.id), entry] }));
+  const mine = myColor(entry, get().library!.myNames);
+  if (settings.addToDeck && mine) await addMistakes(game.root, mine, source);
   if (settings.outputFolder.trim() && source.path) {
     const sgf = game.toSgf({ ...config.trainer, save_analysis: true }, { B: true, W: true });
     const target = outputPath(source.path, settings.folder, settings.outputFolder.trim());

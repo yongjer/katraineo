@@ -2,10 +2,12 @@
 
 import type { Player, PlayerType } from "../core/constants";
 import { setLanguage } from "../ui/i18nLoader";
-import { get, log, refresh, set } from "./appState";
+import { t } from "../core/i18n";
+import { get, log, refresh, set, setStatus } from "./appState";
 import { addRecentFile, type AnalysisToggles, type AppConfig } from "./config";
 import { getEngine, restartEngine } from "./engineState";
 import { platform } from "./platform";
+import { quizHidesAnalysis } from "./quiz";
 
 // A loaded game is reviewed by humans, but only until the next new game: the player types to return to.
 let playerTypesBeforeLoad: Record<Player, string> | null = null;
@@ -56,6 +58,7 @@ export function updateConfig(mutator: (c: AppConfig) => void, opts: { restartDea
 }
 
 export function toggleControl(key: keyof AnalysisToggles) {
+  if (quizHidesAnalysis(get().game)) return setStatus(t("deck:hidden"), "info");
   const mode = get().mode;
   updateConfig((c) => {
     c.ui[mode][key] = !c.ui[mode][key];

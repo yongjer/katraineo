@@ -1,0 +1,92 @@
+// Above the board while a position of the mistake deck is on screen (src/state/deck.ts): what to find, then how the
+// move played went, when the position comes back, and on to the next one.
+
+import { useEffect, useState } from "react";
+import { DAY } from "../core/deck";
+import { t, tf } from "../core/i18n";
+import { backToPosition, giveUp, nextCard, quizOf, useStore } from "../state/store";
+
+/** When a card is due, from now: "now", "in 10 minutes", "in 3 hours", "in 6 days". */
+export function dueLabel(due: number, now: number): string {
+  const ms = due - now;
+  if (ms <= 0) return t("deck:due-now");
+  if (ms < 60 * 60 * 1000) return tf("deck:in-minutes", { count: Math.max(1, Math.round(ms / 60000)) });
+  if (ms < DAY) return tf("deck:in-hours", { count: Math.round(ms / 3600000) });
+  return tf("deck:in-days", { count: Math.round(ms / DAY) });
+}
+
+/** The time, updated every minute: for showing when cards are due. */
+export function useNow(every = 60_000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), every);
+    return () => clearInterval(timer);
+  }, [every]);
+  return now;
+}
+
+export function QuizBar() {
+  const game = useStore((s) => s.game);
+  useStore((s) => s.tick); // the quiz changes with the game
+  const quiz = quizOf(game);
+  if (!game || !quiz) return null;
+  const { card, result } = quiz;
+  const remaining = quiz.total - quiz.index;
+  const source = tf("deck:source", { game: card.source.name, move: card.moveNumber });
+  let verdict: { text: string; tone: string } | null = null;
+  if (result) {
+    const lost = result.pointsLost?.toFixed(1);
+    verdict =
+      result.move === null
+        ? { text: t("deck:gave-up"), tone: "bad" }
+        : result.passed
+          ? {
+              text: tf(result.pointsLost! <= 0.5 ? "deck:best" : "deck:passed", { move: result.move, lost }),
+              tone: "good",
+            }
+          : { text: tf("deck:missed", { move: result.move, lost }), tone: "bad" };
+  }
+  return (
+    <div className="quiz-bar" role="region" aria-label={t("deck:title")}>
+      <div className="quiz-text">
+        {verdict ? (
+          <>
+            <strong className={`verdict verdict-${verdict.tone}`}>{verdict.text}</strong>
+            <span>
+              {tf("deck:answer", { played: card.played, lost: card.pointsLost.toFixed(1), best: card.best ?? "–" })}{" "}
+              {tf("deck:next-review", { when: dueLabel(result!.due, result!.at) })}
+            </span>
+          </>
+        ) : (
+          <>
+            <strong className="quiz-title">
+              <span className={`stone-dot stone-dot-${card.player}`} aria-hidden="true" />
+              {t(card.player === "B" ? "deck:find-B" : "deck:find-W")}
+            </strong>
+            <span className="muted">
+              {quiz.answer ? tf("deck:checking", { move: quiz.answer.move!.gtp() }) : source}
+              {quiz.total > 1 && ` · ${tf("deck:count", { index: quiz.index, total: quiz.total })}`}
+            </span>
+          </>
+        )}
+      </div>
+      <div className="quiz-actions">
+        {!result && !quiz.answer && (
+          <button className="text-button small" onClick={giveUp}>
+            {t("deck:give-up")}
+          </button>
+        )}
+        {result && game.currentNode !== quiz.position && (
+          <button className="text-button small" onClick={backToPosition}>
+            {t("deck:to-position")}
+          </button>
+        )}
+        {result && (
+          <button className="primary small" onClick={nextCard}>
+            {remaining > 0 ? tf("deck:next", { count: remaining }) : t("deck:finish")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

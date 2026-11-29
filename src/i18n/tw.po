@@ -1781,3 +1781,147 @@ msgstr "最佳"
 
 msgid "human:katago-pick"
 msgstr "KataGo 的選擇"
+
+msgid "deck:title"
+msgstr "錯題庫"
+
+msgid "deck:review-due"
+msgstr "複習錯題庫"
+
+msgid "deck:hidden"
+msgstr "下出你的一手後才會顯示"
+
+msgid "deck:tab"
+msgstr "錯題・第 {move} 手"
+
+msgid "deck:added"
+msgstr "已加入錯題庫：{count} 題"
+
+msgid "deck:none-due"
+msgstr "目前沒有要複習的題目"
+
+msgid "deck:review"
+msgstr "複習 {count} 題"
+
+msgid "deck:summary"
+msgstr "共 {cards} 題・現在要複習 {due} 題"
+
+msgid "deck:empty"
+msgstr "還沒有題目。可以在下方加入已分析棋局中的失誤，或讓「分析整個資料夾的棋局」自動加入你的失誤。"
+
+msgid "deck:settings"
+msgstr "設定"
+
+msgid "deck:min-loss"
+msgstr "失誤至少損失（目）"
+
+msgid "deck:pass-loss"
+msgstr "作答損失不超過幾目算通過"
+
+msgid "deck:per-game"
+msgstr "每局每位棋手最多幾題"
+
+msgid "deck:from-game"
+msgstr "從這一局加入"
+
+msgid "deck:not-analyzed"
+msgstr "請先分析這一局：只會檢查 KataGo 分析過的手。"
+
+msgid "deck:found"
+msgstr "失誤：{count}"
+
+msgid "deck:add"
+msgstr "加入"
+
+msgid "deck:game"
+msgstr "棋局"
+
+msgid "deck:move"
+msgstr "實戰著手"
+
+msgid "deck:lost"
+msgstr "損失"
+
+msgid "deck:next-review-short"
+msgstr "下次複習"
+
+msgid "deck:tries"
+msgstr "答對"
+
+msgid "deck:move-at"
+msgstr "{move}（第 {number} 手）"
+
+msgid "deck:practice"
+msgstr "練習"
+
+msgid "deck:remove"
+msgstr "從錯題庫移除"
+
+msgid "deck:new"
+msgstr "新題"
+
+msgid "deck:due-now"
+msgstr "現在"
+
+msgid "deck:in-minutes"
+msgstr "{count} 分鐘後"
+
+msgid "deck:in-hours"
+msgstr "{count} 小時後"
+
+msgid "deck:in-days"
+msgstr "{count} 天後"
+
+msgid "deck:source"
+msgstr "{game}，第 {move} 手"
+
+msgid "deck:gave-up"
+msgstr "已顯示答案：這題很快會再出現。"
+
+msgid "deck:best"
+msgstr "{move}：和 KataGo 的最佳著手一樣好"
+
+msgid "deck:passed"
+msgstr "{move} 只損失 {lost} 目：通過"
+
+msgid "deck:missed"
+msgstr "{move} 損失 {lost} 目：還差一點"
+
+msgid "deck:answer"
+msgstr "實戰下在 {played}，損失 {lost} 目；KataGo 的最佳著手是 {best}。"
+
+msgid "deck:next-review"
+msgstr "下次複習：{when}。"
+
+msgid "deck:find-B"
+msgstr "黑棋下：找出比實戰更好的一手"
+
+msgid "deck:find-W"
+msgstr "白棋下：找出比實戰更好的一手"
+
+msgid "deck:checking"
+msgstr "{move}：KataGo 正在檢查你的著手…"
+
+msgid "deck:count"
+msgstr "第 {index} 題，共 {total} 題"
+
+msgid "deck:give-up"
+msgstr "顯示答案"
+
+msgid "deck:to-position"
+msgstr "回到題目局面"
+
+msgid "deck:next"
+msgstr "下一題（還有 {count} 題）"
+
+msgid "deck:finish"
+msgstr "完成"
+
+msgid "batch:deck"
+msgstr "把我的失誤加入錯題庫"
+
+msgid "batch:deck:hint"
+msgstr "依錯題庫的設定，加入你所執一方最大的幾個失誤。"
+
+msgid "batch:deck:names"
+msgstr "需要你的棋手名稱：請在「進度」中設定。"

@@ -2235,3 +2235,105 @@ button.primary.small {
   border-radius: 50%;
   vertical-align: 0;
 }
+
+/* ---------------------------------------------------------------- mistake deck */
+.quiz-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 4px 8px;
+  padding: 8px 12px;
+  background: var(--box);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.quiz-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quiz-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.quiz-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.deck-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.deck-summary {
+  margin: 0;
+}
+
+.deck-section h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.deck-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.deck-from-game {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.deck-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deck-player-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-table .deck-game {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deck-due {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.deck-actions {
+  text-align: right;
+}
+
+.icon-button.small {
+  font-size: 13px;
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 760px) {
+  .deck-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

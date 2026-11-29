@@ -12,6 +12,7 @@ import {
   copySgf,
   cycleFocusMode,
   pasteSgf,
+  quizHidesAnalysis,
   selfplayToEnd,
   toggleInsertMode,
   toggleSetup,
@@ -56,6 +57,7 @@ function oneLine(s: string) {
 export function TopBar() {
   const mode = useStore((s) => s.mode);
   const toggles = useStore((s) => s.config.ui[s.mode]);
+  const hidden = useStore((s) => quizHidesAnalysis(s.game));
   const recentFiles = useStore((s) => s.config.general.recent_files);
   const [menuOpen, setMenuOpen] = useState(false);
   const [extraOpen, setExtraOpen] = useState(false);
@@ -107,6 +109,7 @@ export function TopBar() {
             <hr />
             <MenuItem label={t("batch:title")} shortcut={key("batch")} onClick={() => openDialog("batch")} />
             <MenuItem label={t("progress:title")} shortcut={key("progress")} onClick={() => openDialog("progress")} />
+            <MenuItem label={t("deck:title")} shortcut={key("deck")} onClick={() => openDialog("deck")} />
             <hr />
             <MenuItem label={t("shortcuts:focus")} shortcut={key("focus")} onClick={cycleFocusMode} />
             <MenuItem label={t("menu:shortcuts")} shortcut={key("shortcuts")} onClick={() => openDialog("shortcuts")} />
@@ -141,11 +144,12 @@ export function TopBar() {
         {TOGGLES.map(([toggle, label, action]) => (
           <button
             key={toggle}
-            className={`toggle ${toggles[toggle] ? "on" : ""}`}
+            className={`toggle ${toggles[toggle] && !hidden ? "on" : ""}`}
             onClick={() => toggleControl(toggle)}
-            title={`${oneLine(t(label))}${keyHint(key(action))}`}
+            disabled={hidden}
+            title={hidden ? t("deck:hidden") : `${oneLine(t(label))}${keyHint(key(action))}`}
           >
-            <span className="check">{toggles[toggle] ? "●" : "○"}</span>
+            <span className="check">{toggles[toggle] && !hidden ? "●" : "○"}</span>
             {oneLine(t(label))}
             {key(action) && <kbd>{key(action)}</kbd>}
           </button>

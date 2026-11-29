@@ -19,6 +19,7 @@ import { Board } from "./Board";
 import { Dialogs } from "./Dialogs";
 import { Graph } from "./Graph";
 import { MoveTree } from "./MoveTree";
+import { QuizBar } from "./QuizBar";
 import { SetupToolbar } from "./SetupToolbar";
 import { TabBar } from "./TabBar";
 import { handleKeyDown, useShortcutLabels } from "./shortcuts";
@@ -79,6 +80,7 @@ export function App() {
       {focusMode < 2 && <TabBar />}
       <main className="main">
         <section className="board-area">
+          <QuizBar />
           <SetupToolbar />
           <Board />
         </section>

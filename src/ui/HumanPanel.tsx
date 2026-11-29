@@ -4,7 +4,7 @@
 import { HUMAN_RANKS, judgePlayedMove, topHumanMoves, type Verdict } from "../core/humanReview";
 import { t, tf } from "../core/i18n";
 import type { Player } from "../core/constants";
-import { hasHumanModel, humanPolicy, openDialog, setHumanRank, useStore } from "../state/store";
+import { hasHumanModel, humanPolicy, openDialog, quizHidesAnalysis, setHumanRank, useStore } from "../state/store";
 import { evalColor } from "./theme";
 
 const VERDICTS: Record<Verdict, { label: string; explain: string; tone: "good" | "warn" | "bad" | "plain" }> = {
@@ -55,6 +55,12 @@ export function HumanPanel() {
         <button className="text-button small" onClick={() => openDialog("settings")}>
           {t("menu:settings")}
         </button>
+      </div>
+    );
+  if (quizHidesAnalysis(game))
+    return (
+      <div className="human-panel">
+        <p className="muted">{t("deck:hidden")}</p>
       </div>
     );
   const policy = humanPolicy(node);

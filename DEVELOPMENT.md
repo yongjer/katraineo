@@ -26,6 +26,7 @@ src/core/        Game logic with no UI or Tauri dependencies
   onlineGames.ts   links to game records: OGS game and review pages to their SGF downloads
   batch.ts         analyzing the main line of a game record without showing it, behind everything else
   library.ts       the library of analyzed games: statistics by player and phase, the user's games, trends
+  deck.ts          the mistake deck: positions where a player lost many points, and when to review each (SM-2)
   humanReview.ts   what players of a rank would play (KataGo's human-like model) next to KataGo's evaluation,
                    and whether a mistake is typical of the rank or a rare blunder
   i18n.ts          gettext lookup + Python-style format strings
@@ -45,6 +46,8 @@ src/state/       the app's state and controller logic, the user config (defaults
   watch.ts         the watched folder: new game records offered for opening
   tabs.ts          the open games, each in a tab; the active one is the store's game
   library.ts       analyzing a folder of games, and the library of analyzed games (library.json)
+  deck.ts          the mistake deck (deck.json): adding mistakes, reviewing positions and judging the moves played
+  quiz.ts          which open games are positions of the deck, with KataGo's hints hidden until answered
   human.ts         asking KataGo for the human policy of the positions on screen, at the rank to compare with
   lifecycle.ts     starting the app
   store.ts         gathers all of the above: the UI and the tests import from here
@@ -53,7 +56,7 @@ src/i18n/        translations (gettext .po files, one per language)
 src/assets/      sounds
 src-tauri/       Rust backend: runs KataGo (local process, custom command, or a WebSocket to a remote engine)
                  and streams its output as events; reads/writes files with encoding detection; stores the
-                 config and the app's data (library.json); downloads models; lists folders of game records and
+                 config and the app's data (library.json, deck.json); downloads models; lists folders of game records and
                  scans a watched folder for new ones (watch.rs)
 resources/       bundled KataGo binaries (Windows, Linux; macOS is built by scripts/build-katago-macos.sh),
                  the default model and the KataGo config

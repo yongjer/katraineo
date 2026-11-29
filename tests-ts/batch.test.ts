@@ -63,7 +63,14 @@ async function setup() {
   return { ...library, state: () => useStore.getState(), saved: () => readLibrary(fake.data["library.json"]) };
 }
 
-const SETTINGS = { folder: "/games", recursive: true, visits: 200, skipAnalyzed: true, outputFolder: "" };
+const SETTINGS = {
+  folder: "/games",
+  recursive: true,
+  visits: 200,
+  skipAnalyzed: true,
+  outputFolder: "",
+  addToDeck: false,
+};
 
 describe("analyzing a folder of games", () => {
   it("adds each game record of the folder to the library, and says what went wrong", async () => {
@@ -106,6 +113,20 @@ describe("analyzing a folder of games", () => {
     expect(fake.written[0].contents).toContain("KT[");
     expect(lib.outputPath("C:\\games\\x.gib", "C:\\games", "D:\\out")).toBe("D:\\out\\x.sgf");
     expect(lib.outputPath("/games/x.sgf", "/games", "/games")).toBe("/games/x-analyzed.sgf");
+  });
+
+  it("adds the user's mistakes to the mistake deck", async () => {
+    const lib = await setup();
+    await lib.startBatch({ ...SETTINGS, addToDeck: true });
+    expect(fake.data["deck.json"]).toBeUndefined(); // whose games are they?
+    const me = lib.saved().games.find((g) => g.id === "/games/2026/b.sgf")!.players.B.name;
+    await lib.setMyNames([me]);
+    await lib.startBatch({ ...SETTINGS, addToDeck: true, skipAnalyzed: false });
+    const { readDeck } = await import("../src/core/deck");
+    const deck = readDeck(fake.data["deck.json"]);
+    expect(deck.cards).toHaveLength(deck.settings.perGame);
+    expect(deck.cards.every((c) => c.player === "B" && c.source.path === "/games/2026/b.sgf")).toBe(true);
+    expect(deck.cards.every((c) => c.pointsLost >= deck.settings.minLoss)).toBe(true);
   });
 
   it("only looks in the folder itself without subfolders", async () => {
