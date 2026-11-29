@@ -2201,3 +2201,6 @@ msgstr "手數太少，無法判斷"
 
 msgid "rank:whole-game"
 msgstr "全局"
+
+msgid "dialog:failed"
+msgstr "無法開啟這個視窗：{error}"

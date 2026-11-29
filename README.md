@@ -80,7 +80,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Unsaved work | lost when the window closes | asks before discarding; recovery snapshot on disk |
 | Keyboard shortcuts | changed by editing a theme file | rebound in the app (*Keyboard Shortcuts*) |
 | Without a mouse | shortcuts only: playing a move needs a click | every control and the board are reached with <kbd>Tab</kbd>; moves are played from the keyboard, and a screen reader hears the moves, KataGo's evaluation and the mistake deck's verdicts |
-| Tablets and phones | — | a web build (PWA) with a remote engine; tap twice to play |
+| Tablets and phones | — | a web version (PWA) that analyzes with a desktop's KataGo over the network, or any KataGo server; tap twice to play |
 | Checks for contributors | pytest, ruff | `tsc`, oxlint, Prettier, ~300 unit tests in seconds, `cargo test` and clippy, and WebDriver tests of the Windows and Linux installers on every PR |
 
 **What you give up, for now:**
@@ -127,7 +127,7 @@ Why an agent gets further here than in KaTrain's codebase:
 | Tests with the real KataGo | `KATAGO_E2E=1 npx vitest run tests-ts/engine.e2e.test.ts tests-ts/selfplay.e2e.test.ts` |
 | WebDriver test of a built app | `node e2e/smoke.mjs` (its environment variables are in [DEVELOPMENT.md](DEVELOPMENT.md)) |
 | Installers | `npm run tauri build`, into `src-tauri/target/release/bundle` |
-| Web version | `npm run build:web`, into `dist-web/` |
+| Web version | `npm run build:web`, into `dist-web/`; `node scripts/katago-ws-server.mjs` serves it with the desktop's KataGo |
 
 ### Where things are
 
@@ -142,6 +142,7 @@ Why an agent gets further here than in KaTrain's codebase:
 | Keyboard shortcuts | `src/ui/shortcuts.ts` |
 | UI text | `src/i18n/*.po`; other languages fall back to `en.po` |
 | Default settings | `src/state/defaults.json` |
+| The web version: its KataGo server, its offline files | `scripts/katago-ws-server.mjs`; `src/serviceWorker.js` (made into `sw.js` by `vite.config.ts`) |
 | CI and releases | `.github/workflows/tauri.yml`, `scripts/` |
 
 [DEVELOPMENT.md](DEVELOPMENT.md) explains each module, the platform quirks and the release process.
@@ -211,15 +212,24 @@ installs verified updates from the menu (*Check for Updates*). Development test 
 * **Linux**:
   * Install the `.deb` package, or make the `.AppImage` executable and run it (AppImage requires FUSE: on
     Ubuntu/Debian, `sudo apt install libfuse2t64`, or `libfuse2` on older releases).
-* **Web version (tablets and phones)**:
-  * `npm run build:web` builds Katraineo as a web page in `dist-web/` (each CI run also keeps it as the
-    `katraineo-web` artifact). Serve that folder from any web server; on an iPad or Android tablet, *Add to Home
-    Screen* makes it an app of its own.
-  * In a browser Katraineo cannot run KataGo itself: it connects to a KataGo analysis engine served over a WebSocket,
-    set under *General & Engine Settings → Remote engine*, or given in the page's address:
-    `https://your-server/katraineo/?engine=wss://your-katago-server`.
+* **Web version (tablets and phones)**: Katraineo in a browser. A browser cannot run KataGo, so the web version
+  connects to one over the network: the KataGo of your desktop, or any KataGo analysis server.
+  * **With your desktop's KataGo** (on the same network, Wi-Fi say): download `katraineo-web-<version>.zip` from the
+    [latest release](https://github.com/yongjer/katraineo/releases/latest), unzip it on the desktop and run
+    `node katago-ws-server.mjs` in its folder ([Node.js](https://nodejs.org) 20 or later). It runs the KataGo, model and
+    settings that the desktop app uses, and prints the address to open on the tablet, such as
+    `http://192.168.1.23:8766/?engine=ws://192.168.1.23:8766/?token=…`. Only devices that have its token can use it.
+    `node katago-ws-server.mjs --help` lists its options: another port or model, more connections, other pages allowed.
+  * **On GitHub Pages**: <https://yongjer.github.io/katraineo/> is the web version of the main branch. A page served over
+    https may only connect to a `wss://` server, so give the server a certificate (`--cert` and `--key`, with one from
+    `tailscale cert`, say) and open `https://yongjer.github.io/katraineo/?engine=wss://your-desktop:8766/?token=…`.
+  * Any other KataGo analysis server works too: set it under *General & Engine Settings → Remote engine*, or give it in
+    the address, as `?engine=wss://…`.
+  * On an iPad or Android tablet, *Add to Home Screen* makes it an app of its own. Opened from an https address (or on
+    the desktop itself), it keeps its files and opens without a network, though it needs KataGo to analyze.
   * The layout follows the size of the screen, and on a touch screen the first tap on a point shows the stone (or the
     variation of a top move) and a second tap plays it (*Tap twice to play on touch screens* in the settings).
+  * `npm run build:web` builds it into `dist-web/`, which any web server can serve.
 
 ## <a name="kata"></a> Configuring KataGo
 
