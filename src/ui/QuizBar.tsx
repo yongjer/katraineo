@@ -1,10 +1,11 @@
-// Above the board while a position of the mistake deck is on screen (src/state/deck.ts): what to find, then how the
-// move played went, when the position comes back, and on to the next one.
+// Above the board while a position of the mistake deck is on screen (src/state/deck.ts): what to find and where the
+// position comes from, then how the move played went, when the position comes back, and on to the next one.
 
 import { useEffect, useState } from "react";
 import { DAY } from "../core/deck";
 import { t, tf } from "../core/i18n";
-import { backToPosition, giveUp, nextCard, quizOf, useStore } from "../state/store";
+import { platform } from "../state/platform";
+import { backToPosition, giveUp, nextCard, openCardGame, quizOf, useStore } from "../state/store";
 
 /** When a card is due, from now: "now", "in 10 minutes", "in 3 hours", "in 6 days". */
 export function dueLabel(due: number, now: number): string {
@@ -32,20 +33,38 @@ export function QuizBar() {
   if (!game || !quiz) return null;
   const { card, result } = quiz;
   const remaining = quiz.total - quiz.index;
-  const source = tf("deck:source", { game: card.source.name, move: card.moveNumber });
+  const problem = !!card.answers;
+  const byAnswers = !!card.answers?.length;
+  const players = [`${card.source.black || "?"} – ${card.source.white || "?"}`, card.source.date]
+    .filter(Boolean)
+    .join(", ");
+  const source = problem ? card.source.name : tf("deck:source", { game: players, move: card.moveNumber });
   let verdict: { text: string; tone: string } | null = null;
   if (result) {
     const lost = result.pointsLost?.toFixed(1);
     verdict =
       result.move === null
         ? { text: t("deck:gave-up"), tone: "bad" }
-        : result.passed
-          ? {
-              text: tf(result.pointsLost! <= 0.5 ? "deck:best" : "deck:passed", { move: result.move, lost }),
-              tone: "good",
-            }
-          : { text: tf("deck:missed", { move: result.move, lost }), tone: "bad" };
+        : byAnswers
+          ? result.passed
+            ? { text: tf("deck:correct", { move: result.move }), tone: "good" }
+            : { text: tf("deck:wrong", { move: result.move }), tone: "bad" }
+          : result.passed
+            ? {
+                text: tf(result.pointsLost! <= 0.5 ? "deck:best" : "deck:passed", { move: result.move, lost }),
+                tone: "good",
+              }
+            : { text: tf("deck:missed", { move: result.move, lost }), tone: "bad" };
   }
+  const best = card.best ?? quiz.position.candidateMoves.find((c) => c.order === 0)?.move ?? "–";
+  const answer = byAnswers
+    ? tf("deck:problem-answer", { moves: card.answers!.join(t("deck:or")) })
+    : problem
+      ? tf("deck:problem-best", { best })
+      : tf("deck:answer", { played: card.played, lost: card.pointsLost.toFixed(1), best });
+  const find = problem
+    ? t(card.player === "B" ? "deck:problem-B" : "deck:problem-W")
+    : t(card.player === "B" ? "deck:find-B" : "deck:find-W");
   return (
     <div className="quiz-bar" role="region" aria-label={t("deck:title")}>
       <div className="quiz-text">
@@ -53,15 +72,14 @@ export function QuizBar() {
           <>
             <strong className={`verdict verdict-${verdict.tone}`}>{verdict.text}</strong>
             <span>
-              {tf("deck:answer", { played: card.played, lost: card.pointsLost.toFixed(1), best: card.best ?? "–" })}{" "}
-              {tf("deck:next-review", { when: dueLabel(result!.due, result!.at) })}
+              {answer} {tf("deck:next-review", { when: dueLabel(result!.due, result!.at) })}
             </span>
           </>
         ) : (
           <>
             <strong className="quiz-title">
               <span className={`stone-dot stone-dot-${card.player}`} aria-hidden="true" />
-              {t(card.player === "B" ? "deck:find-B" : "deck:find-W")}
+              {find}
             </strong>
             <span className="muted">
               {quiz.answer ? tf("deck:checking", { move: quiz.answer.move!.gtp() }) : source}
@@ -74,6 +92,11 @@ export function QuizBar() {
         {!result && !quiz.answer && (
           <button className="text-button small" onClick={giveUp}>
             {t("deck:give-up")}
+          </button>
+        )}
+        {result && !problem && card.source.path && platform.isDesktop && (
+          <button className="text-button small" onClick={() => void openCardGame(card)}>
+            {t("deck:open-game")}
           </button>
         )}
         {result && game.currentNode !== quiz.position && (

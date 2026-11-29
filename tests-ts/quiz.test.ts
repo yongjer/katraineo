@@ -9,6 +9,13 @@ const fake = vi.hoisted(() => {
   const queries: { node: GameNode; callback: (r: KataGoResponse, partial: boolean) => void }[] = [];
   return {
     data: {} as Record<string, string>,
+    /** game records on disk, by path */
+    files: {} as Record<string, string>,
+    /** what the file and folder pickers choose */
+    picked: {
+      file: null as { contents: string; name: string; path: string | null } | null,
+      folder: null as string | null,
+    },
     queries,
     engine: {
       isAlive: true,
@@ -42,6 +49,13 @@ vi.mock("../src/state/platform", () => ({
     setWindowTitle: async () => {},
     loadData: async (name: string) => fake.data[name] ?? null,
     saveData: async (name: string, contents: string) => void (fake.data[name] = contents),
+    openGameFile: async () => fake.picked.file,
+    pickFolder: async () => fake.picked.folder,
+    listGameFiles: async (folder: string) => Object.keys(fake.files).filter((p) => p.startsWith(`${folder}/`)),
+    readGameFile: async (path: string) => {
+      if (!(path in fake.files)) throw new Error(`no file ${path}`);
+      return { contents: fake.files[path], name: path.split("/").pop()!, path };
+    },
   },
 }));
 
@@ -67,26 +81,34 @@ function answer(node: GameNode, score: number) {
 
 const GAME = "(;GM[1]FF[4]SZ[9]KM[6.5]PB[Alice]PW[Bob];B[ee];W[cc];B[gc];W[gg])";
 
-async function boot() {
+/** Black to live: E9 is right, the other first moves are wrong. */
+const PROBLEM =
+  "(;GM[1]FF[4]SZ[9]AB[ba][bb][cb][db]AW[ab][ac][bc][cc][dc][ec][eb]C[Black to live.]PL[B]" +
+  "(;B[ea];W[fa]C[RIGHT])(;B[ca];W[ea]C[Black dies.])(;B[fa];W[ea]C[Wrong]))";
+
+async function boot(problems: string[] = []) {
   vi.resetModules();
   fake.data = {};
+  fake.files = {};
+  fake.picked = { file: null, folder: null };
   fake.queries.length = 0;
   const i18n = await import("../src/core/i18n");
   const english = i18n.parsePo(readFileSync(join(__dirname, "../src/i18n/en.po"), "utf-8"));
   // two cards: Black's 3rd move lost 4 points, then White's 4th move lost 4 points
   const { parseSgf } = await import("../src/core/sgf");
-  const { cardOf, emptyDeck, writeDeck } = await import("../src/core/deck");
+  const { cardOf, emptyDeck, problemCards, writeDeck } = await import("../src/core/deck");
   const root = parseSgf(GAME);
   const line = [root, ...root.nodesInTree.slice(1)];
   [0, 0, 0, -4, 0].forEach((score, i) => line[i].setAnalysis(analysis(score), null));
   const now = Date.now();
   const white = cardOf(line[4], { name: "a.sgf", path: "/games/a.sgf" }, now - 2000);
   const black = cardOf(line[3], { name: "a.sgf", path: "/games/a.sgf" }, now - 1000);
-  fake.data["deck.json"] = writeDeck({ ...emptyDeck(), cards: [white, black] });
+  const puzzles = problems.flatMap((p, i) => problemCards(p, { name: `p${i}.sgf`, path: `/p/p${i}.sgf` }, now));
+  fake.data["deck.json"] = writeDeck({ ...emptyDeck(), cards: [white, black, ...puzzles] });
   const store = await import("../src/state/store");
   await store.init();
   i18n.setCatalogs(english, english);
-  return { store, state: () => store.useStore.getState(), white, black };
+  return { store, state: () => store.useStore.getState(), white, black, puzzles };
 }
 
 describe("reviewing the mistake deck", () => {
@@ -164,5 +186,111 @@ describe("reviewing the mistake deck", () => {
     expect(state().dialog).toBe("deck");
     await store.startReview();
     expect(state().status?.message).toBe("Nothing to review now");
+  });
+
+  it("brings up no more new positions than the day's limit", async () => {
+    const { store, state } = await boot([PROBLEM]);
+    await store.setDeckSettings({ newPerDay: 2 });
+    await store.startReview();
+    expect(store.quizOf(state().game)!.total).toBe(2);
+  });
+
+  it("opens the game a mistake comes from, at the move played there", async () => {
+    const { store, state, white } = await boot();
+    fake.files["/games/a.sgf"] = GAME;
+    await store.startReview([white.id]);
+    store.giveUp();
+    const quizTab = state().activeTab;
+    await store.openCardGame(white);
+    const game = state().game!;
+    expect(store.quizOf(game)).toBeUndefined();
+    expect(game.sgfFilename).toBe("/games/a.sgf");
+    expect(game.currentNode.depth).toBe(4);
+    expect(game.currentNode.move!.gtp()).toBe(white.played);
+    expect(state().tabs.map((t) => t.id)).toContain(quizTab); // the quiz stays open
+    // a second time, the tab of the game is shown again
+    store.switchTab(quizTab);
+    await store.openCardGame(white);
+    expect(state().tabs).toHaveLength(2);
+    expect(state().game).toBe(game);
+  });
+});
+
+describe("problems in the mistake deck", () => {
+  it("judges a problem by the answers its record marks, without waiting for KataGo", async () => {
+    const { store, state, puzzles } = await boot([PROBLEM]);
+    const [problem] = puzzles;
+    await store.startReview([problem.id]);
+    const game = state().game!;
+    const quiz = store.quizOf(game)!;
+    expect(store.tabTitle(game)).toBe("Problem: p0.sgf");
+    expect(game.currentNode).toBe(quiz.position);
+    expect(game.currentNode.note).toBe("Black to live.");
+    expect(game.stones).toHaveLength(11); // no tsumego frame: the answers judge
+    expect(store.quizHidesAnalysis(game)).toBe(true);
+
+    store.playAt([2, 8]); // C9, a wrong first move
+    await vi.waitFor(() => expect(quiz.result).toMatchObject({ move: "C9", passed: false, pointsLost: null }));
+    const { readDeck, RELEARN_DELAY } = await import("../src/core/deck");
+    await vi.waitFor(() => expect(readDeck(fake.data["deck.json"]).cards[2].reviews).toHaveLength(1));
+    expect(readDeck(fake.data["deck.json"]).cards[2]).toMatchObject({ reps: 0, due: quiz.result!.at + RELEARN_DELAY });
+
+    await store.startReview([problem.id]);
+    const again = store.quizOf(state().game)!;
+    store.playAt([4, 8]); // E9, right
+    await vi.waitFor(() => expect(again.result).toMatchObject({ move: "E9", passed: true }));
+    await vi.waitFor(() => expect(readDeck(fake.data["deck.json"]).cards[2].reps).toBe(1));
+  });
+
+  it("frames a problem whose record marks no answers, for KataGo to judge it", async () => {
+    const unmarked = "(;GM[1]SZ[19]AB[pd][qd][rd][oc]AW[pc][qc][rc][nc][od]PL[W](;W[sb])(;W[sd]))";
+    const { store, state, puzzles } = await boot([unmarked]);
+    expect(puzzles[0].answers).toEqual([]);
+    await store.startReview([puzzles[0].id]);
+    const game = state().game!;
+    const quiz = store.quizOf(game)!;
+    expect(quiz.position.parent!.isRoot).toBe(true);
+    expect(quiz.position.placements.length).toBeGreaterThan(20); // the frame
+    expect(quiz.position.nextPlayer).toBe("W");
+    expect(game.regionOfInterest).not.toBeNull();
+
+    answer(quiz.position, 0);
+    store.playAt([18, 17]); // T18
+    expect(game.currentNode.parent).toBe(quiz.position);
+    expect(quiz.result).toBeNull(); // KataGo judges
+    answer(game.currentNode, 5);
+    await vi.waitFor(() => expect(quiz.result).toMatchObject({ move: "T18", passed: false }));
+    expect(quiz.result!.pointsLost).toBeCloseTo(5);
+  });
+
+  it("imports the problems of a file, or of the SGF files of a folder, each once", async () => {
+    const { store, state } = await boot();
+    const collection = `${PROBLEM}\n(;GM[1]SZ[9]AB[ee]PL[W];W[ef]C[Correct])`;
+    fake.picked.file = { contents: collection, name: "life.sgf", path: "/p/life.sgf" };
+    await store.importProblems("file");
+    expect(
+      state()
+        .deck!.cards.map((c) => c.source.name)
+        .slice(2),
+    ).toEqual(["life.sgf #1", "life.sgf #2"]);
+    expect(state().status?.message).toBe("Problems added to the mistake deck: 2 (of 2 found)");
+    await store.importProblems("file");
+    expect(state().status?.message).toBe("Problems added to the mistake deck: 0 (of 2 found)");
+
+    fake.picked.folder = "/books/easy";
+    fake.files["/books/easy/a.sgf"] = "(;GM[1]SZ[9]AB[cc]PL[B];B[dc]C[RIGHT])";
+    fake.files["/books/easy/sub/b.SGF"] = "(;GM[1]SZ[9]AW[cc]PL[B];B[cd]C[RIGHT])";
+    fake.files["/books/easy/c.gib"] = "not a problem";
+    fake.files["/books/easy/broken.sgf"] = "(;GM[1]SZ[9]AB[cc]";
+    await store.importProblems("folder");
+    expect(
+      state()
+        .deck!.cards.map((c) => c.source.name)
+        .slice(4),
+    ).toEqual(["easy/a.sgf", "easy/sub/b.SGF"]);
+    expect(state().status).toMatchObject({
+      message: "Problems added to the mistake deck: 2 (of 2 found) Unreadable: easy/broken.sgf",
+      level: "error",
+    });
   });
 });

@@ -1,5 +1,5 @@
-// The mistake deck (src/state/deck.ts): reviewing the positions due, adding the mistakes of the game on screen, the
-// settings, and the positions with when each comes back.
+// The mistake deck (src/state/deck.ts): reviewing the positions due, adding the mistakes of the game on screen,
+// importing problems, the settings, and the positions with when each comes back.
 
 import { useEffect } from "react";
 import type { Player } from "../../core/constants";
@@ -8,6 +8,7 @@ import { t, tf } from "../../core/i18n";
 import {
   addGameMistakes,
   gameMistakes,
+  importProblems,
   loadDeck,
   openDialog,
   quizOf,
@@ -16,8 +17,11 @@ import {
   startReview,
   useStore,
 } from "../../state/store";
+import { PositionPreview } from "../PositionPreview";
 import { dueLabel, useNow } from "../QuizBar";
 import { Field, Modal, NumberInput } from "./common";
+import { CardSource } from "./DeckHistory";
+import { openProgress } from "./ProgressDialog";
 
 export function DeckDialog() {
   const deck = useStore((s) => s.deck);
@@ -33,9 +37,14 @@ export function DeckDialog() {
       onClose={close}
       wide
       footer={
-        <button className="primary" disabled={!due} onClick={() => void startReview()}>
-          {due ? tf("deck:review", { count: Math.min(due, RUN_SIZE) }) : t("deck:none-due")}
-        </button>
+        <div className="modal-actions">
+          <button className="text-button deck-history-link" onClick={() => openProgress("deck")}>
+            {t("deck:history")}
+          </button>
+          <button className="primary" disabled={!due} onClick={() => void startReview()}>
+            {due ? tf("deck:review", { count: Math.min(due, RUN_SIZE) }) : t("deck:none-due")}
+          </button>
+        </div>
       }
     >
       {deck && (
@@ -44,6 +53,18 @@ export function DeckDialog() {
             {deck.cards.length ? tf("deck:summary", { cards: deck.cards.length, due }) : t("deck:empty")}
           </p>
           <FromThisGame />
+          <section className="deck-section">
+            <h3>{t("deck:problems")}</h3>
+            <p className="muted deck-hint">{t("deck:problems:hint")}</p>
+            <div className="deck-import">
+              <button className="text-button small" onClick={() => void importProblems("file")}>
+                {t("deck:import-file")}
+              </button>
+              <button className="text-button small" onClick={() => void importProblems("folder")}>
+                {t("deck:import-folder")}
+              </button>
+            </div>
+          </section>
           <section className="deck-section">
             <h3>{t("deck:settings")}</h3>
             <div className="deck-settings">
@@ -69,6 +90,14 @@ export function DeckDialog() {
                   step={1}
                   value={deck.settings.perGame}
                   onValue={(v) => void setDeckSettings({ perGame: Math.max(1, Math.round(v)) })}
+                />
+              </Field>
+              <Field label={t("deck:new-per-day")}>
+                <NumberInput
+                  min={1}
+                  step={1}
+                  value={deck.settings.newPerDay}
+                  onValue={(v) => void setDeckSettings({ newPerDay: Math.max(1, Math.round(v)) })}
                 />
               </Field>
             </div>
@@ -123,6 +152,9 @@ function Cards({ cards, now }: { cards: DeckCard[]; now: number }) {
       <table className="progress-table deck-table">
         <thead>
           <tr>
+            <th>
+              <span className="visually-hidden">{t("deck:position")}</span>
+            </th>
             <th>{t("deck:game")}</th>
             <th>{t("deck:move")}</th>
             <th className="num">{t("deck:lost")}</th>
@@ -134,12 +166,13 @@ function Cards({ cards, now }: { cards: DeckCard[]; now: number }) {
         <tbody>
           {sorted.map((card) => {
             const passed = card.reviews.filter((r) => r.passed).length;
-            const players = `${card.source.black || "?"} – ${card.source.white || "?"}`;
             return (
               <tr key={card.id}>
+                <td className="deck-preview">
+                  <PositionPreview sgf={card.sgf} />
+                </td>
                 <td className="deck-game" title={card.source.path ?? card.source.name}>
-                  {card.source.date && <span className="muted">{card.source.date} </span>}
-                  {players}
+                  <CardSource card={card} />
                 </td>
                 <td>
                   <span className="move-name">
@@ -147,10 +180,12 @@ function Cards({ cards, now }: { cards: DeckCard[]; now: number }) {
                       className={`stone-dot stone-dot-${card.player}`}
                       aria-label={t(card.player === "B" ? "setup:black" : "setup:white")}
                     />
-                    {tf("deck:move-at", { move: card.played, number: card.moveNumber })}
+                    {card.answers
+                      ? t("deck:problem")
+                      : tf("deck:move-at", { move: card.played, number: card.moveNumber })}
                   </span>
                 </td>
-                <td className="num">−{card.pointsLost.toFixed(1)}</td>
+                <td className="num">{card.answers ? "–" : `−${card.pointsLost.toFixed(1)}`}</td>
                 <td className={isDue(card, now) ? "deck-due" : ""}>
                   {card.reviews.length ? dueLabel(card.due, now) : t("deck:new")}
                 </td>

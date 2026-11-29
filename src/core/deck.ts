@@ -1,13 +1,14 @@
 // The mistake deck: positions where a player lost many points, taken from reviewed games, to find a better move in
-// again later (src/state/deck.ts runs the quizzes). Each card is reviewed on a spaced-repetition schedule (SM-2): a
-// position solved comes back after longer and longer intervals, one missed comes back soon, so the mistakes one keeps
-// making keep coming back.
+// again later (src/state/deck.ts runs the quizzes), and problems imported from collections of SGF problems. Each card
+// is reviewed on a spaced-repetition schedule (SM-2): a position solved comes back after longer and longer intervals,
+// one missed comes back soon, so the mistakes one keeps making keep coming back.
 
 import type { Player } from "./constants";
 import type { GameNode } from "./gameNode";
 import { mainLine } from "./batch";
-import { gameDate, hashText, MISTAKE_POINTS } from "./library";
-import { escapeValue } from "./sgf";
+import { Board } from "./board";
+import { gameDate, hashText, isoDay, MISTAKE_POINTS } from "./library";
+import { escapeValue, parseSgfCollection } from "./sgf";
 
 export const DAY = 24 * 60 * 60 * 1000;
 /** A position missed comes back after this long (then a day after it is solved, then six days, …). */
@@ -22,6 +23,8 @@ export interface DeckSettings {
   passLoss: number;
   /** at most this many cards from each player's game, the biggest mistakes */
   perGame: number;
+  /** at most this many positions never tried come up each day */
+  newPerDay: number;
 }
 
 /** A try at a card. */
@@ -29,7 +32,7 @@ export interface Review {
   at: number;
   /** the move played, e.g. "Q16" */
   move: string;
-  /** null when the player gave up */
+  /** null when the player gave up, or for a problem judged by its answers */
   pointsLost: number | null;
   passed: boolean;
 }
@@ -43,11 +46,16 @@ export interface DeckCard {
   player: Player;
   /** of the move to find */
   moveNumber: number;
-  /** the move played in the game, and what it lost */
+  /** the move played in the game, and what it lost ("" and 0 for a problem) */
   played: string;
   pointsLost: number;
-  /** KataGo's best move then */
+  /** KataGo's best move then (a problem's first answer) */
   best: string | null;
+  /**
+   * Only for a problem from a collection: the first moves its record marks correct, which judge a try; empty when it
+   * marks none, and KataGo judges by the points lost.
+   */
+  answers?: string[];
   source: { name: string; path: string | null; date: string | null; black: string; white: string };
   added: number;
   /** when to review it next (ms since the epoch) */
@@ -68,7 +76,7 @@ export interface Deck {
 }
 
 export function emptyDeck(): Deck {
-  return { settings: { minLoss: MISTAKE_POINTS, passLoss: 1, perGame: 10 }, cards: [] };
+  return { settings: { minLoss: MISTAKE_POINTS, passLoss: 1, perGame: 10, newPerDay: 10 }, cards: [] };
 }
 
 const isCard = (c: unknown): c is DeckCard => {
@@ -106,6 +114,7 @@ export function readDeck(text: string | null): Deck {
       reps: Number(c.reps) || 0,
       lapses: Number(c.lapses) || 0,
       reviews: Array.isArray(c.reviews) ? c.reviews : [],
+      ...(c.answers === undefined ? {} : { answers: Array.isArray(c.answers) ? c.answers.map(String) : [] }),
     }));
   return deck;
 }
@@ -119,12 +128,20 @@ const ROOT_PROPERTIES = new Set(["GM", "FF", "CA", "SZ", "KM", "RU", "HA", "AB",
 /** …and of the other nodes: the moves and setup stones. */
 const NODE_PROPERTIES = new Set(["B", "W", "AB", "AW", "AE", "PL"]);
 
-/** The game up to `position`: its moves (so that KataGo knows the ko), without analysis, comments or variations. */
-export function positionSgf(position: GameNode): string {
+/**
+ * The game up to `position`: its moves (so that KataGo knows the ko), without analysis, comments or variations; with
+ * `player` to play there, and its comment when `comment` (a problem's question).
+ */
+export function positionSgf(position: GameNode, opts: { player?: Player; comment?: boolean } = {}): string {
   const nodes = position.nodesFromRoot.map((node) => {
     const keep = node.isRoot ? ROOT_PROPERTIES : NODE_PROPERTIES;
-    const properties = [...node.properties].filter(([key, values]) => keep.has(key) && values.length);
-    return `;${properties.map(([key, values]) => key + values.map((v) => `[${escapeValue(v)}]`).join("")).join("")}`;
+    const properties = new Map([...node.properties].filter(([key, values]) => keep.has(key) && values.length));
+    if (node === position) {
+      if (opts.player) properties.set("PL", [opts.player]);
+      const comment = node.note.trim(); // the SGF's C
+      if (opts.comment && comment) properties.set("C", [comment]);
+    }
+    return `;${[...properties].map(([key, values]) => key + values.map((v) => `[${escapeValue(v)}]`).join("")).join("")}`;
   });
   return `(${nodes.join("")})`;
 }
@@ -134,7 +151,11 @@ export function positionSgf(position: GameNode): string {
  * `settings.minLoss` points lost, the biggest `settings.perGame`, in the order they were played. Passes and moves
  * not analyzed yet are left out.
  */
-export function findMistakes(root: GameNode, player: Player, settings: DeckSettings): GameNode[] {
+export function findMistakes(
+  root: GameNode,
+  player: Player,
+  settings: Pick<DeckSettings, "minLoss" | "perGame">,
+): GameNode[] {
   const mistakes = mainLine(root).filter(
     (n) =>
       n.move?.player === player &&
@@ -188,9 +209,26 @@ export const RUN_SIZE = 20;
 /** A card is due once its time has come, and a new one (never tried) at once. */
 export const isDue = (card: DeckCard, now: number) => card.due <= now || !card.reviews.length;
 
-/** The cards to review now, those due longest first. */
+/** The start of the local day of a time. */
+export function startOfDay(ms: number): number {
+  const d = new Date(ms);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+/** How many positions never tried may still come up today (see DeckSettings.newPerDay). */
+export function newLeftToday(deck: Deck, now: number): number {
+  const today = startOfDay(now);
+  const started = deck.cards.filter((c) => c.reviews.length && c.reviews[0].at >= today).length;
+  return Math.max(0, deck.settings.newPerDay - started);
+}
+
+/** The cards to review now: those due, longest first, then new ones, the oldest first, up to the day's limit. */
 export function dueCards(deck: Deck, now: number): DeckCard[] {
-  return deck.cards.filter((c) => isDue(c, now)).sort((a, b) => a.due - b.due);
+  const byDue = (a: DeckCard, b: DeckCard) => a.due - b.due;
+  const due = deck.cards.filter((c) => c.reviews.length && c.due <= now).sort(byDue);
+  const fresh = deck.cards.filter((c) => !c.reviews.length).sort(byDue);
+  return [...due, ...fresh.slice(0, newLeftToday(deck, now))];
 }
 
 /**
@@ -201,6 +239,11 @@ export function quality(pointsLost: number | null, passLoss: number): number {
   if (pointsLost === null) return 0;
   if (pointsLost <= Math.min(0.5, passLoss)) return 5;
   return pointsLost <= passLoss ? 4 : 1;
+}
+
+/** How well a try at a problem judged by its answers went (see quality): right, wrong or given up. */
+export function answerQuality(move: string | null, passed: boolean): number {
+  return move === null ? 0 : passed ? 5 : 1;
 }
 
 /** The card after a try of the given quality (see quality): when it comes back, and how easy it has become. */
@@ -220,4 +263,135 @@ export function schedule(card: DeckCard, review: Review, q: number): DeckCard {
   const reps = card.reps + 1;
   const interval = reps === 1 ? 1 : reps === 2 ? 6 : Math.round(Math.max(1, card.interval) * card.ease);
   return { ...card, ease, reps, interval, due: review.at + interval * DAY, reviews };
+}
+
+// ---------------------------------------------------------------- problem collections
+/** Comments that mark a line correct or wrong, as problem collections do ("RIGHT", "Correct", "+", "正解"). */
+const CORRECT = /\b(right|correct)\b|正解|正确|正確|^\s*\+\s*$/im;
+const WRONG = /\b(wrong|incorrect|failure|fail(ed|s)?)\b|失敗|失败|錯誤|错误|^\s*-\s*$/im;
+
+// a node's note is the comment (C) of its record
+const markedCorrect = (node: GameNode) => node.hasProperty("TE") || (CORRECT.test(node.note) && !WRONG.test(node.note));
+const markedWrong = (node: GameNode) => node.hasProperty("BM") || WRONG.test(node.note);
+
+/** Where a problem starts: the last node before its first move, along the main line (past setup nodes). */
+export function problemStart(root: GameNode): GameNode {
+  let node = root;
+  while (node.children.length === 1 && !node.children[0].move) node = node.children[0];
+  return node;
+}
+
+/**
+ * The first moves a problem's record marks correct: those with a line marked correct after them; else, when some
+ * lines are marked wrong, the first moves of the others; else the first move of the only line, the solution. Empty
+ * when the record tells nothing.
+ */
+export function problemAnswers(start: GameNode): string[] {
+  const firsts = start.children.filter((c) => c.move && !c.move.isPass);
+  const gtp = (nodes: GameNode[]) => [...new Set(nodes.map((n) => n.move!.gtp()))];
+  const correct = firsts.filter((c) => c.nodesInTree.some(markedCorrect));
+  if (correct.length) return gtp(correct);
+  const wrong = firsts.filter((c) => c.nodesInTree.some(markedWrong));
+  if (wrong.length) return wrong.length < firsts.length ? gtp(firsts.filter((c) => !wrong.includes(c))) : [];
+  return firsts.length === 1 ? gtp(firsts) : [];
+}
+
+/** A card for a problem (the root of its record), or null when it has no stones to solve. */
+export function problemCard(
+  root: GameNode,
+  source: { name: string; path: string | null },
+  now: number,
+): DeckCard | null {
+  const start = problemStart(root);
+  if (!Board.after(root.boardSize, start.nodesFromRoot).stones.length) return null;
+  const answers = problemAnswers(start);
+  const first = start.children.find((c) => c.move)?.move;
+  const player: Player = start.hasProperty("PL") || !first ? start.nextPlayer : first.player;
+  const sgf = positionSgf(start, { player, comment: true });
+  return {
+    id: hashText(sgf),
+    sgf,
+    player,
+    moveNumber: start.depth + 1,
+    played: "",
+    pointsLost: 0,
+    best: answers[0] ?? null,
+    answers,
+    source: { ...source, date: null, black: "", white: "" },
+    added: now,
+    due: now,
+    interval: 0,
+    ease: START_EASE,
+    reps: 0,
+    lapses: 0,
+    reviews: [],
+  };
+}
+
+/** The cards of the problems in an SGF file, which may hold one problem or a collection of them. */
+export function problemCards(contents: string, file: { name: string; path: string | null }, now: number): DeckCard[] {
+  const roots = parseSgfCollection(contents);
+  return roots.flatMap((root, i) => {
+    const name = roots.length > 1 ? `${file.name} #${i + 1}` : file.name;
+    return problemCard(root, { name, path: file.path }, now) ?? [];
+  });
+}
+
+// ---------------------------------------------------------------- review history
+export interface DayReviews {
+  /** YYYY-MM-DD, local time */
+  day: string;
+  solved: number;
+  missed: number;
+}
+
+const allReviews = (deck: Deck) => deck.cards.flatMap((c) => c.reviews);
+
+/** The tries of each of the last `days` days, up to the day of `now`, oldest first. */
+export function reviewsByDay(deck: Deck, now: number, days = 30): DayReviews[] {
+  const today = startOfDay(now);
+  // days are found by date, not by 24-hour steps, which daylight saving time would throw off
+  const out: DayReviews[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    out.push({ day: isoDay(d.getTime()), solved: 0, missed: 0 });
+  }
+  const index = new Map(out.map((d, i) => [d.day, i]));
+  for (const r of allReviews(deck)) {
+    const i = index.get(isoDay(r.at));
+    if (i !== undefined) out[i][r.passed ? "solved" : "missed"]++;
+  }
+  return out;
+}
+
+export interface WeekReviews {
+  /** the first day of the week (YYYY-MM-DD), which ends on a day like today */
+  start: string;
+  tries: number;
+  /** the share of tries solved (0-1), or null without tries */
+  rate: number | null;
+}
+
+/** The tries and how many were solved in each of the last `weeks` weeks (of 7 days, ending today), oldest first. */
+export function solveRateByWeek(deck: Deck, now: number, weeks = 12): WeekReviews[] {
+  const days = reviewsByDay(deck, now, weeks * 7);
+  return Array.from({ length: weeks }, (_, w) => {
+    const part = days.slice(w * 7, w * 7 + 7);
+    const solved = part.reduce((s, d) => s + d.solved, 0);
+    const tries = solved + part.reduce((s, d) => s + d.missed, 0);
+    return { start: part[0].day, tries, rate: tries ? solved / tries : null };
+  });
+}
+
+/** How many tries at a card failed (given up or missed). */
+export const misses = (card: DeckCard) => card.reviews.filter((r) => !r.passed).length;
+
+/** The cards missed most often, at most `max`: the most misses first, then those missed most recently. */
+export function mostMissed(deck: Deck, max = 10): DeckCard[] {
+  const lastMiss = (c: DeckCard) => Math.max(...c.reviews.filter((r) => !r.passed).map((r) => r.at));
+  return deck.cards
+    .filter((c) => misses(c) > 0)
+    .sort((a, b) => misses(b) - misses(a) || lastMiss(b) - lastMiss(a))
+    .slice(0, max);
 }

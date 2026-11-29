@@ -1,14 +1,18 @@
 // Training on the mistake deck (src/core/deck.ts, saved as deck.json in the app data folder). Mistakes come from the
-// game on screen and from analyzing a folder of games (the user's own, src/state/library.ts). Reviewing shows each
-// position due in a tab of its own, with KataGo's hints hidden (src/state/quiz.ts); the first move played there is
-// judged by the points it loses, once KataGo has analyzed it, and the card is scheduled again by how it went.
+// game on screen and from analyzing a folder of games (the user's own, src/state/library.ts), and problems from SGF
+// files of problems. Reviewing shows each position due in a tab of its own, with KataGo's hints hidden
+// (src/state/quiz.ts); the first move played there is judged by the points it loses, once KataGo has analyzed it (or,
+// for a problem, by the answers its record marks), and the card is scheduled again by how it went.
 
 import { MODE_ANALYZE, type Player } from "../core/constants";
+import { mainLine } from "../core/batch";
 import {
   addCards,
+  answerQuality,
   cardOf,
   dueCards,
   findMistakes,
+  problemCards,
   quality,
   readDeck,
   RUN_SIZE,
@@ -22,12 +26,14 @@ import { Game } from "../core/game";
 import type { GameNode } from "../core/gameNode";
 import { t, tf } from "../core/i18n";
 import { parseSgf } from "../core/sgf";
+import { addTsumegoFrame } from "../core/tsumego";
 import { get, log, refresh, set, setStatus } from "./appState";
 import { getEngine, host } from "./engineState";
+import { openGamePath } from "./files";
 import { goTo } from "./moves";
-import { platform } from "./platform";
+import { platform, type OpenedFile } from "./platform";
 import { quizOf, setQuiz, type Quiz } from "./quiz";
-import { requestCloseActiveTab, showGame, stashActiveTab, tabTitle } from "./tabs";
+import { requestCloseActiveTab, showGame, stashActiveTab, switchTab, tabTitle, tabWithFile } from "./tabs";
 import { openDialog } from "./uiState";
 
 const DECK_FILE = "deck.json";
@@ -106,6 +112,72 @@ export async function addGameMistakes(player: Player) {
   setStatus(tf("deck:added", { count: added }), "info");
 }
 
+const baseName = (path: string) => path.split(/[\\/]/).pop() ?? path;
+
+/** The SGF files of problems the user chooses: one file (which may hold a collection), or a folder of them. */
+async function pickProblemFiles(from: "file" | "folder"): Promise<OpenedFile[] | null> {
+  if (from === "file") {
+    const file = await platform.openGameFile();
+    return file && [file];
+  }
+  if (!platform.isDesktop) return platform.pickGameFiles();
+  const folder = await platform.pickFolder(t("deck:import-folder"));
+  if (!folder) return null;
+  const files: OpenedFile[] = [];
+  for (const path of await platform.listGameFiles(folder, true)) {
+    if (!/\.sgf$/i.test(path)) continue;
+    const file = await platform.readGameFile(path);
+    // named by the folder and the path within it, like the files a browser reads
+    files.push({ ...file, name: `${baseName(folder)}/${path.slice(folder.length).replace(/^[\\/]+/, "")}` });
+  }
+  return files;
+}
+
+/** Add the problems of SGF files to the deck: those of one file, or of every SGF file in a folder. */
+export async function importProblems(from: "file" | "folder") {
+  let files: OpenedFile[] | null;
+  try {
+    files = await pickProblemFiles(from);
+  } catch (e) {
+    return setStatus(tf("deck:import-failed", { error: String(e) }), "error");
+  }
+  if (!files) return;
+  const now = Date.now();
+  const cards: DeckCard[] = [];
+  const failed: string[] = [];
+  for (const file of files) {
+    if (from === "folder" && !/\.sgf$/i.test(file.name)) continue;
+    try {
+      cards.push(...problemCards(file.contents, { name: file.name, path: file.path }, now));
+    } catch (e) {
+      log(`Cannot read the problems of ${file.name}: ${e}`, "error");
+      failed.push(file.name);
+    }
+  }
+  let added = 0;
+  await changeDeck((d) => {
+    const result = addCards(d, cards);
+    added = result.added;
+    return result.deck;
+  });
+  const message = tf("deck:imported", { count: added, problems: cards.length });
+  if (failed.length) setStatus(`${message} ${tf("deck:import-unreadable", { files: failed.join(", ") })}`, "error");
+  else setStatus(message, "info");
+}
+
+/** Open the game a mistake comes from, at the move played there (when its file is known). */
+export async function openCardGame(card: DeckCard) {
+  const path = card.source.path;
+  if (!path || card.answers) return;
+  const open = tabWithFile(path);
+  if (open) switchTab(open.id);
+  else await openGamePath(path);
+  const game = get().game;
+  if (game?.sgfFilename !== path) return;
+  const node = mainLine(game.root)[card.moveNumber];
+  if (node) goTo(node);
+}
+
 /** Review the cards due now (the first RUN_SIZE), or the given ones (practicing them before they are due). */
 export async function startReview(ids?: string[]) {
   const deck = await loadDeck();
@@ -126,13 +198,26 @@ function showCard(card: DeckCard, run: Pick<Quiz, "queue" | "index" | "total">) 
   } catch (e) {
     return setStatus(tf("Failed to load SGF", { error: String(e) }), "error");
   }
-  game.title = tf("deck:tab", { move: card.moveNumber });
+  game.title = card.answers
+    ? tf("deck:problem-tab", { name: card.source.name })
+    : tf("deck:tab", { move: card.moveNumber });
   game.redo(9999);
-  const position = game.currentNode;
+  let position = game.currentNode;
+  if (card.answers && !card.answers.length) {
+    // a problem judged by KataGo: a tsumego frame fills the rest of the board, for it to read the problem as one
+    const [framed, region] = addTsumegoFrame(game, false, 4);
+    game.setCurrentNode(framed);
+    if (region) game.setRegionOfInterest(region);
+    position = framed;
+  }
   setQuiz(game, { card, position, answer: null, result: null, ...run });
   set({ dialog: null });
   showGame(game, MODE_ANALYZE, { replace });
-  game.analyze(position);
+  if (game.regionOfInterest) {
+    // as after a move played in a region (Game.play): the whole board, for the evaluation, then the region's moves
+    game.analyze(position, { analyzeFast: true });
+    game.analyze(position, { regionOfInterest: game.regionOfInterest });
+  } else game.analyze(position);
 }
 
 /** The next card of the run, or the end of it: back to the deck. */
@@ -160,7 +245,10 @@ export function backToPosition() {
   if (quiz?.result) goTo(quiz.position);
 }
 
-/** Judge the first move played in a quiz, once KataGo has analyzed it and the position. Runs after every change. */
+/**
+ * Judge the first move played in a quiz: by a problem's answers at once, or once KataGo has analyzed it and the
+ * position. Runs after every change.
+ */
 export function updateQuiz() {
   const game = get().game;
   const quiz = quizOf(game);
@@ -168,18 +256,22 @@ export function updateQuiz() {
   const cn = game.currentNode;
   if (!quiz.answer && cn.parent === quiz.position && cn.move) quiz.answer = cn;
   const answer = quiz.answer;
-  if (answer?.analysisComplete && quiz.position.analysisComplete)
-    judge(quiz, answer.move!.gtp(), answer.pointsLost ?? null);
+  if (!answer) return;
+  const move = answer.move!.gtp();
+  if (quiz.card.answers?.length) judge(quiz, move, null, quiz.card.answers.includes(move));
+  else if (answer.analysisComplete && quiz.position.analysisComplete) judge(quiz, move, answer.pointsLost ?? null);
 }
 
-function judge(quiz: Quiz, move: string | null, pointsLost: number | null) {
+/** Judge a try: passed by `correct` (a problem's answers), or else by the points it lost. */
+function judge(quiz: Quiz, move: string | null, pointsLost: number | null, correct?: boolean) {
   const deck = get().deck;
   if (!deck) return;
   const passLoss = deck.settings.passLoss;
-  const passed = pointsLost !== null && pointsLost <= passLoss;
+  const byAnswers = !!quiz.card.answers?.length;
+  const passed = byAnswers ? !!correct : pointsLost !== null && pointsLost <= passLoss;
   const review = { at: Date.now(), move: move ?? "", pointsLost, passed };
   const card = deck.cards.find((c) => c.id === quiz.card.id) ?? quiz.card;
-  const next = schedule(card, review, quality(pointsLost, passLoss));
+  const next = schedule(card, review, byAnswers ? answerQuality(move, passed) : quality(pointsLost, passLoss));
   quiz.result = { move, pointsLost, passed, at: review.at, due: next.due };
   quiz.card = next;
   refresh();

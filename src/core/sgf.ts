@@ -17,16 +17,29 @@ export function unescapeValue(value: string): string {
   return value.replace(/\\([\]\\])/g, "$1");
 }
 
-/** Parse SGF text into a tree of GameNodes, returning the root. */
+/** Parse SGF text into a tree of GameNodes, returning the root (of the first game, in a collection). */
 export function parseSgf(input: string): GameNode {
   const match = SGF_PAT.exec(input);
   const contents = match ? match[0] : input;
   const start = contents.indexOf("(");
   if (start < 0) throw new ParseError(`Parse error: Expected '(' at start, found ${contents.slice(0, 50)}`);
+  return fixFoxKomi(parseTree(contents, start).root);
+}
 
-  let lastNonWs = contents.length - 1;
-  while (lastNonWs >= 0 && /\s/.test(contents[lastNonWs])) lastNonWs--;
+/** Every game tree of an SGF collection, like a file of problems: `(;…)(;…)`. */
+export function parseSgfCollection(input: string): GameNode[] {
+  const roots: GameNode[] = [];
+  for (let start = input.indexOf("(;"); start >= 0;) {
+    const { root, end } = parseTree(input, start);
+    roots.push(fixFoxKomi(root));
+    start = input.indexOf("(;", end);
+  }
+  if (!roots.length) throw new ParseError(`Parse error: Expected '(;' at start, found ${input.slice(0, 50)}`);
+  return roots;
+}
 
+/** The game tree that starts at the '(' at `start`, and the index just after its ')'. */
+function parseTree(contents: string, start: number): { root: GameNode; end: number } {
   const root = new GameNode();
   const branchStack: GameNode[] = [];
   let current = root;
@@ -49,10 +62,10 @@ export function parseSgf(input: string): GameNode {
       branchStack.push(current);
       current = new GameNode(current);
     } else if (item === ";") {
-      // a ';' directly before the final ')' would only create an empty node
+      // a ';' directly before the ')' closing the tree would only create an empty node
       let j = ix;
       while (j < contents.length && /\s/.test(contents[j])) j++;
-      const useless = j === lastNonWs && contents[j] === ")";
+      const useless = contents[j] === ")" && !branchStack.length;
       if (!(current.empty || useless)) current = new GameNode(current);
     } else {
       const values: string[] = [];
@@ -67,7 +80,11 @@ export function parseSgf(input: string): GameNode {
     }
     throw new ParseError("Parse Error: expected ')' at end of input.");
   }
+  return { root, end: ix };
+}
 
+/** Fox records do not give the komi played: set it from the handicap and rules, as KaTrain does. */
+function fixFoxKomi(root: GameNode): GameNode {
   if ((root.getListProperty("AP") ?? []).includes("foxwq")) {
     let corrected: number;
     if (parseInt(root.getProperty("HA", "0"), 10) >= 1) corrected = 0.5;
@@ -78,7 +95,6 @@ export function parseSgf(input: string): GameNode {
   return root;
 }
 
-/** Parse NGF (WBaduk / Tygem export) text. */
 export function parseNgf(ngfInput: string): GameNode {
   const ngf = ngfInput.trim();
   const lines = ngf.split("\n");
