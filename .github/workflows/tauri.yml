@@ -136,6 +136,11 @@ jobs:
         with:
           name: katraineo-web
           path: dist-web
+      # the web version of main, for the pages job
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist-web
       - name: Install Tauri system dependencies
         run: |
           sudo apt-get update
@@ -417,6 +422,25 @@ jobs:
           path: e2e-output
           if-no-files-found: ignore
 
+  # Every push to main publishes its web version on GitHub Pages (https://yongjer.github.io/katraineo/), once the
+  # repository's Settings → Pages → Source is "GitHub Actions".
+  pages:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
   # Every push to main refreshes one public prerelease, "tauri-nightly", with the latest installers.
   nightly:
     needs: build
@@ -480,6 +504,10 @@ jobs:
           pattern: katraineo-tauri-*
           path: bundles
           merge-multiple: true
+      - uses: actions/download-artifact@v5
+        with:
+          name: katraineo-web
+          path: web/katraineo-web-${{ needs.test.outputs.version }}
       - name: Sign the installers and write latest.json
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -507,6 +535,13 @@ jobs:
             "Katraineo $VERSION: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
           cat release/latest.json
           node scripts/dist-manifests.mjs release "$VERSION" "$GITHUB_REPOSITORY" release
+      # the web version, with the server that shares a desktop's KataGo with it (see "Web version" in README.md)
+      - name: Zip the web version
+        run: |
+          set -euo pipefail
+          cp scripts/katago-ws-server.mjs "web/katraineo-web-$VERSION/"
+          (cd web && zip -qr "../release/katraineo-web-$VERSION.zip" "katraineo-web-$VERSION")
+          unzip -l "release/katraineo-web-$VERSION.zip" | tail -n 3
       - name: Keep the signatures and manifests
         if: env.RELEASE == 'preview'
         uses: actions/upload-artifact@v5
@@ -542,6 +577,9 @@ jobs:
           * **Windows**: \`Katraineo_${VERSION}_x64-setup.exe\` (or the \`.msi\`). SmartScreen may warn about an unknown publisher:
             choose *More info* → *Run anyway*.
           * **Linux**: the \`.AppImage\` (needs FUSE: \`sudo apt install libfuse2t64\`) or the \`.deb\`.
+          * **Tablets and phones**: \`katraineo-web-${VERSION}.zip\`, the web version, which uses the KataGo of a desktop on
+            the same network: unzip it on the desktop and run \`node katago-ws-server.mjs\` there (see *Web version* in the
+            README). The web version of the main branch is also at https://yongjer.github.io/katraineo/.
 
           Katraineo checks for updates when it starts, and installs them from the menu (*Check for Updates*).
           NOTES

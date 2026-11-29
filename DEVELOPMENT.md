@@ -145,6 +145,16 @@ reads and saves files through the browser, and talks to KataGo over a WebSocket 
 the remote engine). Below 960px wide the panels go below the board (the end of `src/ui/styles.css`), and on a touch
 screen the board asks for a second tap before playing (`general.touch_confirm`).
 
+The web version's files are kept for offline use by a service worker: `src/serviceWorker.js`, which the plugin in
+`vite.config.ts` makes into `sw.js` with the list of the build's files (only in mode `web`, so the desktop app has
+none). Browsers run it only on https or localhost pages. The dialogs are loaded when first opened (`src/ui/Dialogs.tsx`),
+which keeps their code, the charts and the model manager out of the bundle that starts the app.
+
+`scripts/katago-ws-server.mjs` shares a desktop's KataGo with the web version: one KataGo for all its clients, whose
+query ids it prefixes so that each sees only its own answers, behind a token, an origin check and a connection limit.
+It has no dependencies, as it also runs from `katraineo-web-<version>.zip`, which each release attaches (the web version
+and the script). The `pages` job of the workflow publishes the web version of `main` on GitHub Pages.
+
 End-to-end tests drive the real bundled KataGo from the TypeScript core:
 
 ```sh

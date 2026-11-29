@@ -1,34 +1,65 @@
-// The open modal dialog. Each dialog is in src/ui/dialogs.
+// The open modal dialog. Each dialog is in src/ui/dialogs, loaded the first time it opens (the web version starts
+// faster without them), except those that guard against losing a game.
 
-import { useStore } from "../state/store";
-import { AiSettingsDialog } from "./dialogs/AiSettingsDialog";
-import { BatchDialog } from "./dialogs/BatchDialog";
-import { DeckDialog } from "./dialogs/DeckDialog";
-import { NewGameDialog } from "./dialogs/NewGameDialog";
-import { ProgressDialog } from "./dialogs/ProgressDialog";
-import { ReportDialog } from "./dialogs/ReportDialog";
+import { Component, lazy, Suspense, type ComponentType, type ReactNode } from "react";
+import { tf } from "../core/i18n";
+import { setStatus, type DialogKind } from "../state/appState";
+import { openDialog, useStore } from "../state/store";
 import { RecoveryDialog, UnsavedDialog, UpdateDialog } from "./dialogs/SessionDialogs";
-import { SettingsDialog } from "./dialogs/SettingsDialog";
-import { ShortcutsDialog } from "./dialogs/ShortcutsDialog";
-import { ImportUrlDialog, LogDialog, ReanalyzeDialog, TimerDialog, TsumegoDialog } from "./dialogs/ToolDialogs";
+
+/** A dialog exported as `name` by a module loaded when it is first shown. */
+function later<K extends string>(load: () => Promise<Record<K, () => ReactNode>>, name: K): ComponentType {
+  return lazy<() => ReactNode>(async () => ({ default: (await load())[name] }));
+}
+
+const tools = () => import("./dialogs/ToolDialogs");
+
+const DIALOGS: Record<Exclude<DialogKind, null>, ComponentType> = {
+  unsaved: UnsavedDialog,
+  recovery: RecoveryDialog,
+  update: UpdateDialog,
+  reanalyze: later(tools, "ReanalyzeDialog"),
+  timer: later(tools, "TimerDialog"),
+  tsumego: later(tools, "TsumegoDialog"),
+  log: later(tools, "LogDialog"),
+  importurl: later(tools, "ImportUrlDialog"),
+  report: later(() => import("./dialogs/ReportDialog"), "ReportDialog"),
+  newgame: later(() => import("./dialogs/NewGameDialog"), "NewGameDialog"),
+  settings: later(() => import("./dialogs/SettingsDialog"), "SettingsDialog"),
+  ai: later(() => import("./dialogs/AiSettingsDialog"), "AiSettingsDialog"),
+  shortcuts: later(() => import("./dialogs/ShortcutsDialog"), "ShortcutsDialog"),
+  batch: later(() => import("./dialogs/BatchDialog"), "BatchDialog"),
+  progress: later(() => import("./dialogs/ProgressDialog"), "ProgressDialog"),
+  deck: later(() => import("./dialogs/DeckDialog"), "DeckDialog"),
+};
+
+/** Closes a dialog that could not be shown (its code could not be loaded, say offline) and says why. */
+class DialogBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    setStatus(tf("dialog:failed", { error: String(error) }), "error");
+    openDialog(null);
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 export function Dialogs() {
   const dialog = useStore((s) => s.dialog);
-  if (dialog === "unsaved") return <UnsavedDialog />;
-  if (dialog === "recovery") return <RecoveryDialog />;
-  if (dialog === "reanalyze") return <ReanalyzeDialog />;
-  if (dialog === "report") return <ReportDialog />;
-  if (dialog === "timer") return <TimerDialog />;
-  if (dialog === "tsumego") return <TsumegoDialog />;
-  if (dialog === "newgame") return <NewGameDialog />;
-  if (dialog === "settings") return <SettingsDialog />;
-  if (dialog === "ai") return <AiSettingsDialog />;
-  if (dialog === "log") return <LogDialog />;
-  if (dialog === "update") return <UpdateDialog />;
-  if (dialog === "shortcuts") return <ShortcutsDialog />;
-  if (dialog === "importurl") return <ImportUrlDialog />;
-  if (dialog === "batch") return <BatchDialog />;
-  if (dialog === "progress") return <ProgressDialog />;
-  if (dialog === "deck") return <DeckDialog />;
-  return null;
+  if (!dialog) return null;
+  const Dialog = DIALOGS[dialog];
+  return (
+    <DialogBoundary key={dialog}>
+      <Suspense fallback={null}>
+        <Dialog />
+      </Suspense>
+    </DialogBoundary>
+  );
 }

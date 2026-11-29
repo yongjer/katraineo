@@ -2270,3 +2270,6 @@ msgstr "Too few moves to tell"
 
 msgid "rank:whole-game"
 msgstr "Game"
+
+msgid "dialog:failed"
+msgstr "Could not open this window: {error}"
