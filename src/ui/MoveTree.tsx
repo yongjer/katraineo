@@ -173,7 +173,8 @@ export function MoveTree() {
 
   return (
     <div className="move-tree panel">
-      <div className="move-tree-scroll" ref={scrollRef} role="tree" aria-label={t("a11y:move-tree")}>
+      {/* focusable, to scroll it from the keyboard; the arrow keys step through the game as anywhere */}
+      <div className="move-tree-scroll" ref={scrollRef} role="group" tabIndex={0} aria-label={t("a11y:move-tree")}>
         <svg width={width} height={height} className="move-tree-svg">
           <path d={visible.lines} className="tree-line" />
           {visible.nodes.map(([node, [x, y]]) => {

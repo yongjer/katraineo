@@ -802,6 +802,60 @@ msgstr "Move tree"
 msgid "a11y:time-remaining"
 msgstr "Time remaining"
 
+msgid "a11y:board"
+msgstr "Go board"
+
+msgid "a11y:board-label"
+msgstr "Go board, {player} to play"
+
+msgid "a11y:board-help"
+msgstr "Arrow keys move the cursor and Enter plays there; the other shortcuts work as usual."
+
+msgid "a11y:player-B"
+msgstr "Black"
+
+msgid "a11y:player-W"
+msgstr "White"
+
+msgid "a11y:point-empty"
+msgstr "{point}, empty"
+
+msgid "a11y:point-B"
+msgstr "{point}, black stone"
+
+msgid "a11y:point-W"
+msgstr "{point}, white stone"
+
+msgid "a11y:cannot-play"
+msgstr "Cannot play at {point}"
+
+msgid "a11y:start"
+msgstr "Start of the game"
+
+msgid "a11y:move"
+msgstr "Move {number}: {player} {move}"
+
+msgid "a11y:pass"
+msgstr "Move {number}: {player} passes"
+
+msgid "a11y:captures"
+msgstr "{count} captured"
+
+msgid "a11y:even"
+msgstr "even"
+
+msgid "a11y:leads"
+msgstr "{player} leads by {points}"
+
+msgid "a11y:wins"
+msgstr "{player} {percent}% to win"
+
+msgid "a11y:evaluation"
+msgstr "KataGo: {lead}, {wins}"
+
+msgid "a11y:lost"
+msgstr "{player} {move} lost {points} points"
+
 #. shown at startup when the settings file is damaged
 msgid "config:unreadable"
 msgstr "Your settings could not be read, so Katraineo has started with the default settings."

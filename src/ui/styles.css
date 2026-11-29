@@ -9,10 +9,12 @@
   --accent: #e5e51a;
   /* the accent as the color of text, which must stay readable on the background */
   --accent-text: var(--accent);
+  /* the ring around what has the keyboard's focus: at least 3:1 against the background */
+  --focus: var(--accent);
   --orange: #f26022;
   --danger: #cc1a1a;
   --error-text: #ff7a7a;
-  --score: #4db3e6;
+  --score: #5cbcea;
   --winrate: #1acc1a;
   --points-lost: #cccc1a;
   --graph-b: #2a3a4f;
@@ -53,6 +55,7 @@
   --muted: #566273;
   --accent: #e5d81a;
   --accent-text: #6f6400;
+  --focus: #6f6400;
   --orange: #d0501a;
   --danger: #c62828;
   --error-text: #c62828;
@@ -77,6 +80,7 @@
     --muted: #566273;
     --accent: #e5d81a;
     --accent-text: #6f6400;
+    --focus: #6f6400;
     --orange: #d0501a;
     --danger: #c62828;
     --error-text: #c62828;
@@ -142,7 +146,7 @@ button {
 button:focus-visible,
 select:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 
@@ -228,6 +232,24 @@ kbd {
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
+}
+
+.tab-list {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  min-width: 0;
+}
+
+.game-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.tab-close {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
 }
 
 .tab-close,
@@ -444,6 +466,32 @@ kbd {
   width: 100%;
   height: 100%;
   user-select: none;
+}
+
+.board:focus {
+  outline: none;
+}
+
+.board:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+
+/* the keyboard's cursor on the board */
+.board-cursor rect {
+  fill: none;
+  pointer-events: none;
+}
+
+.board-cursor-edge {
+  stroke: rgb(0 0 0 / 0.7);
+  stroke-width: 0.16px;
+}
+
+.board-cursor-line {
+  stroke: var(--accent);
+  stroke-width: 0.08px;
 }
 
 .board-bg {
@@ -1985,7 +2033,7 @@ button.primary.small {
 
 .chart svg:focus-visible,
 .chart g:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
 }
 
 .chart-legend {

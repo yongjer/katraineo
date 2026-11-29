@@ -178,6 +178,7 @@ function Cards({ cards, now }: { cards: DeckCard[]; now: number }) {
                   <span className="move-name">
                     <span
                       className={`stone-dot stone-dot-${card.player}`}
+                      role="img"
                       aria-label={t(card.player === "B" ? "setup:black" : "setup:white")}
                     />
                     {card.answers

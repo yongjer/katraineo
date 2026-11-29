@@ -66,8 +66,10 @@ export function PositionPreview({ sgf, width = 56, label }: { sgf: string; width
       width={width}
       height={(width * (sy + 1)) / (sx + 1)}
       viewBox={`0 0 ${sx + 1} ${sy + 1}`}
-      role="img"
+      // a picture for the eyes only, when nothing names it (the row it is in says what position it is)
+      role={label ? "img" : undefined}
       aria-label={label}
+      aria-hidden={label ? undefined : true}
     >
       <rect className="preview-board" width={sx + 1} height={sy + 1} rx={0.4} />
       <path className="preview-grid" d={picture.grid} />

@@ -17,6 +17,7 @@ import { t } from "../core/i18n";
 import { ControlsBar, TopBar } from "./Bars";
 import { Board } from "./Board";
 import { Dialogs } from "./Dialogs";
+import { Announcer } from "./Announcer";
 import { Graph } from "./Graph";
 import { MoveTree } from "./MoveTree";
 import { QuizBar } from "./QuizBar";
@@ -117,6 +118,7 @@ export function App() {
       )}
       <WatchNotices />
       <Dialogs />
+      <Announcer />
     </div>
   );
 }

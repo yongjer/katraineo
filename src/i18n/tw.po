@@ -1153,6 +1153,60 @@ msgstr "棋譜樹"
 msgid "a11y:time-remaining"
 msgstr "剩餘時間"
 
+msgid "a11y:board"
+msgstr "圍棋棋盤"
+
+msgid "a11y:board-label"
+msgstr "圍棋棋盤，輪到{player}"
+
+msgid "a11y:board-help"
+msgstr "方向鍵移動游標，Enter 在游標處落子；其他快捷鍵照常可用。"
+
+msgid "a11y:player-B"
+msgstr "黑棋"
+
+msgid "a11y:player-W"
+msgstr "白棋"
+
+msgid "a11y:point-empty"
+msgstr "{point}，空點"
+
+msgid "a11y:point-B"
+msgstr "{point}，黑子"
+
+msgid "a11y:point-W"
+msgstr "{point}，白子"
+
+msgid "a11y:cannot-play"
+msgstr "無法下在 {point}"
+
+msgid "a11y:start"
+msgstr "對局開始"
+
+msgid "a11y:move"
+msgstr "第 {number} 手：{player} {move}"
+
+msgid "a11y:pass"
+msgstr "第 {number} 手：{player}虛手"
+
+msgid "a11y:captures"
+msgstr "提 {count} 子"
+
+msgid "a11y:even"
+msgstr "均勢"
+
+msgid "a11y:leads"
+msgstr "{player}領先 {points} 目"
+
+msgid "a11y:wins"
+msgstr "{player}勝率 {percent}%"
+
+msgid "a11y:evaluation"
+msgstr "KataGo：{lead}，{wins}"
+
+msgid "a11y:lost"
+msgstr "{player} {move} 損失 {points} 目"
+
 #. shown at startup when the settings file is damaged
 msgid "config:unreadable"
 msgstr "無法讀取你的設定，因此 Katraineo 以預設設定啟動。"

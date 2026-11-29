@@ -210,7 +210,8 @@ export const ACTIONS: ShortcutAction[] = [
     id: "mode",
     label: "shortcuts:mode",
     group: "view",
-    defaults: ["Tab"],
+    // not Tab, as in KaTrain: Tab moves the focus, for playing with the keyboard alone
+    defaults: ["O"],
     run: () => setMode(useStore.getState().mode === MODE_PLAY ? MODE_ANALYZE : MODE_PLAY),
   },
   { id: "show-children", label: "analysis:nextmoves", group: "view", defaults: ["Q"], run: toggle("show_children") },

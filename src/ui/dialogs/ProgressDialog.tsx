@@ -472,6 +472,7 @@ function GamesTable({ games }: { games: MyGame[] }) {
               <td title={g.entry.name}>
                 <span
                   className={`stone-dot stone-dot-${g.color}`}
+                  role="img"
                   title={t(g.color === "B" ? "progress:played-black" : "progress:played-white")}
                   aria-label={t(g.color === "B" ? "progress:played-black" : "progress:played-white")}
                 />{" "}

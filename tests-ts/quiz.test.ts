@@ -131,16 +131,24 @@ describe("reviewing the mistake deck", () => {
     store.toggleControl("hints");
     expect(state().config.ui.analyze.hints).toBe(hints);
     expect(state().status?.message).toBe("Hidden until you play your move");
+    // a screen reader is told the moves, but not KataGo's evaluation until the move is judged
+    const { followGame, lastAnnouncement } = await import("../src/ui/Announcer");
+    const { quizVerdict } = await import("../src/ui/QuizBar");
+    const stopAnnouncing = followGame();
 
     answer(quiz.position, -4);
     store.playAt([2, 2]); // C3
     expect(state().dirty).toBe(false); // nothing to save
     expect(quiz.result).toBeNull(); // not analyzed yet
+    await vi.waitFor(() => expect(lastAnnouncement()).toBe("Move 4: White C3"));
     answer(game.currentNode, -3.7);
     await vi.waitFor(() => expect(quiz.result).not.toBeNull());
     expect(quiz.result).toMatchObject({ move: "C3", passed: true });
     expect(quiz.result!.pointsLost).toBeCloseTo(0.3);
     expect(store.quizHidesAnalysis(game)).toBe(false);
+    await vi.waitFor(() => expect(lastAnnouncement()).toContain(quizVerdict(quiz)!.text));
+    expect(lastAnnouncement()).toMatch(/^KataGo: White leads by 3\.7, .* White C3 lost 0\.3 points/);
+    stopAnnouncing();
 
     const { readDeck, DAY } = await import("../src/core/deck");
     await vi.waitFor(() => expect(readDeck(fake.data["deck.json"]).cards[0].reps).toBe(1));
