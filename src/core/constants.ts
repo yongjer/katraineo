@@ -1,7 +1,10 @@
 // Ported from katrain/core/constants.py
 
+import { version } from "../../package.json";
+
 export const PROGRAM_NAME = "Katraineo";
-export const VERSION = "2.0.0-alpha.1";
+/** The app's version, written into the SGF files it saves (AP[]): package.json's, which scripts/set-version.mjs sets. */
+export const VERSION = version;
 export const HOMEPAGE = "https://github.com/yongjer/katraineo";
 export const ANALYSIS_FORMAT_VERSION = "1.0";
 

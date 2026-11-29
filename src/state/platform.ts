@@ -3,7 +3,7 @@
 
 import { resolveEngineBackend, type EngineSettings, type EngineTransport } from "../core/engine";
 import { t } from "../core/i18n";
-import packageJson from "../../package.json";
+import { VERSION } from "../core/constants";
 
 export interface OpenedFile {
   name: string;
@@ -657,7 +657,7 @@ const browserPlatform: Platform = {
     window.close();
   },
   async appVersion() {
-    return packageJson.version;
+    return VERSION;
   },
   async checkForUpdate() {
     return null; // a browser always loads the current version
