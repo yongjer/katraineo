@@ -18,6 +18,7 @@ import { t, tf } from "../core/i18n";
 import { Move, type Coords } from "../core/move";
 import { formatVisits, varToGrid } from "../core/utils";
 import { addPvToTree, editAt, finishRegionSelect, playAt, quizHidesAnalysis, useStore } from "../state/store";
+import { announce, pointText } from "./Announcer";
 import { ContextMenu } from "./ContextMenu";
 import { previewPv, shownMoves, usePvPreview, wheelPvDepth } from "./pvPreview";
 import { useShortcutLabels } from "./shortcuts";
@@ -59,6 +60,10 @@ export function Board() {
   const teachingStatus = useStore((s) => s.status?.level === "teaching");
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<Coords | null>(null);
+  // the keyboard's cursor: shown and moved by the arrow keys while the board has the focus from the keyboard (when
+  // a click gave it the focus, the arrow keys go on stepping through the game)
+  const [cursor, setCursor] = useState<Coords | null>(null);
+  const [keyboard, setKeyboard] = useState(false);
   // touch screens: the point tapped once, to be played by a second tap (general.touch_confirm)
   const pointerType = useRef("mouse");
   const [pending, setPending] = useState<{ node: GameNode; coords: Coords } | null>(null);
@@ -431,7 +436,8 @@ export function Board() {
     (c && content?.hintTargets.find((h) => h.coords[0] === c[0] && h.coords[1] === c[1])) || null;
   const pvKey = (c: Coords) => `${cn?.id}:${c[0]},${c[1]}`;
   // (while the menu of a move is open, its variation stays shown)
-  const hoverTarget = setupTool ? null : targetAt(boardMenu ? boardMenu.coords : hover);
+  const pointer = hover ?? (keyboard ? cursor : null);
+  const hoverTarget = setupTool ? null : targetAt(boardMenu ? boardMenu.coords : pointer);
   const previewKey = hoverTarget ? pvKey(hoverTarget.coords) : null;
   const previewLength = hoverTarget?.pv.length ?? 0;
   useEffect(() => previewPv(previewKey, previewLength), [previewKey, previewLength]);
@@ -475,7 +481,35 @@ export function Board() {
       : null
     : nextPlayer;
   const tapped = pending?.node === cn && !stoneGrid[pending.coords[1]][pending.coords[0]] ? pending.coords : null;
-  const ghost = !pv && hover && ghostPlayer && (canPlay || setupTool) && !stoneGrid[hover[1]][hover[0]] ? hover : null;
+  const ghost =
+    !pv && pointer && ghostPlayer && (canPlay || setupTool) && !stoneGrid[pointer[1]][pointer[0]] ? pointer : null;
+  const keyboardAt = keyboard ? cursor : null;
+
+  /** Arrow keys move the cursor, Enter plays there (or edits, editing the position); other keys are shortcuts. */
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!keyboard || e.ctrlKey || e.metaKey || e.altKey) return;
+    const steps: Record<string, Coords> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, 1],
+      ArrowDown: [0, -1],
+    };
+    const at = cursor ?? startingPoint();
+    if (e.key in steps) {
+      const [dx, dy] = steps[e.key];
+      const next: Coords = [Math.min(sx - 1, Math.max(0, at[0] + dx)), Math.min(sy - 1, Math.max(0, at[1] + dy))];
+      setCursor(next);
+      announce(pointText(next, stoneGrid[next[1]][next[0]]));
+    } else if (e.key === "Enter") {
+      if (setupTool) editAt(at);
+      else if (canPlay && !stoneGrid[at[1]][at[0]]) playAt(at);
+      else announce(tf("a11y:cannot-play", { point: new Move(at).gtp() }));
+    } else return;
+    e.preventDefault();
+    e.stopPropagation(); // not to the window, where the arrow keys step through the game
+  };
+  /** Where the cursor starts: on the last move, or in the middle. */
+  const startingPoint = (): Coords => cn.move?.coords ?? [Math.floor(sx / 2), Math.floor(sy / 2)];
 
   const toBoard = (e: React.MouseEvent): Coords | null => {
     const svg = svgRef.current;
@@ -500,8 +534,24 @@ export function Board() {
         viewBox={`-1.1 -1.1 ${sx + 1.2} ${sy + 1.2}`}
         preserveAspectRatio="xMidYMid meet"
         className={`board ${selecting ? "selecting" : ""} ${setupTool ? "editing" : ""}`}
+        tabIndex={0}
+        role="application"
+        aria-roledescription={t("a11y:board")}
+        aria-label={tf("a11y:board-label", { player: t(nextPlayer === "B" ? "a11y:player-B" : "a11y:player-W") })}
+        aria-describedby="board-help"
+        onFocus={(e) => {
+          // the focus from the keyboard (Tab), not from a click
+          if (!e.currentTarget.matches(":focus-visible")) return;
+          const at = cursor ?? startingPoint();
+          setKeyboard(true);
+          setCursor(at);
+          announce(pointText(at, stoneGrid[at[1]][at[0]]));
+        }}
+        onBlur={() => setKeyboard(false)}
+        onKeyDown={onKeyDown}
         onPointerDown={(e) => {
           pointerType.current = e.pointerType;
+          setKeyboard(false);
         }}
         onMouseDown={(e) => {
           // WebKit may send no click after the drag that selects a region: then this one is a new click to keep
@@ -575,6 +625,22 @@ export function Board() {
           <Stone x={ghost[0]} y={py(ghost[1])} player={ghostPlayer} opacity={THEME.ghostAlpha} shell={shell} />
         )}
         {tapped && <circle cx={tapped[0]} cy={py(tapped[1])} r={STONE_R + 0.05} className="touch-pending" />}
+        {keyboardAt && (
+          <g className="board-cursor">
+            {/* a dark edge around the bright one, to stand out on a light board and on stones of both colors */}
+            {["board-cursor-edge", "board-cursor-line"].map((c) => (
+              <rect
+                key={c}
+                className={c}
+                x={keyboardAt[0] - 0.48}
+                y={py(keyboardAt[1]) - 0.48}
+                width={0.96}
+                height={0.96}
+                rx={0.12}
+              />
+            ))}
+          </g>
+        )}
         {box && (
           <rect
             x={Math.min(box[0], box[1]) - 0.5}
@@ -593,6 +659,9 @@ export function Board() {
           </g>
         )}
       </svg>
+      <p id="board-help" className="visually-hidden">
+        {t("a11y:board-help")}
+      </p>
       {pv && previewLength > 1 && (
         <div className="pv-badge">
           {tf("pv:shown", { shown, total: previewLength })}

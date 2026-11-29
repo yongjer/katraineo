@@ -93,10 +93,16 @@ describe("bindings", () => {
     expect(find("Z")).toBe("undo");
     expect(find("Shift+Z")).toBe("undo-10");
     expect(find("Mod+ArrowLeft")).toBe("start");
-    expect(find("Tab")).toBe("mode");
     expect(find("F10")).toBe("tsumego-frame");
     expect(find("`")).toBe("focus");
     expect(find("F12")).toBe("focus");
+  });
+
+  it("leaves Tab to move the focus", () => {
+    const b = resolveBindings({});
+    expect(actionForCombo(b, "Tab")).toBeNull();
+    expect(actionForCombo(b, "Shift+Tab")).toBeNull();
+    expect(actionForCombo(b, "O")?.id).toBe("mode");
   });
 
   it("falls back to the key without Shift, which KaTrain did not mind", () => {

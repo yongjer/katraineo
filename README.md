@@ -79,8 +79,9 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | SGF markup and setup stones | not drawn, not editable | `TR` `SQ` `CR` `MA` `LB` are drawn; a position editor edits `AB` `AW` `AE` |
 | Unsaved work | lost when the window closes | asks before discarding; recovery snapshot on disk |
 | Keyboard shortcuts | changed by editing a theme file | rebound in the app (*Keyboard Shortcuts*) |
+| Without a mouse | shortcuts only: playing a move needs a click | every control and the board are reached with <kbd>Tab</kbd>; moves are played from the keyboard, and a screen reader hears the moves, KataGo's evaluation and the mistake deck's verdicts |
 | Tablets and phones | — | a web build (PWA) with a remote engine; tap twice to play |
-| Checks for contributors | pytest, ruff | `tsc`, oxlint, Prettier, ~260 unit tests in seconds, `cargo test` and clippy, and WebDriver tests of the Windows and Linux installers on every PR |
+| Checks for contributors | pytest, ruff | `tsc`, oxlint, Prettier, ~300 unit tests in seconds, `cargo test` and clippy, and WebDriver tests of the Windows and Linux installers on every PR |
 
 **What you give up, for now:**
 
@@ -310,7 +311,7 @@ often.
 
 | Key | Description | Details |
 | --- | --- | --- |
-| <kbd>Tab</kbd> | Toggle Play / Analysis mode | Suspends AI turns, teaching undo, and clocks in Analysis mode. Overlay toggles are saved independently per mode. |
+| <kbd>O</kbd> | Toggle Play / Analysis mode (<kbd>Tab</kbd> in KaTrain: here Tab moves the focus) | Suspends AI turns, teaching undo, and clocks in Analysis mode. Overlay toggles are saved independently per mode. |
 
 Top-bar board overlays:
 
@@ -381,6 +382,24 @@ Every keyboard shortcut can be changed under *Keyboard Shortcuts* in the main me
 give an action more keys, remove them, or reset them. A key given to one action is taken from any other that had it.
 The UI theme (KaTrain's dark blue, light, or the system's), the board (classic, wood grain, light wood, gray) and the
 stones (classic, slate and shell, flat) are under *Appearance* in *General & Engine Settings* (<kbd>F8</kbd>).
+
+### Without a mouse
+
+<kbd>Tab</kbd> moves the focus through the menu, the mode and overlay buttons, the game tabs and the board, and on
+through the panels. In the tab bar, <kbd>←</kbd> / <kbd>→</kbd> choose a tab, <kbd>Enter</kbd> opens it and
+<kbd>Delete</kbd> closes it.
+
+On the board, a cursor marks a point: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move it, and
+<kbd>Enter</kbd> plays there (or, while editing the position, puts the tool's stone or mark there). The cursor starts on
+the last move. It shows only when the board got the focus from the keyboard: after a click, the arrow keys step through
+the game as usual.
+
+A screen reader is told, as it happens:
+- the point under the cursor and its stone ("D4, black stone");
+- each move played or stepped to, and what it captured ("Move 42: White Q16, 2 captured");
+- KataGo's evaluation once a position is analyzed ("KataGo: Black leads by 3.5, Black 71% to win"), with the points the
+  move lost;
+- in the mistake deck, the verdict on your move, while the evaluation stays hidden until then.
 
 ## <a name="faq"></a> FAQ
 

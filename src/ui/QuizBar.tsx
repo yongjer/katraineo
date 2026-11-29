@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { DAY } from "../core/deck";
 import { t, tf } from "../core/i18n";
 import { platform } from "../state/platform";
-import { backToPosition, giveUp, nextCard, openCardGame, quizOf, useStore } from "../state/store";
+import { backToPosition, giveUp, nextCard, openCardGame, quizOf, useStore, type Quiz } from "../state/store";
 
 /** When a card is due, from now: "now", "in 10 minutes", "in 3 hours", "in 6 days". */
 export function dueLabel(due: number, now: number): string {
@@ -26,6 +26,21 @@ export function useNow(every = 60_000): number {
   return now;
 }
 
+/** How the move played went (shown in the quiz bar, and told to screen readers), or null before it is judged. */
+export function quizVerdict(quiz: Quiz): { text: string; tone: "good" | "bad" } | null {
+  const { card, result } = quiz;
+  if (!result) return null;
+  const lost = result.pointsLost?.toFixed(1);
+  if (result.move === null) return { text: t("deck:gave-up"), tone: "bad" };
+  if (card.answers?.length)
+    return result.passed
+      ? { text: tf("deck:correct", { move: result.move }), tone: "good" }
+      : { text: tf("deck:wrong", { move: result.move }), tone: "bad" };
+  return result.passed
+    ? { text: tf(result.pointsLost! <= 0.5 ? "deck:best" : "deck:passed", { move: result.move, lost }), tone: "good" }
+    : { text: tf("deck:missed", { move: result.move, lost }), tone: "bad" };
+}
+
 export function QuizBar() {
   const game = useStore((s) => s.game);
   useStore((s) => s.tick); // the quiz changes with the game
@@ -39,23 +54,7 @@ export function QuizBar() {
     .filter(Boolean)
     .join(", ");
   const source = problem ? card.source.name : tf("deck:source", { game: players, move: card.moveNumber });
-  let verdict: { text: string; tone: string } | null = null;
-  if (result) {
-    const lost = result.pointsLost?.toFixed(1);
-    verdict =
-      result.move === null
-        ? { text: t("deck:gave-up"), tone: "bad" }
-        : byAnswers
-          ? result.passed
-            ? { text: tf("deck:correct", { move: result.move }), tone: "good" }
-            : { text: tf("deck:wrong", { move: result.move }), tone: "bad" }
-          : result.passed
-            ? {
-                text: tf(result.pointsLost! <= 0.5 ? "deck:best" : "deck:passed", { move: result.move, lost }),
-                tone: "good",
-              }
-            : { text: tf("deck:missed", { move: result.move, lost }), tone: "bad" };
-  }
+  const verdict = quizVerdict(quiz);
   const best = card.best ?? quiz.position.candidateMoves.find((c) => c.order === 0)?.move ?? "–";
   const answer = byAnswers
     ? tf("deck:problem-answer", { moves: card.answers!.join(t("deck:or")) })

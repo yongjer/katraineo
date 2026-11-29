@@ -37,6 +37,7 @@ function MoveName({ player, gtp }: { player: Player; gtp: string }) {
     <span className="move-name">
       <span
         className={`stone-dot stone-dot-${player}`}
+        role="img"
         aria-label={t(player === "B" ? "setup:black" : "setup:white")}
       />
       {gtp}
