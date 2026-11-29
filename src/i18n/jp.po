@@ -1266,3 +1266,1278 @@ msgstr "アップデートあり"
 
 msgid "check for updates"
 msgstr "起動時にアップデートを確認"
+
+# Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
+# `node scripts/i18n-missing.mjs --list jp` lists them. Remove the fuzzy line of each that reads well.
+
+#, fuzzy
+msgid "a11y:board"
+msgstr "碁盤"
+
+#, fuzzy
+msgid "a11y:board-label"
+msgstr "碁盤、{player}の番"
+
+#, fuzzy
+msgid "a11y:board-help"
+msgstr "矢印キーでカーソルを動かし、Enter でそこに打ちます。ほかのショートカットはいつもどおり使えます。"
+
+#, fuzzy
+msgid "a11y:player-B"
+msgstr "黒"
+
+#, fuzzy
+msgid "a11y:player-W"
+msgstr "白"
+
+#, fuzzy
+msgid "a11y:point-empty"
+msgstr "{point}、空点"
+
+#, fuzzy
+msgid "a11y:point-B"
+msgstr "{point}、黒石"
+
+#, fuzzy
+msgid "a11y:point-W"
+msgstr "{point}、白石"
+
+#, fuzzy
+msgid "a11y:cannot-play"
+msgstr "{point} には打てません"
+
+#, fuzzy
+msgid "a11y:start"
+msgstr "対局開始"
+
+#, fuzzy
+msgid "a11y:move"
+msgstr "{number}手目：{player} {move}"
+
+#, fuzzy
+msgid "a11y:pass"
+msgstr "{number}手目：{player}パス"
+
+#, fuzzy
+msgid "a11y:captures"
+msgstr "{count}子取り"
+
+#, fuzzy
+msgid "a11y:even"
+msgstr "互角"
+
+#, fuzzy
+msgid "a11y:leads"
+msgstr "{player}が{points}目リード"
+
+#, fuzzy
+msgid "a11y:wins"
+msgstr "{player}の勝率 {percent}%"
+
+#, fuzzy
+msgid "a11y:evaluation"
+msgstr "KataGo：{lead}、{wins}"
+
+#, fuzzy
+msgid "a11y:lost"
+msgstr "{player} {move} は {points} 目の損"
+
+#, fuzzy
+msgid "menu:recent"
+msgstr "最近使ったファイル"
+
+#, fuzzy
+msgid "menu:recent-clear"
+msgstr "最近使ったファイルを消去"
+
+#, fuzzy
+msgid "unsaved:title"
+msgstr "未保存の棋譜"
+
+#, fuzzy
+msgid "unsaved:message"
+msgstr "現在の棋譜に未保存の変更があります。続ける前に保存しますか？"
+
+#, fuzzy
+msgid "unsaved:save"
+msgstr "保存"
+
+#, fuzzy
+msgid "unsaved:discard"
+msgstr "破棄"
+
+#, fuzzy
+msgid "unsaved:cancel"
+msgstr "キャンセル"
+
+#, fuzzy
+msgid "recovery:title"
+msgstr "未保存の棋譜を復元"
+
+#, fuzzy
+msgid "recovery:message"
+msgstr "前回のセッションで自動保存された棋譜が見つかりました。復元しますか？"
+
+#, fuzzy
+msgid "recovery:recover"
+msgstr "復元"
+
+#, fuzzy
+msgid "recovery:discard"
+msgstr "破棄"
+
+#, fuzzy
+msgid "settings:browse"
+msgstr "参照…"
+
+#, fuzzy
+msgid "engine:cpu-fallback:hint"
+msgstr "対応する GPU がありませんか？ KataGo の CPU（Eigen）版に切り替えられます。"
+
+#, fuzzy
+msgid "engine:cpu-fallback:failed"
+msgstr "ローカルの KataGo を起動できませんでした。代わりに CPU（Eigen）版をダウンロードしてみてください。"
+
+#, fuzzy
+msgid "engine:cpu-fallback:button"
+msgstr "CPU（Eigen）版 KataGo をダウンロード"
+
+#, fuzzy
+msgid "appearance"
+msgstr "外観"
+
+#, fuzzy
+msgid "appearance:theme"
+msgstr "テーマ"
+
+#, fuzzy
+msgid "appearance:theme:dark"
+msgstr "ダークブルー（KaTrain）"
+
+#, fuzzy
+msgid "appearance:theme:light"
+msgstr "ライト"
+
+#, fuzzy
+msgid "appearance:theme:system"
+msgstr "システムに合わせる"
+
+#, fuzzy
+msgid "appearance:board"
+msgstr "碁盤"
+
+#, fuzzy
+msgid "appearance:board:classic"
+msgstr "クラシック"
+
+#, fuzzy
+msgid "appearance:board:wood"
+msgstr "木目"
+
+#, fuzzy
+msgid "appearance:board:light"
+msgstr "明るい木"
+
+#, fuzzy
+msgid "appearance:board:gray"
+msgstr "グレー"
+
+#, fuzzy
+msgid "appearance:stones"
+msgstr "碁石"
+
+#, fuzzy
+msgid "appearance:stones:classic"
+msgstr "クラシック"
+
+#, fuzzy
+msgid "appearance:stones:slate-shell"
+msgstr "那智黒と蛤碁石"
+
+#, fuzzy
+msgid "appearance:stones:flat"
+msgstr "フラット"
+
+#, fuzzy
+msgid "focus:more"
+msgstr "次の集中モード"
+
+#, fuzzy
+msgid "focus:exit"
+msgstr "集中モードを終了"
+
+#, fuzzy
+msgid "menu:shortcuts"
+msgstr "キーボードショートカット"
+
+#, fuzzy
+msgid "shortcuts:group:file"
+msgstr "ファイルと設定"
+
+#, fuzzy
+msgid "shortcuts:group:navigate"
+msgstr "移動"
+
+#, fuzzy
+msgid "shortcuts:group:analyze"
+msgstr "分析"
+
+#, fuzzy
+msgid "shortcuts:group:view"
+msgstr "表示"
+
+#, fuzzy
+msgid "shortcuts:group:edit"
+msgstr "編集"
+
+#, fuzzy
+msgid "shortcuts:filter"
+msgstr "操作やキーを検索"
+
+#, fuzzy
+msgid "shortcuts:add"
+msgstr "キーを追加"
+
+#, fuzzy
+msgid "shortcuts:remove"
+msgstr "{key} を削除"
+
+#, fuzzy
+msgid "shortcuts:reset"
+msgstr "既定のキーに戻す"
+
+#, fuzzy
+msgid "shortcuts:reset-all"
+msgstr "すべて戻す"
+
+#, fuzzy
+msgid "shortcuts:done"
+msgstr "完了"
+
+#, fuzzy
+msgid "shortcuts:press"
+msgstr "キーを押してください…（Esc でキャンセル）"
+
+#, fuzzy
+msgid "shortcuts:moved"
+msgstr "次から外しました：{actions}"
+
+#, fuzzy
+msgid "shortcuts:mode"
+msgstr "対局と分析を切り替え"
+
+#, fuzzy
+msgid "shortcuts:coordinates"
+msgstr "座標を表示"
+
+#, fuzzy
+msgid "shortcuts:focus"
+msgstr "集中モード"
+
+#, fuzzy
+msgid "shortcuts:pause-timer"
+msgstr "時計を一時停止"
+
+#, fuzzy
+msgid "nav:branch-up"
+msgstr "上の分岐"
+
+#, fuzzy
+msgid "nav:branch-down"
+msgstr "下の分岐"
+
+#, fuzzy
+msgid "nav:branch-point"
+msgstr "分岐点に戻る"
+
+#, fuzzy
+msgid "nav:main-branch-point"
+msgstr "本譜に戻る"
+
+#, fuzzy
+msgid "analysis:stop"
+msgstr "分析を停止"
+
+#, fuzzy
+msgid "setup:title"
+msgstr "局面を編集"
+
+#, fuzzy
+msgid "setup:black"
+msgstr "黒石"
+
+#, fuzzy
+msgid "setup:white"
+msgstr "白石"
+
+#, fuzzy
+msgid "setup:erase"
+msgstr "石を取り除く"
+
+#, fuzzy
+msgid "setup:triangle"
+msgstr "三角"
+
+#, fuzzy
+msgid "setup:square"
+msgstr "四角"
+
+#, fuzzy
+msgid "setup:circle"
+msgstr "丸"
+
+#, fuzzy
+msgid "setup:cross"
+msgstr "バツ"
+
+#, fuzzy
+msgid "setup:letters"
+msgstr "ラベル A、B、C"
+
+#, fuzzy
+msgid "setup:numbers"
+msgstr "ラベル 1、2、3"
+
+#, fuzzy
+msgid "setup:to-play"
+msgstr "手番"
+
+#, fuzzy
+msgid "setup:to-play-hint"
+msgstr "次の手番を切り替え"
+
+#, fuzzy
+msgid "setup:black-short"
+msgstr "黒"
+
+#, fuzzy
+msgid "setup:white-short"
+msgstr "白"
+
+#, fuzzy
+msgid "setup:done"
+msgstr "完了"
+
+#, fuzzy
+msgid "setup:new-node"
+msgstr "石はこの手の後の新しいノードに置かれます"
+
+#, fuzzy
+msgid "setup:status"
+msgstr "クリックで石や記号を置き、もう一度クリックで取り除きます。右クリック：もう一方の色、または記号の消去。1〜9 キーで道具を選び、Esc で終了。"
+
+#, fuzzy
+msgid "setup:illegal"
+msgstr "できません：棋譜の後の手が着手禁止になってしまいます。"
+
+#, fuzzy
+msgid "setup:not-in-insert-mode"
+msgstr "局面を編集する前に、手の挿入（i）を終えてください。"
+
+#, fuzzy
+msgid "pv:shown"
+msgstr "{shown} / {total} 手"
+
+#, fuzzy
+msgid "pv:hint-depth"
+msgstr "手数の増減：スクロールまたは"
+
+#, fuzzy
+msgid "pv:hint-add"
+msgstr "Shift+クリック：棋譜ツリーに追加"
+
+#, fuzzy
+msgid "pv:add"
+msgstr "{moves} 手を棋譜ツリーに追加"
+
+#, fuzzy
+msgid "pv:add-one"
+msgstr "この手を棋譜ツリーに追加"
+
+#, fuzzy
+msgid "pv:shift-click"
+msgstr "Shift+クリック"
+
+#, fuzzy
+msgid "pv:play"
+msgstr "この手を打つ"
+
+#, fuzzy
+msgid "pv:shorter"
+msgstr "変化図の手数を減らす"
+
+#, fuzzy
+msgid "pv:longer"
+msgstr "変化図の手数を増やす"
+
+#, fuzzy
+msgid "menu:import-url"
+msgstr "リンクから棋譜を開く…"
+
+#, fuzzy
+msgid "import:link"
+msgstr "リンク"
+
+#, fuzzy
+msgid "import:link:hint"
+msgstr "OGS（online-go.com）の対局や検討、または SGF ファイルへのリンク。"
+
+#, fuzzy
+msgid "import:open"
+msgstr "開く"
+
+#, fuzzy
+msgid "import:downloading"
+msgstr "{name} をダウンロード中…"
+
+#, fuzzy
+msgid "import:done"
+msgstr "{name} を開きました"
+
+#, fuzzy
+msgid "import:not-a-link"
+msgstr "棋譜へのリンクではありません：{contents}"
+
+#, fuzzy
+msgid "watch:folder"
+msgstr "新しい棋譜を監視するフォルダー"
+
+#, fuzzy
+msgid "watch:folder:hint"
+msgstr "そこに保存された棋譜（野狐や Tygem が保存したものなど）は、書き終わるとすぐに開くよう案内されます。サブフォルダーも監視します。"
+
+#, fuzzy
+msgid "watch:off"
+msgstr "監視していません"
+
+#, fuzzy
+msgid "watch:stop"
+msgstr "停止"
+
+#, fuzzy
+msgid "watch:new-game"
+msgstr "新しい棋譜"
+
+#, fuzzy
+msgid "watch:open"
+msgstr "開く"
+
+#, fuzzy
+msgid "watch:failed"
+msgstr "{folder} を監視できません：{error}"
+
+#, fuzzy
+msgid "gametab:games"
+msgstr "開いている棋譜"
+
+#, fuzzy
+msgid "gametab:new-game"
+msgstr "新規対局"
+
+#, fuzzy
+msgid "gametab:new"
+msgstr "新しいタブ"
+
+#, fuzzy
+msgid "gametab:close"
+msgstr "タブを閉じる"
+
+#, fuzzy
+msgid "gametab:next"
+msgstr "次のタブ"
+
+#, fuzzy
+msgid "gametab:previous"
+msgstr "前のタブ"
+
+#, fuzzy
+msgid "gametab:unsaved"
+msgstr "未保存の変更"
+
+#, fuzzy
+msgid "batch:title"
+msgstr "棋譜を分析"
+
+#, fuzzy
+msgid "batch:folder"
+msgstr "フォルダー"
+
+#, fuzzy
+msgid "batch:folder:hint"
+msgstr "中の棋譜（SGF、GIB、NGF）を、いま見ている棋譜の後ろで一局ずつ分析し、上達記録に加えます。"
+
+#, fuzzy
+msgid "batch:choose"
+msgstr "フォルダーを選択…"
+
+#, fuzzy
+msgid "batch:chosen"
+msgstr "{count} 件の棋譜"
+
+#, fuzzy
+msgid "batch:recursive"
+msgstr "サブフォルダーも含める"
+
+#, fuzzy
+msgid "batch:visits"
+msgstr "1手あたりの探索数"
+
+#, fuzzy
+msgid "batch:visits:hint"
+msgstr "探索数が多いほどミスを多く見つけますが、時間がかかります。"
+
+#, fuzzy
+msgid "batch:skip"
+msgstr "分析済みの棋譜は飛ばす"
+
+#, fuzzy
+msgid "batch:output"
+msgstr "分析した棋譜の保存先"
+
+#, fuzzy
+msgid "batch:output:hint"
+msgstr "各棋譜を分析付きでそこに保存するので、開くときに分析し直す必要がありません。元のファイルは変更しません。"
+
+#, fuzzy
+msgid "batch:output:none"
+msgstr "保存しない"
+
+#, fuzzy
+msgid "batch:start"
+msgstr "分析開始"
+
+#, fuzzy
+msgid "batch:cancel"
+msgstr "停止"
+
+#, fuzzy
+msgid "batch:background"
+msgstr "バックグラウンドで続ける"
+
+#, fuzzy
+msgid "batch:progress"
+msgstr "{total} 局中 {done} 局完了"
+
+#, fuzzy
+msgid "batch:current"
+msgstr "{name} を分析中：{total} 局面中 {done}"
+
+#, fuzzy
+msgid "batch:counts"
+msgstr "分析 {analyzed}、スキップ {skipped}、失敗 {failed}"
+
+#, fuzzy
+msgid "batch:finished"
+msgstr "分析完了：分析 {analyzed}、スキップ {skipped}、失敗 {failed}"
+
+#, fuzzy
+msgid "batch:failed"
+msgstr "フォルダーを分析できません：{error}"
+
+#, fuzzy
+msgid "batch:no-engine"
+msgstr "KataGo が動いていません"
+
+#, fuzzy
+msgid "progress:title"
+msgstr "上達記録"
+
+#, fuzzy
+msgid "progress:empty"
+msgstr "まだ分析した棋譜がありません。自分の棋譜のフォルダーを分析すると、ここで上達を追えます。"
+
+#, fuzzy
+msgid "progress:range"
+msgstr "表示する対局"
+
+#, fuzzy
+msgid "progress:last"
+msgstr "直近 {count} 局"
+
+#, fuzzy
+msgid "progress:all"
+msgstr "すべて"
+
+#, fuzzy
+msgid "progress:my-names"
+msgstr "あなたの名前"
+
+#, fuzzy
+msgid "progress:my-names:hint"
+msgstr "対局で使う名前をカンマ区切りで"
+
+#, fuzzy
+msgid "progress:add-name"
+msgstr "これは自分"
+
+#, fuzzy
+msgid "progress:names-first"
+msgstr "対局で使う名前を入力すると、あなたの対局が表示されます。"
+
+#, fuzzy
+msgid "progress:no-games-of-mine"
+msgstr "分析した棋譜に、これらの名前で打った対局はありません。"
+
+#, fuzzy
+msgid "progress:games"
+msgstr "対局"
+
+#, fuzzy
+msgid "progress:wins-losses"
+msgstr "{wins} 勝 · {losses} 敗"
+
+#, fuzzy
+msgid "progress:accuracy"
+msgstr "正確さ"
+
+#, fuzzy
+msgid "progress:loss-per-move"
+msgstr "1手あたりの損失目数"
+
+#, fuzzy
+msgid "progress:blunders"
+msgstr "1局あたりの大悪手"
+
+#, fuzzy
+msgid "progress:blunders-short"
+msgstr "大悪手"
+
+#, fuzzy
+msgid "progress:mistakes-per-game"
+msgstr "1局あたりのミス"
+
+#, fuzzy
+msgid "progress:moves"
+msgstr "手"
+
+#, fuzzy
+msgid "progress:no-change"
+msgstr "変化なし"
+
+#, fuzzy
+msgid "progress:vs-earlier"
+msgstr "以前の対局と比べて"
+
+#, fuzzy
+msgid "progress:accuracy-chart"
+msgstr "正確さの推移"
+
+#, fuzzy
+msgid "progress:phase-chart"
+msgstr "段階別の1手あたり損失目数"
+
+#, fuzzy
+msgid "progress:each-game"
+msgstr "各対局"
+
+#, fuzzy
+msgid "progress:trend"
+msgstr "{count} 局の平均"
+
+#, fuzzy
+msgid "progress:date"
+msgstr "日付"
+
+#, fuzzy
+msgid "progress:opponent"
+msgstr "相手"
+
+#, fuzzy
+msgid "progress:result"
+msgstr "結果"
+
+#, fuzzy
+msgid "progress:won"
+msgstr "勝ち"
+
+#, fuzzy
+msgid "progress:lost"
+msgstr "負け"
+
+#, fuzzy
+msgid "progress:played-black"
+msgstr "あなたは黒番"
+
+#, fuzzy
+msgid "progress:played-white"
+msgstr "あなたは白番"
+
+#, fuzzy
+msgid "analysis:human"
+msgstr "人間の着手"
+
+#, fuzzy
+msgid "tab:human"
+msgstr "人間"
+
+#, fuzzy
+msgid "human:rank"
+msgstr "比較する棋力"
+
+#, fuzzy
+msgid "human:no-model"
+msgstr "人間との比較には KataGo の人間流モデルが必要です：「一般・エンジン設定」でダウンロードしてください。"
+
+#, fuzzy
+msgid "human:no-policy"
+msgstr "KataGo が人間の着手確率を返しませんでした：「一般・エンジン設定」の人間流モデルを確認してください。"
+
+#, fuzzy
+msgid "human:played"
+msgstr "実戦の手"
+
+#, fuzzy
+msgid "human:played-detail"
+msgstr "{lost} 目の損。{rank} の打ち手の {share} がこう打ちます。"
+
+#, fuzzy
+msgid "human:typical"
+msgstr "{rank} によくあるミス"
+
+#, fuzzy
+msgid "human:typical:explain"
+msgstr "{rank} の多くもこう打ちます：よりよい手は覚える価値があります。"
+
+#, fuzzy
+msgid "human:rare"
+msgstr "{rank} には珍しい大悪手"
+
+#, fuzzy
+msgid "human:rare:explain"
+msgstr "{rank} でこう打つ人はわずかです：理解不足というより、うっかりでしょう。"
+
+#, fuzzy
+msgid "human:mistake"
+msgstr "ミス"
+
+#, fuzzy
+msgid "human:mistake:explain"
+msgstr "{rank} でもこう打つ人がいます。"
+
+#, fuzzy
+msgid "human:find"
+msgstr "{rank} がなかなか見つけない手"
+
+#, fuzzy
+msgid "human:find:explain"
+msgstr "KataGo も認める手ですが、{rank} で気づく人はわずかです。"
+
+#, fuzzy
+msgid "human:fine"
+msgstr "問題なし"
+
+#, fuzzy
+msgid "human:fine:explain"
+msgstr "実質的な損はありません。"
+
+#, fuzzy
+msgid "human:next"
+msgstr "次の一手：{rank} と KataGo"
+
+#, fuzzy
+msgid "human:move"
+msgstr "着手"
+
+#, fuzzy
+msgid "human:share"
+msgstr "{rank} の打ち手"
+
+#, fuzzy
+msgid "human:best"
+msgstr "最善"
+
+#, fuzzy
+msgid "human:katago-pick"
+msgstr "KataGo の選択"
+
+#, fuzzy
+msgid "deck:title"
+msgstr "間違いノート"
+
+#, fuzzy
+msgid "deck:review-due"
+msgstr "間違いノートを復習"
+
+#, fuzzy
+msgid "deck:hidden"
+msgstr "あなたが打つまで非表示"
+
+#, fuzzy
+msgid "deck:tab"
+msgstr "ミス・{move}手目"
+
+#, fuzzy
+msgid "deck:added"
+msgstr "間違いノートに追加：{count}"
+
+#, fuzzy
+msgid "deck:none-due"
+msgstr "いま復習するものはありません"
+
+#, fuzzy
+msgid "deck:review"
+msgstr "{count} 問を復習"
+
+#, fuzzy
+msgid "deck:summary"
+msgstr "局面：{cards} · いま復習：{due}"
+
+#, fuzzy
+msgid "deck:empty"
+msgstr "まだ局面がありません。下で分析済みの棋譜のミスを追加するか、「棋譜を分析」にあなたのミスを追加させてください。"
+
+#, fuzzy
+msgid "deck:settings"
+msgstr "設定"
+
+#, fuzzy
+msgid "deck:min-loss"
+msgstr "ミスとみなす損失（目）"
+
+#, fuzzy
+msgid "deck:pass-loss"
+msgstr "合格とする損失の上限（目）"
+
+#, fuzzy
+msgid "deck:per-game"
+msgstr "1局・1人あたりの上限"
+
+#, fuzzy
+msgid "deck:from-game"
+msgstr "この棋譜から"
+
+#, fuzzy
+msgid "deck:not-analyzed"
+msgstr "先に棋譜を分析してください：KataGo が分析した手だけを調べます。"
+
+#, fuzzy
+msgid "deck:found"
+msgstr "ミス：{count}"
+
+#, fuzzy
+msgid "deck:add"
+msgstr "追加"
+
+#, fuzzy
+msgid "deck:game"
+msgstr "対局"
+
+#, fuzzy
+msgid "deck:move"
+msgstr "実戦の手"
+
+#, fuzzy
+msgid "deck:lost"
+msgstr "損失"
+
+#, fuzzy
+msgid "deck:next-review-short"
+msgstr "次の復習"
+
+#, fuzzy
+msgid "deck:tries"
+msgstr "正解"
+
+#, fuzzy
+msgid "deck:move-at"
+msgstr "{move}（{number}手目）"
+
+#, fuzzy
+msgid "deck:practice"
+msgstr "練習"
+
+#, fuzzy
+msgid "deck:remove"
+msgstr "ノートから削除"
+
+#, fuzzy
+msgid "deck:new"
+msgstr "新規"
+
+#, fuzzy
+msgid "deck:due-now"
+msgstr "今"
+
+#, fuzzy
+msgid "deck:in-minutes"
+msgstr "{count} 分後"
+
+#, fuzzy
+msgid "deck:in-hours"
+msgstr "{count} 時間後"
+
+#, fuzzy
+msgid "deck:in-days"
+msgstr "{count} 日後"
+
+#, fuzzy
+msgid "deck:source"
+msgstr "{game}、{move}手目"
+
+#, fuzzy
+msgid "deck:gave-up"
+msgstr "答えを表示しました：この局面はまたすぐに出ます。"
+
+#, fuzzy
+msgid "deck:best"
+msgstr "{move}：KataGo の最善手と同じくらいよい手"
+
+#, fuzzy
+msgid "deck:passed"
+msgstr "{move} の損は {lost} 目だけ：合格"
+
+#, fuzzy
+msgid "deck:missed"
+msgstr "{move} は {lost} 目の損：惜しい"
+
+#, fuzzy
+msgid "deck:answer"
+msgstr "実戦の {played} は {lost} 目の損。KataGo の最善手は {best}。"
+
+#, fuzzy
+msgid "deck:next-review"
+msgstr "次の復習：{when}。"
+
+#, fuzzy
+msgid "deck:find-B"
+msgstr "黒番：実戦よりよい手を見つけてください"
+
+#, fuzzy
+msgid "deck:find-W"
+msgstr "白番：実戦よりよい手を見つけてください"
+
+#, fuzzy
+msgid "deck:checking"
+msgstr "{move}：KataGo があなたの手を確認中…"
+
+#, fuzzy
+msgid "deck:count"
+msgstr "{total} 問中 {index} 問目"
+
+#, fuzzy
+msgid "deck:give-up"
+msgstr "答えを見る"
+
+#, fuzzy
+msgid "deck:to-position"
+msgstr "局面に戻る"
+
+#, fuzzy
+msgid "deck:next"
+msgstr "次の局面（残り {count}）"
+
+#, fuzzy
+msgid "deck:finish"
+msgstr "終了"
+
+#, fuzzy
+msgid "batch:deck"
+msgstr "自分のミスを間違いノートに追加"
+
+#, fuzzy
+msgid "batch:deck:hint"
+msgstr "あなたが打った側の大きなミスを、ノートの設定に従って追加します。"
+
+#, fuzzy
+msgid "batch:deck:names"
+msgstr "対局で使う名前が必要です：「上達記録」で設定してください。"
+
+#, fuzzy
+msgid "touch:confirm"
+msgstr "タッチ画面では2回タップで着手"
+
+#, fuzzy
+msgid "touch:confirm:hint"
+msgstr "1回目のタップで石、または候補手の変化図を表示し、同じ点をもう一度タップすると打ちます。"
+
+#, fuzzy
+msgid "touch:tap-again"
+msgstr "もう一度タップで着手"
+
+#, fuzzy
+msgid "engine:browser"
+msgstr "ブラウザーでは KataGo サーバーが必要です：「一般・エンジン設定」の「リモートエンジン」に ws:// または wss:// のアドレスを入力してください。"
+
+#, fuzzy
+msgid "deck:correct"
+msgstr "{move} は正解"
+
+#, fuzzy
+msgid "deck:wrong"
+msgstr "{move} は正解ではありません"
+
+#, fuzzy
+msgid "deck:history"
+msgstr "復習の記録"
+
+#, fuzzy
+msgid "deck:import-failed"
+msgstr "問題を取り込めません：{error}"
+
+#, fuzzy
+msgid "deck:import-file"
+msgstr "問題ファイルを取り込む…"
+
+#, fuzzy
+msgid "deck:import-folder"
+msgstr "問題フォルダーを取り込む…"
+
+#, fuzzy
+msgid "deck:import-unreadable"
+msgstr "読めません：{files}"
+
+#, fuzzy
+msgid "deck:imported"
+msgstr "間違いノートに追加した問題：{count}（見つかった {problems} 問中）"
+
+#, fuzzy
+msgid "deck:new-per-day"
+msgstr "1日あたりの新しい局面"
+
+#, fuzzy
+msgid "deck:open-game"
+msgstr "棋譜を開く"
+
+#, fuzzy
+msgid "deck:or"
+msgstr " または "
+
+#, fuzzy
+msgid "deck:position"
+msgstr "局面"
+
+#, fuzzy
+msgid "deck:problem"
+msgstr "問題"
+
+#, fuzzy
+msgid "deck:problem-answer"
+msgstr "正解：{moves}。"
+
+#, fuzzy
+msgid "deck:problem-best"
+msgstr "KataGo の最善手は {best}。"
+
+#, fuzzy
+msgid "deck:problem-tab"
+msgstr "問題：{name}"
+
+#, fuzzy
+msgid "deck:problem-B"
+msgstr "黒番"
+
+#, fuzzy
+msgid "deck:problem-W"
+msgstr "白番"
+
+#, fuzzy
+msgid "deck:problems"
+msgstr "問題"
+
+#, fuzzy
+msgid "deck:problems:hint"
+msgstr "SGF の問題。1ファイル1問でも、1ファイルに問題集でも構いません。解答は棋譜が正解と示す変化（RIGHT、Correct、+）で判定し、示されていなければ KataGo が判定します。"
+
+#, fuzzy
+msgid "progress:view"
+msgstr "表示"
+
+#, fuzzy
+msgid "progress:games-view"
+msgstr "対局"
+
+#, fuzzy
+msgid "progress:deck-not-tried"
+msgstr "まだどの局面も解いていません。間違いノートを復習すると、ここで成果を追えます。"
+
+#, fuzzy
+msgid "progress:tries"
+msgstr "解答数（直近 {count} 日）"
+
+#, fuzzy
+msgid "progress:solved"
+msgstr "正解：{count}"
+
+#, fuzzy
+msgid "progress:solve-rate"
+msgstr "正解率（直近 {count} 日）"
+
+#, fuzzy
+msgid "progress:vs-before"
+msgstr "その前の {count} 日と比べて"
+
+#, fuzzy
+msgid "progress:to-review"
+msgstr "いま復習"
+
+#, fuzzy
+msgid "progress:new-left"
+msgstr "今日の残りの新規：{count}"
+
+#, fuzzy
+msgid "progress:positions"
+msgstr "局面"
+
+#, fuzzy
+msgid "progress:not-tried"
+msgstr "未解答：{count}"
+
+#, fuzzy
+msgid "progress:tries-chart"
+msgstr "1日あたりの解答数（直近 {count} 日）"
+
+#, fuzzy
+msgid "progress:solved-legend"
+msgstr "正解"
+
+#, fuzzy
+msgid "progress:missed-legend"
+msgstr "不正解"
+
+#, fuzzy
+msgid "progress:tries-legend"
+msgstr "解答数"
+
+#, fuzzy
+msgid "progress:solve-rate-chart"
+msgstr "週ごとの正解率（直近 {count} 週）"
+
+#, fuzzy
+msgid "progress:solve-rate-legend"
+msgstr "正解の割合"
+
+#, fuzzy
+msgid "progress:week-of"
+msgstr "{day} からの週"
+
+#, fuzzy
+msgid "progress:most-missed"
+msgstr "よく間違える局面"
+
+#, fuzzy
+msgid "progress:last-try"
+msgstr "最後の解答"
+
+#, fuzzy
+msgid "progress:deck-empty"
+msgstr "間違いノートにまだ局面がありません：分析済みの棋譜のミスを追加するか、問題を取り込んでください。"
+
+#, fuzzy
+msgid "batch:ranks"
+msgstr "各対局の棋力を推定"
+
+#, fuzzy
+msgid "batch:ranks:hint"
+msgstr "分析後に人間流モデルで：局面ごと、調べる棋力ごとに短い問い合わせを1回。"
+
+#, fuzzy
+msgid "batch:ranks:no-model"
+msgstr "KataGo の人間流モデルが必要です：「一般・エンジン設定」でダウンロードしてください。"
+
+#, fuzzy
+msgid "batch:current-ranks"
+msgstr "{name} の棋力を推定中：{total} 回中 {done} 回"
+
+#, fuzzy
+msgid "batch:source"
+msgstr "棋譜の入手元"
+
+#, fuzzy
+msgid "batch:source-folder"
+msgstr "フォルダー"
+
+#, fuzzy
+msgid "batch:source-ogs"
+msgstr "OGS アカウント"
+
+#, fuzzy
+msgid "batch:ogs-names"
+msgstr "OGS のユーザー名"
+
+#, fuzzy
+msgid "batch:ogs-names:hint"
+msgstr "カンマ区切り。ライブラリーにまだない終局済みの対局を online-go.com からダウンロードして分析し、名前を「上達記録」のあなたの名前に加えます。"
+
+#, fuzzy
+msgid "batch:ogs-recent"
+msgstr "調べる最新の対局数"
+
+#, fuzzy
+msgid "batch:ogs-recent:hint"
+msgstr "アカウントごと。OGS への問い合わせは1秒に1回までなので、多いと時間がかかります。"
+
+#, fuzzy
+msgid "batch:ogs-missing"
+msgstr "OGS に {names} という名前のアカウントはありません。"
+
+#, fuzzy
+msgid "batch:ogs-looking"
+msgstr "OGS で検索中…"
+
+#, fuzzy
+msgid "batch:listing"
+msgstr "OGS で {name} の新しい対局を探しています…"
+
+#, fuzzy
+msgid "batch:ogs-none"
+msgstr "OGS に新しい対局はありません。"
+
+#, fuzzy
+msgid "progress:rank"
+msgstr "打ちぶりの棋力"
+
+#, fuzzy
+msgid "progress:rank-chart"
+msgstr "人間流モデルによる打ちぶりの棋力"
+
+#, fuzzy
+msgid "progress:rank-short"
+msgstr "棋力"
+
+#, fuzzy
+msgid "progress:rank-unit"
+msgstr " 段級"
+
+#, fuzzy
+msgid "rank:title"
+msgstr "打ちぶりの棋力"
+
+#, fuzzy
+msgid "rank:explain"
+msgstr "この対局で各対局者が打った棋力を推定します：KataGo の人間流モデルで、その着手が各棋力の打ち手にとってどれだけありそうかを見ます。"
+
+#, fuzzy
+msgid "rank:estimate"
+msgstr "推定"
+
+#, fuzzy
+msgid "rank:again"
+msgstr "もう一度推定"
+
+#, fuzzy
+msgid "rank:failed"
+msgstr "棋力を推定できません：{error}"
+
+#, fuzzy
+msgid "rank:player"
+msgstr "対局者"
+
+#, fuzzy
+msgid "rank:progress"
+msgstr "{total} 回中 {done} 回"
+
+#, fuzzy
+msgid "rank:range"
+msgstr "おそらく {range}（{moves} 手から）"
+
+#, fuzzy
+msgid "rank:too-few"
+msgstr "手数が少なく判断できません"
+
+#, fuzzy
+msgid "rank:whole-game"
+msgstr "全局"
+
+#, fuzzy
+msgid "dialog:failed"
+msgstr "このウィンドウを開けませんでした：{error}"

@@ -1233,3 +1233,1278 @@ msgstr "Есть обновление"
 
 msgid "check for updates"
 msgstr "Проверять обновления при запуске"
+
+# Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
+# `node scripts/i18n-missing.mjs --list ru` lists them. Remove the fuzzy line of each that reads well.
+
+#, fuzzy
+msgid "a11y:board"
+msgstr "Доска для го"
+
+#, fuzzy
+msgid "a11y:board-label"
+msgstr "Доска для го, ход {player}"
+
+#, fuzzy
+msgid "a11y:board-help"
+msgstr "Стрелки двигают курсор, Enter ставит туда камень; остальные сочетания клавиш работают как обычно."
+
+#, fuzzy
+msgid "a11y:player-B"
+msgstr "Чёрные"
+
+#, fuzzy
+msgid "a11y:player-W"
+msgstr "Белые"
+
+#, fuzzy
+msgid "a11y:point-empty"
+msgstr "{point}, пусто"
+
+#, fuzzy
+msgid "a11y:point-B"
+msgstr "{point}, чёрный камень"
+
+#, fuzzy
+msgid "a11y:point-W"
+msgstr "{point}, белый камень"
+
+#, fuzzy
+msgid "a11y:cannot-play"
+msgstr "Нельзя сыграть в {point}"
+
+#, fuzzy
+msgid "a11y:start"
+msgstr "Начало партии"
+
+#, fuzzy
+msgid "a11y:move"
+msgstr "Ход {number}: {player} {move}"
+
+#, fuzzy
+msgid "a11y:pass"
+msgstr "Ход {number}: {player} пасуют"
+
+#, fuzzy
+msgid "a11y:captures"
+msgstr "снято {count}"
+
+#, fuzzy
+msgid "a11y:even"
+msgstr "равно"
+
+#, fuzzy
+msgid "a11y:leads"
+msgstr "{player} впереди на {points}"
+
+#, fuzzy
+msgid "a11y:wins"
+msgstr "{player}: {percent}% на победу"
+
+#, fuzzy
+msgid "a11y:evaluation"
+msgstr "KataGo: {lead}, {wins}"
+
+#, fuzzy
+msgid "a11y:lost"
+msgstr "{player} {move}: потеряно {points} очков"
+
+#, fuzzy
+msgid "menu:recent"
+msgstr "Недавние файлы"
+
+#, fuzzy
+msgid "menu:recent-clear"
+msgstr "Очистить недавние файлы"
+
+#, fuzzy
+msgid "unsaved:title"
+msgstr "Несохранённая партия"
+
+#, fuzzy
+msgid "unsaved:message"
+msgstr "В текущей партии есть несохранённые изменения. Сохранить, прежде чем продолжить?"
+
+#, fuzzy
+msgid "unsaved:save"
+msgstr "Сохранить"
+
+#, fuzzy
+msgid "unsaved:discard"
+msgstr "Не сохранять"
+
+#, fuzzy
+msgid "unsaved:cancel"
+msgstr "Отмена"
+
+#, fuzzy
+msgid "recovery:title"
+msgstr "Восстановить несохранённую партию"
+
+#, fuzzy
+msgid "recovery:message"
+msgstr "Katraineo нашёл автоматически сохранённую партию из прошлого сеанса. Восстановить её?"
+
+#, fuzzy
+msgid "recovery:recover"
+msgstr "Восстановить"
+
+#, fuzzy
+msgid "recovery:discard"
+msgstr "Удалить"
+
+#, fuzzy
+msgid "settings:browse"
+msgstr "Обзор…"
+
+#, fuzzy
+msgid "engine:cpu-fallback:hint"
+msgstr "Нет совместимой видеокарты? Можно перейти на версию KataGo для процессора (Eigen)."
+
+#, fuzzy
+msgid "engine:cpu-fallback:failed"
+msgstr "Локальный KataGo не запустился. Попробуйте скачать версию для процессора (Eigen)."
+
+#, fuzzy
+msgid "engine:cpu-fallback:button"
+msgstr "Скачать KataGo для процессора (Eigen)"
+
+#, fuzzy
+msgid "appearance"
+msgstr "Внешний вид"
+
+#, fuzzy
+msgid "appearance:theme"
+msgstr "Тема"
+
+#, fuzzy
+msgid "appearance:theme:dark"
+msgstr "Тёмно-синяя (KaTrain)"
+
+#, fuzzy
+msgid "appearance:theme:light"
+msgstr "Светлая"
+
+#, fuzzy
+msgid "appearance:theme:system"
+msgstr "Как в системе"
+
+#, fuzzy
+msgid "appearance:board"
+msgstr "Доска"
+
+#, fuzzy
+msgid "appearance:board:classic"
+msgstr "Классическая"
+
+#, fuzzy
+msgid "appearance:board:wood"
+msgstr "Текстура дерева"
+
+#, fuzzy
+msgid "appearance:board:light"
+msgstr "Светлое дерево"
+
+#, fuzzy
+msgid "appearance:board:gray"
+msgstr "Серая"
+
+#, fuzzy
+msgid "appearance:stones"
+msgstr "Камни"
+
+#, fuzzy
+msgid "appearance:stones:classic"
+msgstr "Классические"
+
+#, fuzzy
+msgid "appearance:stones:slate-shell"
+msgstr "Сланец и ракушка"
+
+#, fuzzy
+msgid "appearance:stones:flat"
+msgstr "Плоские"
+
+#, fuzzy
+msgid "focus:more"
+msgstr "Следующий режим фокуса"
+
+#, fuzzy
+msgid "focus:exit"
+msgstr "Выйти из режима фокуса"
+
+#, fuzzy
+msgid "menu:shortcuts"
+msgstr "Сочетания клавиш"
+
+#, fuzzy
+msgid "shortcuts:group:file"
+msgstr "Файлы и настройки"
+
+#, fuzzy
+msgid "shortcuts:group:navigate"
+msgstr "Навигация"
+
+#, fuzzy
+msgid "shortcuts:group:analyze"
+msgstr "Анализ"
+
+#, fuzzy
+msgid "shortcuts:group:view"
+msgstr "Вид"
+
+#, fuzzy
+msgid "shortcuts:group:edit"
+msgstr "Правка"
+
+#, fuzzy
+msgid "shortcuts:filter"
+msgstr "Поиск действий или клавиш"
+
+#, fuzzy
+msgid "shortcuts:add"
+msgstr "Добавить клавишу"
+
+#, fuzzy
+msgid "shortcuts:remove"
+msgstr "Убрать {key}"
+
+#, fuzzy
+msgid "shortcuts:reset"
+msgstr "Вернуть клавиши по умолчанию"
+
+#, fuzzy
+msgid "shortcuts:reset-all"
+msgstr "Сбросить всё"
+
+#, fuzzy
+msgid "shortcuts:done"
+msgstr "Готово"
+
+#, fuzzy
+msgid "shortcuts:press"
+msgstr "Нажмите клавишу… (Esc — отмена)"
+
+#, fuzzy
+msgid "shortcuts:moved"
+msgstr "Снята с: {actions}"
+
+#, fuzzy
+msgid "shortcuts:mode"
+msgstr "Переключить игру и анализ"
+
+#, fuzzy
+msgid "shortcuts:coordinates"
+msgstr "Показывать координаты"
+
+#, fuzzy
+msgid "shortcuts:focus"
+msgstr "Режим фокуса"
+
+#, fuzzy
+msgid "shortcuts:pause-timer"
+msgstr "Остановить часы"
+
+#, fuzzy
+msgid "nav:branch-up"
+msgstr "Вариант выше"
+
+#, fuzzy
+msgid "nav:branch-down"
+msgstr "Вариант ниже"
+
+#, fuzzy
+msgid "nav:branch-point"
+msgstr "Назад к развилке"
+
+#, fuzzy
+msgid "nav:main-branch-point"
+msgstr "Назад к основному варианту"
+
+#, fuzzy
+msgid "analysis:stop"
+msgstr "Остановить анализ"
+
+#, fuzzy
+msgid "setup:title"
+msgstr "Изменить позицию"
+
+#, fuzzy
+msgid "setup:black"
+msgstr "Чёрный камень"
+
+#, fuzzy
+msgid "setup:white"
+msgstr "Белый камень"
+
+#, fuzzy
+msgid "setup:erase"
+msgstr "Убрать камень"
+
+#, fuzzy
+msgid "setup:triangle"
+msgstr "Треугольник"
+
+#, fuzzy
+msgid "setup:square"
+msgstr "Квадрат"
+
+#, fuzzy
+msgid "setup:circle"
+msgstr "Круг"
+
+#, fuzzy
+msgid "setup:cross"
+msgstr "Крестик"
+
+#, fuzzy
+msgid "setup:letters"
+msgstr "Метки A, B, C"
+
+#, fuzzy
+msgid "setup:numbers"
+msgstr "Метки 1, 2, 3"
+
+#, fuzzy
+msgid "setup:to-play"
+msgstr "Ход"
+
+#, fuzzy
+msgid "setup:to-play-hint"
+msgstr "Сменить, кто ходит следующим"
+
+#, fuzzy
+msgid "setup:black-short"
+msgstr "Чёрные"
+
+#, fuzzy
+msgid "setup:white-short"
+msgstr "Белые"
+
+#, fuzzy
+msgid "setup:done"
+msgstr "Готово"
+
+#, fuzzy
+msgid "setup:new-node"
+msgstr "Камни попадут в новый узел после этого хода"
+
+#, fuzzy
+msgid "setup:status"
+msgstr "Щелчок ставит камень или метку, повторный убирает. Правый щелчок: другой цвет или стирание метки. Клавиши 1–9 выбирают инструмент, Esc завершает."
+
+#, fuzzy
+msgid "setup:illegal"
+msgstr "Невозможно: один из следующих ходов партии стал бы недопустимым."
+
+#, fuzzy
+msgid "setup:not-in-insert-mode"
+msgstr "Закончите вставку ходов (i), прежде чем менять позицию."
+
+#, fuzzy
+msgid "pv:shown"
+msgstr "{shown} / {total} ходов"
+
+#, fuzzy
+msgid "pv:hint-depth"
+msgstr "Меньше или больше: прокрутка или"
+
+#, fuzzy
+msgid "pv:hint-add"
+msgstr "Shift+щелчок: добавить в дерево ходов"
+
+#, fuzzy
+msgid "pv:add"
+msgstr "Добавить {moves} ходов в дерево ходов"
+
+#, fuzzy
+msgid "pv:add-one"
+msgstr "Добавить этот ход в дерево ходов"
+
+#, fuzzy
+msgid "pv:shift-click"
+msgstr "Shift+щелчок"
+
+#, fuzzy
+msgid "pv:play"
+msgstr "Сыграть этот ход"
+
+#, fuzzy
+msgid "pv:shorter"
+msgstr "Показать меньше ходов варианта"
+
+#, fuzzy
+msgid "pv:longer"
+msgstr "Показать больше ходов варианта"
+
+#, fuzzy
+msgid "menu:import-url"
+msgstr "Открыть партию по ссылке…"
+
+#, fuzzy
+msgid "import:link"
+msgstr "Ссылка"
+
+#, fuzzy
+msgid "import:link:hint"
+msgstr "Партия или разбор на OGS (online-go.com) или ссылка на файл SGF."
+
+#, fuzzy
+msgid "import:open"
+msgstr "Открыть"
+
+#, fuzzy
+msgid "import:downloading"
+msgstr "Загрузка {name}…"
+
+#, fuzzy
+msgid "import:done"
+msgstr "Открыто: {name}"
+
+#, fuzzy
+msgid "import:not-a-link"
+msgstr "Это не ссылка на запись партии: {contents}"
+
+#, fuzzy
+msgid "watch:folder"
+msgstr "Следить за новыми партиями в папке"
+
+#, fuzzy
+msgid "watch:folder:hint"
+msgstr "Партии, сохранённые туда, например Fox или Tygem, предлагаются к открытию, как только они закончены. Вложенные папки тоже отслеживаются."
+
+#, fuzzy
+msgid "watch:off"
+msgstr "Не отслеживается"
+
+#, fuzzy
+msgid "watch:stop"
+msgstr "Остановить"
+
+#, fuzzy
+msgid "watch:new-game"
+msgstr "Новая запись партии"
+
+#, fuzzy
+msgid "watch:open"
+msgstr "Открыть"
+
+#, fuzzy
+msgid "watch:failed"
+msgstr "Не удаётся следить за {folder}: {error}"
+
+#, fuzzy
+msgid "gametab:games"
+msgstr "Открытые партии"
+
+#, fuzzy
+msgid "gametab:new-game"
+msgstr "Новая партия"
+
+#, fuzzy
+msgid "gametab:new"
+msgstr "Новая вкладка"
+
+#, fuzzy
+msgid "gametab:close"
+msgstr "Закрыть вкладку"
+
+#, fuzzy
+msgid "gametab:next"
+msgstr "Следующая вкладка"
+
+#, fuzzy
+msgid "gametab:previous"
+msgstr "Предыдущая вкладка"
+
+#, fuzzy
+msgid "gametab:unsaved"
+msgstr "Несохранённые изменения"
+
+#, fuzzy
+msgid "batch:title"
+msgstr "Анализ партий"
+
+#, fuzzy
+msgid "batch:folder"
+msgstr "Папка"
+
+#, fuzzy
+msgid "batch:folder:hint"
+msgstr "Партии в ней (SGF, GIB, NGF) анализируются одна за другой, после той, что вы смотрите, и добавляются в ваш прогресс."
+
+#, fuzzy
+msgid "batch:choose"
+msgstr "Выбрать папку…"
+
+#, fuzzy
+msgid "batch:chosen"
+msgstr "Партий: {count}"
+
+#, fuzzy
+msgid "batch:recursive"
+msgstr "Включая вложенные папки"
+
+#, fuzzy
+msgid "batch:visits"
+msgstr "Посещений на ход"
+
+#, fuzzy
+msgid "batch:visits:hint"
+msgstr "Больше посещений находят больше ошибок, но занимают больше времени."
+
+#, fuzzy
+msgid "batch:skip"
+msgstr "Пропускать уже проанализированные партии"
+
+#, fuzzy
+msgid "batch:output"
+msgstr "Сохранять проанализированные партии в"
+
+#, fuzzy
+msgid "batch:output:hint"
+msgstr "Каждая партия сохраняется туда со своим анализом, и при открытии её не нужно анализировать снова. Исходные файлы не меняются."
+
+#, fuzzy
+msgid "batch:output:none"
+msgstr "Не сохранять"
+
+#, fuzzy
+msgid "batch:start"
+msgstr "Анализировать"
+
+#, fuzzy
+msgid "batch:cancel"
+msgstr "Остановить"
+
+#, fuzzy
+msgid "batch:background"
+msgstr "Продолжить в фоне"
+
+#, fuzzy
+msgid "batch:progress"
+msgstr "Готово партий: {done} из {total}"
+
+#, fuzzy
+msgid "batch:current"
+msgstr "Анализ {name}: {done} из {total} позиций"
+
+#, fuzzy
+msgid "batch:counts"
+msgstr "проанализировано {analyzed}, пропущено {skipped}, с ошибкой {failed}"
+
+#, fuzzy
+msgid "batch:finished"
+msgstr "Анализ завершён: проанализировано {analyzed}, пропущено {skipped}, с ошибкой {failed}"
+
+#, fuzzy
+msgid "batch:failed"
+msgstr "Не удаётся проанализировать папку: {error}"
+
+#, fuzzy
+msgid "batch:no-engine"
+msgstr "KataGo не запущен"
+
+#, fuzzy
+msgid "progress:title"
+msgstr "Прогресс"
+
+#, fuzzy
+msgid "progress:empty"
+msgstr "Проанализированных партий пока нет. Проанализируйте папку со своими партиями, чтобы следить здесь за прогрессом."
+
+#, fuzzy
+msgid "progress:range"
+msgstr "Показанные партии"
+
+#, fuzzy
+msgid "progress:last"
+msgstr "Последние {count}"
+
+#, fuzzy
+msgid "progress:all"
+msgstr "Все"
+
+#, fuzzy
+msgid "progress:my-names"
+msgstr "Ваши имена"
+
+#, fuzzy
+msgid "progress:my-names:hint"
+msgstr "Имена, под которыми вы играете, через запятую"
+
+#, fuzzy
+msgid "progress:add-name"
+msgstr "Это я"
+
+#, fuzzy
+msgid "progress:names-first"
+msgstr "Введите имена, под которыми вы играете, чтобы увидеть свои партии."
+
+#, fuzzy
+msgid "progress:no-games-of-mine"
+msgstr "Ни одна из проанализированных партий не сыграна под этими именами."
+
+#, fuzzy
+msgid "progress:games"
+msgstr "Партии"
+
+#, fuzzy
+msgid "progress:wins-losses"
+msgstr "побед {wins} · поражений {losses}"
+
+#, fuzzy
+msgid "progress:accuracy"
+msgstr "Точность"
+
+#, fuzzy
+msgid "progress:loss-per-move"
+msgstr "Потеря очков за ход"
+
+#, fuzzy
+msgid "progress:blunders"
+msgstr "Грубых ошибок за партию"
+
+#, fuzzy
+msgid "progress:blunders-short"
+msgstr "Грубые ошибки"
+
+#, fuzzy
+msgid "progress:mistakes-per-game"
+msgstr "ошибок за партию"
+
+#, fuzzy
+msgid "progress:moves"
+msgstr "ходов"
+
+#, fuzzy
+msgid "progress:no-change"
+msgstr "без изменений"
+
+#, fuzzy
+msgid "progress:vs-earlier"
+msgstr "по сравнению с прежними партиями"
+
+#, fuzzy
+msgid "progress:accuracy-chart"
+msgstr "Точность со временем"
+
+#, fuzzy
+msgid "progress:phase-chart"
+msgstr "Потеря очков за ход по стадиям"
+
+#, fuzzy
+msgid "progress:each-game"
+msgstr "каждая партия"
+
+#, fuzzy
+msgid "progress:trend"
+msgstr "среднее за {count} партий"
+
+#, fuzzy
+msgid "progress:date"
+msgstr "Дата"
+
+#, fuzzy
+msgid "progress:opponent"
+msgstr "Соперник"
+
+#, fuzzy
+msgid "progress:result"
+msgstr "Результат"
+
+#, fuzzy
+msgid "progress:won"
+msgstr "Победа"
+
+#, fuzzy
+msgid "progress:lost"
+msgstr "Поражение"
+
+#, fuzzy
+msgid "progress:played-black"
+msgstr "Вы играли чёрными"
+
+#, fuzzy
+msgid "progress:played-white"
+msgstr "Вы играли белыми"
+
+#, fuzzy
+msgid "analysis:human"
+msgstr "Ходы людей"
+
+#, fuzzy
+msgid "tab:human"
+msgstr "Люди"
+
+#, fuzzy
+msgid "human:rank"
+msgstr "Сравнить с"
+
+#, fuzzy
+msgid "human:no-model"
+msgstr "Для сравнения с игроками-людьми нужна человекоподобная модель KataGo: скачайте её в «Настройки системы»."
+
+#, fuzzy
+msgid "human:no-policy"
+msgstr "KataGo не выдал человеческую политику: проверьте человекоподобную модель в «Настройки системы»."
+
+#, fuzzy
+msgid "human:played"
+msgstr "Сыгранный ход"
+
+#, fuzzy
+msgid "human:played-detail"
+msgstr "потеряно {lost} очков; так сыграли бы {share} игроков {rank}."
+
+#, fuzzy
+msgid "human:typical"
+msgstr "Типичная ошибка для {rank}"
+
+#, fuzzy
+msgid "human:typical:explain"
+msgstr "Многие игроки {rank} сыграли бы так же: лучший ход стоит выучить."
+
+#, fuzzy
+msgid "human:rare"
+msgstr "Редкая грубая ошибка для {rank}"
+
+#, fuzzy
+msgid "human:rare:explain"
+msgstr "Немногие игроки {rank} сыграли бы так: скорее невнимательность, чем пробел в понимании."
+
+#, fuzzy
+msgid "human:mistake"
+msgstr "Ошибка"
+
+#, fuzzy
+msgid "human:mistake:explain"
+msgstr "Некоторые игроки {rank} сыграли бы так."
+
+#, fuzzy
+msgid "human:find"
+msgstr "Ход, который находят немногие игроки {rank}"
+
+#, fuzzy
+msgid "human:find:explain"
+msgstr "KataGo с ним согласен, хотя немногие игроки {rank} увидели бы его."
+
+#, fuzzy
+msgid "human:fine"
+msgstr "Хорошо"
+
+#, fuzzy
+msgid "human:fine:explain"
+msgstr "Реальной потери нет."
+
+#, fuzzy
+msgid "human:next"
+msgstr "Следующий ход: игроки {rank} и KataGo"
+
+#, fuzzy
+msgid "human:move"
+msgstr "Ход"
+
+#, fuzzy
+msgid "human:share"
+msgstr "Игроки {rank}"
+
+#, fuzzy
+msgid "human:best"
+msgstr "лучший"
+
+#, fuzzy
+msgid "human:katago-pick"
+msgstr "Выбор KataGo"
+
+#, fuzzy
+msgid "deck:title"
+msgstr "Колода ошибок"
+
+#, fuzzy
+msgid "deck:review-due"
+msgstr "Повторить колоду ошибок"
+
+#, fuzzy
+msgid "deck:hidden"
+msgstr "Скрыто, пока вы не сделаете свой ход"
+
+#, fuzzy
+msgid "deck:tab"
+msgstr "Ошибка, ход {move}"
+
+#, fuzzy
+msgid "deck:added"
+msgstr "Добавлено в колоду ошибок: {count}"
+
+#, fuzzy
+msgid "deck:none-due"
+msgstr "Сейчас нечего повторять"
+
+#, fuzzy
+msgid "deck:review"
+msgstr "Повторить сейчас: {count}"
+
+#, fuzzy
+msgid "deck:summary"
+msgstr "Позиций: {cards} · повторить сейчас: {due}"
+
+#, fuzzy
+msgid "deck:empty"
+msgstr "Позиций пока нет. Добавьте ниже ошибки проанализированной партии или позвольте «Анализ партий» добавить ваши."
+
+#, fuzzy
+msgid "deck:settings"
+msgstr "Настройки"
+
+#, fuzzy
+msgid "deck:min-loss"
+msgstr "Ошибка теряет не меньше (очков)"
+
+#, fuzzy
+msgid "deck:pass-loss"
+msgstr "Ход засчитан, если теряет не больше (очков)"
+
+#, fuzzy
+msgid "deck:per-game"
+msgstr "Не больше стольких на игрока и партию"
+
+#, fuzzy
+msgid "deck:from-game"
+msgstr "Из этой партии"
+
+#, fuzzy
+msgid "deck:not-analyzed"
+msgstr "Сначала проанализируйте партию: учитываются только ходы, которые проанализировал KataGo."
+
+#, fuzzy
+msgid "deck:found"
+msgstr "Ошибок: {count}"
+
+#, fuzzy
+msgid "deck:add"
+msgstr "Добавить"
+
+#, fuzzy
+msgid "deck:game"
+msgstr "Партия"
+
+#, fuzzy
+msgid "deck:move"
+msgstr "Сыгранный ход"
+
+#, fuzzy
+msgid "deck:lost"
+msgstr "Потеря"
+
+#, fuzzy
+msgid "deck:next-review-short"
+msgstr "Следующее повторение"
+
+#, fuzzy
+msgid "deck:tries"
+msgstr "Решено"
+
+#, fuzzy
+msgid "deck:move-at"
+msgstr "{move} (ход {number})"
+
+#, fuzzy
+msgid "deck:practice"
+msgstr "Тренироваться"
+
+#, fuzzy
+msgid "deck:remove"
+msgstr "Убрать из колоды"
+
+#, fuzzy
+msgid "deck:new"
+msgstr "Новая"
+
+#, fuzzy
+msgid "deck:due-now"
+msgstr "Сейчас"
+
+#, fuzzy
+msgid "deck:in-minutes"
+msgstr "через {count} мин"
+
+#, fuzzy
+msgid "deck:in-hours"
+msgstr "через {count} ч"
+
+#, fuzzy
+msgid "deck:in-days"
+msgstr "через {count} дн."
+
+#, fuzzy
+msgid "deck:source"
+msgstr "{game}, ход {move}"
+
+#, fuzzy
+msgid "deck:gave-up"
+msgstr "Ответ показан: эта позиция скоро вернётся."
+
+#, fuzzy
+msgid "deck:best"
+msgstr "{move}: не хуже лучшего хода KataGo"
+
+#, fuzzy
+msgid "deck:passed"
+msgstr "{move} теряет всего {lost} очков: засчитано"
+
+#, fuzzy
+msgid "deck:missed"
+msgstr "{move} теряет {lost} очков: не совсем"
+
+#, fuzzy
+msgid "deck:answer"
+msgstr "В партии {played} потерял {lost} очков; лучший ход KataGo — {best}."
+
+#, fuzzy
+msgid "deck:next-review"
+msgstr "Следующее повторение: {when}."
+
+#, fuzzy
+msgid "deck:find-B"
+msgstr "Ход чёрных: найдите ход лучше, чем в партии"
+
+#, fuzzy
+msgid "deck:find-W"
+msgstr "Ход белых: найдите ход лучше, чем в партии"
+
+#, fuzzy
+msgid "deck:checking"
+msgstr "{move}: KataGo проверяет ваш ход…"
+
+#, fuzzy
+msgid "deck:count"
+msgstr "{index} из {total}"
+
+#, fuzzy
+msgid "deck:give-up"
+msgstr "Показать ответ"
+
+#, fuzzy
+msgid "deck:to-position"
+msgstr "Назад к позиции"
+
+#, fuzzy
+msgid "deck:next"
+msgstr "Следующая позиция (осталось {count})"
+
+#, fuzzy
+msgid "deck:finish"
+msgstr "Закончить"
+
+#, fuzzy
+msgid "batch:deck"
+msgstr "Добавить мои ошибки в колоду ошибок"
+
+#, fuzzy
+msgid "batch:deck:hint"
+msgstr "Самые крупные ошибки стороны, за которую вы играли, по настройкам колоды."
+
+#, fuzzy
+msgid "batch:deck:names"
+msgstr "Нужны имена, под которыми вы играете: укажите их в «Прогресс»."
+
+#, fuzzy
+msgid "touch:confirm"
+msgstr "Двойное касание для хода на сенсорных экранах"
+
+#, fuzzy
+msgid "touch:confirm:hint"
+msgstr "Первое касание показывает камень или вариант лучшего хода; повторное касание той же точки делает ход."
+
+#, fuzzy
+msgid "touch:tap-again"
+msgstr "Коснитесь ещё раз, чтобы сыграть"
+
+#, fuzzy
+msgid "engine:browser"
+msgstr "В браузере Katraineo нужен сервер KataGo: введите его адрес ws:// или wss:// в «Настройки системы», в разделе «Удалённый движок»."
+
+#, fuzzy
+msgid "deck:correct"
+msgstr "{move} — верно"
+
+#, fuzzy
+msgid "deck:wrong"
+msgstr "{move} — не ответ"
+
+#, fuzzy
+msgid "deck:history"
+msgstr "История повторений"
+
+#, fuzzy
+msgid "deck:import-failed"
+msgstr "Не удаётся импортировать задачи: {error}"
+
+#, fuzzy
+msgid "deck:import-file"
+msgstr "Импортировать файл задач…"
+
+#, fuzzy
+msgid "deck:import-folder"
+msgstr "Импортировать папку задач…"
+
+#, fuzzy
+msgid "deck:import-unreadable"
+msgstr "Не читаются: {files}"
+
+#, fuzzy
+msgid "deck:imported"
+msgstr "Задач добавлено в колоду ошибок: {count} (из {problems} найденных)"
+
+#, fuzzy
+msgid "deck:new-per-day"
+msgstr "Новых позиций в день"
+
+#, fuzzy
+msgid "deck:open-game"
+msgstr "Открыть партию"
+
+#, fuzzy
+msgid "deck:or"
+msgstr " или "
+
+#, fuzzy
+msgid "deck:position"
+msgstr "Позиция"
+
+#, fuzzy
+msgid "deck:problem"
+msgstr "Задача"
+
+#, fuzzy
+msgid "deck:problem-answer"
+msgstr "Ответ: {moves}."
+
+#, fuzzy
+msgid "deck:problem-best"
+msgstr "Лучший ход KataGo — {best}."
+
+#, fuzzy
+msgid "deck:problem-tab"
+msgstr "Задача: {name}"
+
+#, fuzzy
+msgid "deck:problem-B"
+msgstr "Ход чёрных"
+
+#, fuzzy
+msgid "deck:problem-W"
+msgstr "Ход белых"
+
+#, fuzzy
+msgid "deck:problems"
+msgstr "Задачи"
+
+#, fuzzy
+msgid "deck:problems:hint"
+msgstr "Задачи в SGF: по одной на файл или сборник в одном файле. Попытка оценивается по вариантам, которые файл отмечает как верные (RIGHT, Correct, +), или KataGo, если отметок нет."
+
+#, fuzzy
+msgid "progress:view"
+msgstr "Вид"
+
+#, fuzzy
+msgid "progress:games-view"
+msgstr "Партии"
+
+#, fuzzy
+msgid "progress:deck-not-tried"
+msgstr "Ни одной позиции ещё не решали. Повторяйте колоду ошибок, чтобы следить здесь за успехами."
+
+#, fuzzy
+msgid "progress:tries"
+msgstr "Попытки за последние {count} дн."
+
+#, fuzzy
+msgid "progress:solved"
+msgstr "Решено: {count}"
+
+#, fuzzy
+msgid "progress:solve-rate"
+msgstr "Доля решённых за последние {count} дн."
+
+#, fuzzy
+msgid "progress:vs-before"
+msgstr "по сравнению с {count} днями ранее"
+
+#, fuzzy
+msgid "progress:to-review"
+msgstr "Повторить сейчас"
+
+#, fuzzy
+msgid "progress:new-left"
+msgstr "Новых на сегодня осталось: {count}"
+
+#, fuzzy
+msgid "progress:positions"
+msgstr "Позиции"
+
+#, fuzzy
+msgid "progress:not-tried"
+msgstr "Ещё не решали: {count}"
+
+#, fuzzy
+msgid "progress:tries-chart"
+msgstr "Попытки по дням, последние {count} дн."
+
+#, fuzzy
+msgid "progress:solved-legend"
+msgstr "Решено"
+
+#, fuzzy
+msgid "progress:missed-legend"
+msgstr "Не решено"
+
+#, fuzzy
+msgid "progress:tries-legend"
+msgstr "Попытки"
+
+#, fuzzy
+msgid "progress:solve-rate-chart"
+msgstr "Доля решённых по неделям, последние {count} нед."
+
+#, fuzzy
+msgid "progress:solve-rate-legend"
+msgstr "Доля решённых"
+
+#, fuzzy
+msgid "progress:week-of"
+msgstr "Неделя с {day}"
+
+#, fuzzy
+msgid "progress:most-missed"
+msgstr "Чаще всего не решены"
+
+#, fuzzy
+msgid "progress:last-try"
+msgstr "Последняя попытка"
+
+#, fuzzy
+msgid "progress:deck-empty"
+msgstr "В колоде ошибок пока нет позиций: добавьте ошибки проанализированных партий или импортируйте задачи."
+
+#, fuzzy
+msgid "batch:ranks"
+msgstr "Оценить силу игры в каждой партии"
+
+#, fuzzy
+msgid "batch:ranks:hint"
+msgstr "С человекоподобной моделью, после анализа: один быстрый запрос на позицию и проверяемый ранг."
+
+#, fuzzy
+msgid "batch:ranks:no-model"
+msgstr "Нужна человекоподобная модель KataGo: скачайте её в «Настройки системы»."
+
+#, fuzzy
+msgid "batch:current-ranks"
+msgstr "Оценка силы {name}: {done} из {total} запросов"
+
+#, fuzzy
+msgid "batch:source"
+msgstr "Партии из"
+
+#, fuzzy
+msgid "batch:source-folder"
+msgstr "Папки"
+
+#, fuzzy
+msgid "batch:source-ogs"
+msgstr "Аккаунтов OGS"
+
+#, fuzzy
+msgid "batch:ogs-names"
+msgstr "Имена пользователей OGS"
+
+#, fuzzy
+msgid "batch:ogs-names:hint"
+msgstr "Через запятую. Их завершённые партии, которых ещё нет в библиотеке, загружаются с online-go.com и анализируются, а имена добавляются к вашим в «Прогресс»."
+
+#, fuzzy
+msgid "batch:ogs-recent"
+msgstr "Сколько последних партий смотреть"
+
+#, fuzzy
+msgid "batch:ogs-recent:hint"
+msgstr "Для каждого аккаунта. К OGS обращаются не чаще раза в секунду, поэтому длинный список займёт время."
+
+#, fuzzy
+msgid "batch:ogs-missing"
+msgstr "На OGS нет аккаунта с именем {names}."
+
+#, fuzzy
+msgid "batch:ogs-looking"
+msgstr "Поиск на OGS…"
+
+#, fuzzy
+msgid "batch:listing"
+msgstr "Поиск новых партий {name} на OGS…"
+
+#, fuzzy
+msgid "batch:ogs-none"
+msgstr "Новых партий на OGS нет."
+
+#, fuzzy
+msgid "progress:rank"
+msgstr "Сыграно как"
+
+#, fuzzy
+msgid "progress:rank-chart"
+msgstr "Сила игры по человекоподобной модели"
+
+#, fuzzy
+msgid "progress:rank-short"
+msgstr "Ранг"
+
+#, fuzzy
+msgid "progress:rank-unit"
+msgstr " ранга"
+
+#, fuzzy
+msgid "rank:title"
+msgstr "Сыграно как"
+
+#, fuzzy
+msgid "rank:explain"
+msgstr "Оценивает силу, с которой каждый игрок провёл эту партию: насколько вероятны его ходы для игроков каждого ранга, по человекоподобной модели KataGo."
+
+#, fuzzy
+msgid "rank:estimate"
+msgstr "Оценить"
+
+#, fuzzy
+msgid "rank:again"
+msgstr "Оценить снова"
+
+#, fuzzy
+msgid "rank:failed"
+msgstr "Не удаётся оценить ранг: {error}"
+
+#, fuzzy
+msgid "rank:player"
+msgstr "Игрок"
+
+#, fuzzy
+msgid "rank:progress"
+msgstr "{done} из {total} запросов"
+
+#, fuzzy
+msgid "rank:range"
+msgstr "Вероятно {range}, по {moves} ходам"
+
+#, fuzzy
+msgid "rank:too-few"
+msgstr "Слишком мало ходов для оценки"
+
+#, fuzzy
+msgid "rank:whole-game"
+msgstr "Партия"
+
+#, fuzzy
+msgid "dialog:failed"
+msgstr "Не удалось открыть это окно: {error}"

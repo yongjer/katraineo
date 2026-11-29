@@ -91,8 +91,9 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
   *Browse…*.
 * **Custom themes:** there are no theme files that change any color or image. Katraineo has built-in UI themes, boards
   and stones instead.
-* **Translations:** the features added since the port are translated only into English and Traditional Chinese so far.
-  The other nine languages show them in English ([#21](https://github.com/yongjer/katraineo/issues/21)).
+* **Translations:** in the nine languages other than English and Traditional Chinese, the text of the features added
+  since the port is a machine-assisted draft, until native speakers review it (`npm run i18n:missing` lists what is
+  left; see *Translations* in [DEVELOPMENT.md](DEVELOPMENT.md)).
 * **Python:** you cannot install it with pip or pipx, or import it as a Python package.
 
 **Moving from KaTrain:**
@@ -185,7 +186,8 @@ Why an agent gets further here than in KaTrain's codebase:
   macOS-only change.
 * **UI flows:** if a change alters a flow that `e2e/smoke.mjs` uses (playing a move, pasting a game, closing a tab, the
   settings, the report), run `e2e/smoke.mjs` locally before pushing.
-* **New UI text:** add it to `src/i18n/en.po`.
+* **New UI text:** add it to `src/i18n/en.po` (and `tw.po`); `npm run i18n:missing` shows what the other languages
+  lack.
 * **Downloaded resources:** the KataGo binaries and the model under `resources/` come from `npm run fetch:resources`.
   Never commit them.
 

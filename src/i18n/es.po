@@ -1299,3 +1299,1278 @@ msgstr "Actualización disponible"
 
 msgid "check for updates"
 msgstr "Buscar actualizaciones al iniciar"
+
+# Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
+# `node scripts/i18n-missing.mjs --list es` lists them. Remove the fuzzy line of each that reads well.
+
+#, fuzzy
+msgid "a11y:board"
+msgstr "Tablero de go"
+
+#, fuzzy
+msgid "a11y:board-label"
+msgstr "Tablero de go, juega {player}"
+
+#, fuzzy
+msgid "a11y:board-help"
+msgstr "Las flechas mueven el cursor y Enter juega ahí; los demás atajos funcionan como siempre."
+
+#, fuzzy
+msgid "a11y:player-B"
+msgstr "Negro"
+
+#, fuzzy
+msgid "a11y:player-W"
+msgstr "Blanco"
+
+#, fuzzy
+msgid "a11y:point-empty"
+msgstr "{point}, vacío"
+
+#, fuzzy
+msgid "a11y:point-B"
+msgstr "{point}, piedra negra"
+
+#, fuzzy
+msgid "a11y:point-W"
+msgstr "{point}, piedra blanca"
+
+#, fuzzy
+msgid "a11y:cannot-play"
+msgstr "No se puede jugar en {point}"
+
+#, fuzzy
+msgid "a11y:start"
+msgstr "Inicio de la partida"
+
+#, fuzzy
+msgid "a11y:move"
+msgstr "Jugada {number}: {player} {move}"
+
+#, fuzzy
+msgid "a11y:pass"
+msgstr "Jugada {number}: {player} pasa"
+
+#, fuzzy
+msgid "a11y:captures"
+msgstr "{count} capturadas"
+
+#, fuzzy
+msgid "a11y:even"
+msgstr "igualada"
+
+#, fuzzy
+msgid "a11y:leads"
+msgstr "{player} va ganando por {points}"
+
+#, fuzzy
+msgid "a11y:wins"
+msgstr "{player} gana con {percent}% de probabilidad"
+
+#, fuzzy
+msgid "a11y:evaluation"
+msgstr "KataGo: {lead}, {wins}"
+
+#, fuzzy
+msgid "a11y:lost"
+msgstr "{player} {move} perdió {points} puntos"
+
+#, fuzzy
+msgid "menu:recent"
+msgstr "Archivos recientes"
+
+#, fuzzy
+msgid "menu:recent-clear"
+msgstr "Borrar archivos recientes"
+
+#, fuzzy
+msgid "unsaved:title"
+msgstr "Partida sin guardar"
+
+#, fuzzy
+msgid "unsaved:message"
+msgstr "La partida actual tiene cambios sin guardar. ¿Guardar antes de continuar?"
+
+#, fuzzy
+msgid "unsaved:save"
+msgstr "Guardar"
+
+#, fuzzy
+msgid "unsaved:discard"
+msgstr "Descartar"
+
+#, fuzzy
+msgid "unsaved:cancel"
+msgstr "Cancelar"
+
+#, fuzzy
+msgid "recovery:title"
+msgstr "Recuperar la partida sin guardar"
+
+#, fuzzy
+msgid "recovery:message"
+msgstr "Katraineo encontró una partida guardada automáticamente de una sesión anterior. ¿Quieres recuperarla?"
+
+#, fuzzy
+msgid "recovery:recover"
+msgstr "Recuperar"
+
+#, fuzzy
+msgid "recovery:discard"
+msgstr "Descartar"
+
+#, fuzzy
+msgid "settings:browse"
+msgstr "Examinar…"
+
+#, fuzzy
+msgid "engine:cpu-fallback:hint"
+msgstr "¿Sin GPU compatible? Puedes cambiar a la versión de KataGo para CPU (Eigen)."
+
+#, fuzzy
+msgid "engine:cpu-fallback:failed"
+msgstr "KataGo local no pudo iniciarse. Prueba a descargar la versión para CPU (Eigen)."
+
+#, fuzzy
+msgid "engine:cpu-fallback:button"
+msgstr "Descargar KataGo para CPU (Eigen)"
+
+#, fuzzy
+msgid "appearance"
+msgstr "Apariencia"
+
+#, fuzzy
+msgid "appearance:theme"
+msgstr "Tema"
+
+#, fuzzy
+msgid "appearance:theme:dark"
+msgstr "Azul oscuro (KaTrain)"
+
+#, fuzzy
+msgid "appearance:theme:light"
+msgstr "Claro"
+
+#, fuzzy
+msgid "appearance:theme:system"
+msgstr "Igual que el sistema"
+
+#, fuzzy
+msgid "appearance:board"
+msgstr "Tablero"
+
+#, fuzzy
+msgid "appearance:board:classic"
+msgstr "Clásico"
+
+#, fuzzy
+msgid "appearance:board:wood"
+msgstr "Veta de madera"
+
+#, fuzzy
+msgid "appearance:board:light"
+msgstr "Madera clara"
+
+#, fuzzy
+msgid "appearance:board:gray"
+msgstr "Gris"
+
+#, fuzzy
+msgid "appearance:stones"
+msgstr "Piedras"
+
+#, fuzzy
+msgid "appearance:stones:classic"
+msgstr "Clásicas"
+
+#, fuzzy
+msgid "appearance:stones:slate-shell"
+msgstr "Pizarra y concha"
+
+#, fuzzy
+msgid "appearance:stones:flat"
+msgstr "Planas"
+
+#, fuzzy
+msgid "focus:more"
+msgstr "Siguiente modo concentración"
+
+#, fuzzy
+msgid "focus:exit"
+msgstr "Salir del modo concentración"
+
+#, fuzzy
+msgid "menu:shortcuts"
+msgstr "Atajos de teclado"
+
+#, fuzzy
+msgid "shortcuts:group:file"
+msgstr "Archivos y configuración"
+
+#, fuzzy
+msgid "shortcuts:group:navigate"
+msgstr "Navegación"
+
+#, fuzzy
+msgid "shortcuts:group:analyze"
+msgstr "Análisis"
+
+#, fuzzy
+msgid "shortcuts:group:view"
+msgstr "Vista"
+
+#, fuzzy
+msgid "shortcuts:group:edit"
+msgstr "Edición"
+
+#, fuzzy
+msgid "shortcuts:filter"
+msgstr "Buscar acciones o teclas"
+
+#, fuzzy
+msgid "shortcuts:add"
+msgstr "Añadir una tecla"
+
+#, fuzzy
+msgid "shortcuts:remove"
+msgstr "Quitar {key}"
+
+#, fuzzy
+msgid "shortcuts:reset"
+msgstr "Volver a las teclas predeterminadas"
+
+#, fuzzy
+msgid "shortcuts:reset-all"
+msgstr "Restablecer todo"
+
+#, fuzzy
+msgid "shortcuts:done"
+msgstr "Listo"
+
+#, fuzzy
+msgid "shortcuts:press"
+msgstr "Pulsa una tecla… (Esc cancela)"
+
+#, fuzzy
+msgid "shortcuts:moved"
+msgstr "Quitada de: {actions}"
+
+#, fuzzy
+msgid "shortcuts:mode"
+msgstr "Cambiar entre Jugar y Análisis"
+
+#, fuzzy
+msgid "shortcuts:coordinates"
+msgstr "Mostrar coordenadas"
+
+#, fuzzy
+msgid "shortcuts:focus"
+msgstr "Modo concentración"
+
+#, fuzzy
+msgid "shortcuts:pause-timer"
+msgstr "Pausar el reloj"
+
+#, fuzzy
+msgid "nav:branch-up"
+msgstr "Variante de arriba"
+
+#, fuzzy
+msgid "nav:branch-down"
+msgstr "Variante de abajo"
+
+#, fuzzy
+msgid "nav:branch-point"
+msgstr "Volver a la bifurcación"
+
+#, fuzzy
+msgid "nav:main-branch-point"
+msgstr "Volver a la variante principal"
+
+#, fuzzy
+msgid "analysis:stop"
+msgstr "Detener el análisis"
+
+#, fuzzy
+msgid "setup:title"
+msgstr "Editar la posición"
+
+#, fuzzy
+msgid "setup:black"
+msgstr "Piedra negra"
+
+#, fuzzy
+msgid "setup:white"
+msgstr "Piedra blanca"
+
+#, fuzzy
+msgid "setup:erase"
+msgstr "Quitar piedra"
+
+#, fuzzy
+msgid "setup:triangle"
+msgstr "Triángulo"
+
+#, fuzzy
+msgid "setup:square"
+msgstr "Cuadrado"
+
+#, fuzzy
+msgid "setup:circle"
+msgstr "Círculo"
+
+#, fuzzy
+msgid "setup:cross"
+msgstr "Cruz"
+
+#, fuzzy
+msgid "setup:letters"
+msgstr "Etiquetas A, B, C"
+
+#, fuzzy
+msgid "setup:numbers"
+msgstr "Etiquetas 1, 2, 3"
+
+#, fuzzy
+msgid "setup:to-play"
+msgstr "Juega"
+
+#, fuzzy
+msgid "setup:to-play-hint"
+msgstr "Cambiar quién juega a continuación"
+
+#, fuzzy
+msgid "setup:black-short"
+msgstr "Negro"
+
+#, fuzzy
+msgid "setup:white-short"
+msgstr "Blanco"
+
+#, fuzzy
+msgid "setup:done"
+msgstr "Listo"
+
+#, fuzzy
+msgid "setup:new-node"
+msgstr "Las piedras van a un nodo nuevo después de esta jugada"
+
+#, fuzzy
+msgid "setup:status"
+msgstr "Haz clic para poner una piedra o una marca, otra vez para quitarla. Clic derecho: el otro color, o borrar la marca. Las teclas 1-9 eligen una herramienta, Esc termina."
+
+#, fuzzy
+msgid "setup:illegal"
+msgstr "No es posible: una jugada posterior de la partida dejaría de ser legal."
+
+#, fuzzy
+msgid "setup:not-in-insert-mode"
+msgstr "Termina de insertar jugadas (i) antes de editar la posición."
+
+#, fuzzy
+msgid "pv:shown"
+msgstr "{shown} / {total} jugadas"
+
+#, fuzzy
+msgid "pv:hint-depth"
+msgstr "Menos o más: desplaza o"
+
+#, fuzzy
+msgid "pv:hint-add"
+msgstr "Mayús+Clic: añadir al árbol de jugadas"
+
+#, fuzzy
+msgid "pv:add"
+msgstr "Añadir {moves} jugadas al árbol de jugadas"
+
+#, fuzzy
+msgid "pv:add-one"
+msgstr "Añadir esta jugada al árbol de jugadas"
+
+#, fuzzy
+msgid "pv:shift-click"
+msgstr "Mayús+Clic"
+
+#, fuzzy
+msgid "pv:play"
+msgstr "Jugar esta jugada"
+
+#, fuzzy
+msgid "pv:shorter"
+msgstr "Mostrar menos jugadas de la variante"
+
+#, fuzzy
+msgid "pv:longer"
+msgstr "Mostrar más jugadas de la variante"
+
+#, fuzzy
+msgid "menu:import-url"
+msgstr "Abrir partida desde un enlace…"
+
+#, fuzzy
+msgid "import:link"
+msgstr "Enlace"
+
+#, fuzzy
+msgid "import:link:hint"
+msgstr "Una partida o revisión en OGS (online-go.com), o un enlace a un archivo SGF."
+
+#, fuzzy
+msgid "import:open"
+msgstr "Abrir"
+
+#, fuzzy
+msgid "import:downloading"
+msgstr "Descargando {name}…"
+
+#, fuzzy
+msgid "import:done"
+msgstr "{name} abierta"
+
+#, fuzzy
+msgid "import:not-a-link"
+msgstr "No es un enlace a una partida: {contents}"
+
+#, fuzzy
+msgid "watch:folder"
+msgstr "Vigilar una carpeta en busca de partidas nuevas"
+
+#, fuzzy
+msgid "watch:folder:hint"
+msgstr "Las partidas guardadas allí, por ejemplo por Fox o Tygem, se ofrecen para abrir en cuanto terminan. También se vigilan las subcarpetas."
+
+#, fuzzy
+msgid "watch:off"
+msgstr "Sin vigilar"
+
+#, fuzzy
+msgid "watch:stop"
+msgstr "Detener"
+
+#, fuzzy
+msgid "watch:new-game"
+msgstr "Partida nueva"
+
+#, fuzzy
+msgid "watch:open"
+msgstr "Abrir"
+
+#, fuzzy
+msgid "watch:failed"
+msgstr "No se puede vigilar {folder}: {error}"
+
+#, fuzzy
+msgid "gametab:games"
+msgstr "Partidas abiertas"
+
+#, fuzzy
+msgid "gametab:new-game"
+msgstr "Partida nueva"
+
+#, fuzzy
+msgid "gametab:new"
+msgstr "Pestaña nueva"
+
+#, fuzzy
+msgid "gametab:close"
+msgstr "Cerrar pestaña"
+
+#, fuzzy
+msgid "gametab:next"
+msgstr "Pestaña siguiente"
+
+#, fuzzy
+msgid "gametab:previous"
+msgstr "Pestaña anterior"
+
+#, fuzzy
+msgid "gametab:unsaved"
+msgstr "Cambios sin guardar"
+
+#, fuzzy
+msgid "batch:title"
+msgstr "Analizar partidas"
+
+#, fuzzy
+msgid "batch:folder"
+msgstr "Carpeta"
+
+#, fuzzy
+msgid "batch:folder:hint"
+msgstr "Las partidas que contiene (SGF, GIB, NGF) se analizan una tras otra, detrás de la partida que estás viendo, y se añaden a tu progreso."
+
+#, fuzzy
+msgid "batch:choose"
+msgstr "Elegir una carpeta…"
+
+#, fuzzy
+msgid "batch:chosen"
+msgstr "{count} partidas"
+
+#, fuzzy
+msgid "batch:recursive"
+msgstr "Incluir subcarpetas"
+
+#, fuzzy
+msgid "batch:visits"
+msgstr "Visits por jugada"
+
+#, fuzzy
+msgid "batch:visits:hint"
+msgstr "Más visits encuentran más errores, pero tardan más."
+
+#, fuzzy
+msgid "batch:skip"
+msgstr "Saltar partidas ya analizadas"
+
+#, fuzzy
+msgid "batch:output"
+msgstr "Guardar las partidas analizadas en"
+
+#, fuzzy
+msgid "batch:output:hint"
+msgstr "Cada partida se guarda allí con su análisis, para que al abrirla no haga falta analizarla. Los archivos originales no se modifican."
+
+#, fuzzy
+msgid "batch:output:none"
+msgstr "No guardar"
+
+#, fuzzy
+msgid "batch:start"
+msgstr "Analizar"
+
+#, fuzzy
+msgid "batch:cancel"
+msgstr "Detener"
+
+#, fuzzy
+msgid "batch:background"
+msgstr "Seguir en segundo plano"
+
+#, fuzzy
+msgid "batch:progress"
+msgstr "{done} de {total} partidas listas"
+
+#, fuzzy
+msgid "batch:current"
+msgstr "Analizando {name}: {done} de {total} posiciones"
+
+#, fuzzy
+msgid "batch:counts"
+msgstr "{analyzed} analizadas, {skipped} saltadas, {failed} fallidas"
+
+#, fuzzy
+msgid "batch:finished"
+msgstr "Análisis terminado: {analyzed} analizadas, {skipped} saltadas, {failed} fallidas"
+
+#, fuzzy
+msgid "batch:failed"
+msgstr "No se puede analizar la carpeta: {error}"
+
+#, fuzzy
+msgid "batch:no-engine"
+msgstr "KataGo no está en marcha"
+
+#, fuzzy
+msgid "progress:title"
+msgstr "Progreso"
+
+#, fuzzy
+msgid "progress:empty"
+msgstr "Aún no hay partidas analizadas. Analiza una carpeta con tus partidas para seguir tu progreso aquí."
+
+#, fuzzy
+msgid "progress:range"
+msgstr "Partidas mostradas"
+
+#, fuzzy
+msgid "progress:last"
+msgstr "Últimas {count}"
+
+#, fuzzy
+msgid "progress:all"
+msgstr "Todas"
+
+#, fuzzy
+msgid "progress:my-names"
+msgstr "Tus nombres"
+
+#, fuzzy
+msgid "progress:my-names:hint"
+msgstr "Los nombres con los que juegas, separados por comas"
+
+#, fuzzy
+msgid "progress:add-name"
+msgstr "Soy yo"
+
+#, fuzzy
+msgid "progress:names-first"
+msgstr "Escribe los nombres con los que juegas para ver tus partidas."
+
+#, fuzzy
+msgid "progress:no-games-of-mine"
+msgstr "Ninguna de las partidas analizadas se jugó con estos nombres."
+
+#, fuzzy
+msgid "progress:games"
+msgstr "Partidas"
+
+#, fuzzy
+msgid "progress:wins-losses"
+msgstr "{wins} ganadas · {losses} perdidas"
+
+#, fuzzy
+msgid "progress:accuracy"
+msgstr "Precisión"
+
+#, fuzzy
+msgid "progress:loss-per-move"
+msgstr "Puntos perdidos por jugada"
+
+#, fuzzy
+msgid "progress:blunders"
+msgstr "Errores graves por partida"
+
+#, fuzzy
+msgid "progress:blunders-short"
+msgstr "Errores graves"
+
+#, fuzzy
+msgid "progress:mistakes-per-game"
+msgstr "errores por partida"
+
+#, fuzzy
+msgid "progress:moves"
+msgstr "jugadas"
+
+#, fuzzy
+msgid "progress:no-change"
+msgstr "sin cambios"
+
+#, fuzzy
+msgid "progress:vs-earlier"
+msgstr "frente a partidas anteriores"
+
+#, fuzzy
+msgid "progress:accuracy-chart"
+msgstr "Precisión a lo largo del tiempo"
+
+#, fuzzy
+msgid "progress:phase-chart"
+msgstr "Puntos perdidos por jugada según la fase"
+
+#, fuzzy
+msgid "progress:each-game"
+msgstr "cada partida"
+
+#, fuzzy
+msgid "progress:trend"
+msgstr "media de {count} partidas"
+
+#, fuzzy
+msgid "progress:date"
+msgstr "Fecha"
+
+#, fuzzy
+msgid "progress:opponent"
+msgstr "Rival"
+
+#, fuzzy
+msgid "progress:result"
+msgstr "Resultado"
+
+#, fuzzy
+msgid "progress:won"
+msgstr "Ganada"
+
+#, fuzzy
+msgid "progress:lost"
+msgstr "Perdida"
+
+#, fuzzy
+msgid "progress:played-black"
+msgstr "Jugaste con Negro"
+
+#, fuzzy
+msgid "progress:played-white"
+msgstr "Jugaste con Blanco"
+
+#, fuzzy
+msgid "analysis:human"
+msgstr "Jugadas humanas"
+
+#, fuzzy
+msgid "tab:human"
+msgstr "Humano"
+
+#, fuzzy
+msgid "human:rank"
+msgstr "Comparar con"
+
+#, fuzzy
+msgid "human:no-model"
+msgstr "Comparar con jugadores humanos requiere el modelo humano de KataGo: descárgalo en «Conf General y Motores»."
+
+#, fuzzy
+msgid "human:no-policy"
+msgstr "KataGo no dio una política humana: revisa el modelo humano en «Conf General y Motores»."
+
+#, fuzzy
+msgid "human:played"
+msgstr "Jugada hecha"
+
+#, fuzzy
+msgid "human:played-detail"
+msgstr "perdió {lost} puntos; el {share} de los jugadores {rank} la jugaría."
+
+#, fuzzy
+msgid "human:typical"
+msgstr "Un error típico de {rank}"
+
+#, fuzzy
+msgid "human:typical:explain"
+msgstr "Muchos jugadores {rank} también jugarían esto: vale la pena aprender la mejor jugada."
+
+#, fuzzy
+msgid "human:rare"
+msgstr "Un error grave raro para {rank}"
+
+#, fuzzy
+msgid "human:rare:explain"
+msgstr "Pocos jugadores {rank} jugarían esto: más bien un descuido que una laguna de comprensión."
+
+#, fuzzy
+msgid "human:mistake"
+msgstr "Un error"
+
+#, fuzzy
+msgid "human:mistake:explain"
+msgstr "Algunos jugadores {rank} jugarían esto."
+
+#, fuzzy
+msgid "human:find"
+msgstr "Una jugada que pocos jugadores {rank} encuentran"
+
+#, fuzzy
+msgid "human:find:explain"
+msgstr "KataGo está de acuerdo con ella, aunque pocos jugadores {rank} la verían."
+
+#, fuzzy
+msgid "human:fine"
+msgstr "Bien"
+
+#, fuzzy
+msgid "human:fine:explain"
+msgstr "Sin pérdida real."
+
+#, fuzzy
+msgid "human:next"
+msgstr "Siguiente jugada: jugadores {rank} frente a KataGo"
+
+#, fuzzy
+msgid "human:move"
+msgstr "Jugada"
+
+#, fuzzy
+msgid "human:share"
+msgstr "Jugadores {rank}"
+
+#, fuzzy
+msgid "human:best"
+msgstr "mejor"
+
+#, fuzzy
+msgid "human:katago-pick"
+msgstr "Elección de KataGo"
+
+#, fuzzy
+msgid "deck:title"
+msgstr "Mazo de errores"
+
+#, fuzzy
+msgid "deck:review-due"
+msgstr "Repasar el mazo de errores"
+
+#, fuzzy
+msgid "deck:hidden"
+msgstr "Oculto hasta que hagas tu jugada"
+
+#, fuzzy
+msgid "deck:tab"
+msgstr "Error, jugada {move}"
+
+#, fuzzy
+msgid "deck:added"
+msgstr "Añadidas al mazo de errores: {count}"
+
+#, fuzzy
+msgid "deck:none-due"
+msgstr "Nada que repasar ahora"
+
+#, fuzzy
+msgid "deck:review"
+msgstr "Repasar {count} ahora"
+
+#, fuzzy
+msgid "deck:summary"
+msgstr "Posiciones: {cards} · para repasar ahora: {due}"
+
+#, fuzzy
+msgid "deck:empty"
+msgstr "Aún no hay posiciones. Añade abajo los errores de una partida analizada, o deja que «Analizar partidas» añada los tuyos."
+
+#, fuzzy
+msgid "deck:settings"
+msgstr "Configuración"
+
+#, fuzzy
+msgid "deck:min-loss"
+msgstr "Un error pierde al menos (puntos)"
+
+#, fuzzy
+msgid "deck:pass-loss"
+msgstr "Una jugada aprueba si pierde como mucho (puntos)"
+
+#, fuzzy
+msgid "deck:per-game"
+msgstr "Como mucho estas por jugador y partida"
+
+#, fuzzy
+msgid "deck:from-game"
+msgstr "De esta partida"
+
+#, fuzzy
+msgid "deck:not-analyzed"
+msgstr "Analiza primero la partida: solo se miran las jugadas que KataGo ha analizado."
+
+#, fuzzy
+msgid "deck:found"
+msgstr "Errores: {count}"
+
+#, fuzzy
+msgid "deck:add"
+msgstr "Añadir"
+
+#, fuzzy
+msgid "deck:game"
+msgstr "Partida"
+
+#, fuzzy
+msgid "deck:move"
+msgstr "Jugada hecha"
+
+#, fuzzy
+msgid "deck:lost"
+msgstr "Pérdida"
+
+#, fuzzy
+msgid "deck:next-review-short"
+msgstr "Próximo repaso"
+
+#, fuzzy
+msgid "deck:tries"
+msgstr "Resueltas"
+
+#, fuzzy
+msgid "deck:move-at"
+msgstr "{move} (jugada {number})"
+
+#, fuzzy
+msgid "deck:practice"
+msgstr "Practicar"
+
+#, fuzzy
+msgid "deck:remove"
+msgstr "Quitar del mazo"
+
+#, fuzzy
+msgid "deck:new"
+msgstr "Nueva"
+
+#, fuzzy
+msgid "deck:due-now"
+msgstr "Ahora"
+
+#, fuzzy
+msgid "deck:in-minutes"
+msgstr "en {count} min"
+
+#, fuzzy
+msgid "deck:in-hours"
+msgstr "en {count} h"
+
+#, fuzzy
+msgid "deck:in-days"
+msgstr "en {count} d"
+
+#, fuzzy
+msgid "deck:source"
+msgstr "{game}, jugada {move}"
+
+#, fuzzy
+msgid "deck:gave-up"
+msgstr "Respuesta mostrada: esta posición volverá pronto."
+
+#, fuzzy
+msgid "deck:best"
+msgstr "{move}: tan buena como la mejor jugada de KataGo"
+
+#, fuzzy
+msgid "deck:passed"
+msgstr "{move} solo pierde {lost} puntos: aprobada"
+
+#, fuzzy
+msgid "deck:missed"
+msgstr "{move} pierde {lost} puntos: casi"
+
+#, fuzzy
+msgid "deck:answer"
+msgstr "En la partida, {played} perdió {lost} puntos; la mejor de KataGo es {best}."
+
+#, fuzzy
+msgid "deck:next-review"
+msgstr "Próximo repaso: {when}."
+
+#, fuzzy
+msgid "deck:find-B"
+msgstr "Juega Negro: encuentra una jugada mejor que en la partida"
+
+#, fuzzy
+msgid "deck:find-W"
+msgstr "Juega Blanco: encuentra una jugada mejor que en la partida"
+
+#, fuzzy
+msgid "deck:checking"
+msgstr "{move}: KataGo está revisando tu jugada…"
+
+#, fuzzy
+msgid "deck:count"
+msgstr "{index} de {total}"
+
+#, fuzzy
+msgid "deck:give-up"
+msgstr "Mostrar la respuesta"
+
+#, fuzzy
+msgid "deck:to-position"
+msgstr "Volver a la posición"
+
+#, fuzzy
+msgid "deck:next"
+msgstr "Siguiente posición (quedan {count})"
+
+#, fuzzy
+msgid "deck:finish"
+msgstr "Terminar"
+
+#, fuzzy
+msgid "batch:deck"
+msgstr "Añadir mis errores al mazo de errores"
+
+#, fuzzy
+msgid "batch:deck:hint"
+msgstr "Los mayores errores del color que jugaste, según la configuración del mazo."
+
+#, fuzzy
+msgid "batch:deck:names"
+msgstr "Necesita los nombres con los que juegas: ponlos en «Progreso»."
+
+#, fuzzy
+msgid "touch:confirm"
+msgstr "Tocar dos veces para jugar en pantallas táctiles"
+
+#, fuzzy
+msgid "touch:confirm:hint"
+msgstr "El primer toque muestra la piedra, o la variante de una de las mejores jugadas; tocar el punto otra vez la juega."
+
+#, fuzzy
+msgid "touch:tap-again"
+msgstr "Toca otra vez para jugar"
+
+#, fuzzy
+msgid "engine:browser"
+msgstr "En un navegador, Katraineo necesita un servidor de KataGo: escribe su dirección ws:// o wss:// en «Conf General y Motores», en «Motor remoto»."
+
+#, fuzzy
+msgid "deck:correct"
+msgstr "{move} es correcta"
+
+#, fuzzy
+msgid "deck:wrong"
+msgstr "{move} no es la respuesta"
+
+#, fuzzy
+msgid "deck:history"
+msgstr "Historial de repasos"
+
+#, fuzzy
+msgid "deck:import-failed"
+msgstr "No se pueden importar los problemas: {error}"
+
+#, fuzzy
+msgid "deck:import-file"
+msgstr "Importar un archivo de problemas…"
+
+#, fuzzy
+msgid "deck:import-folder"
+msgstr "Importar una carpeta de problemas…"
+
+#, fuzzy
+msgid "deck:import-unreadable"
+msgstr "Ilegibles: {files}"
+
+#, fuzzy
+msgid "deck:imported"
+msgstr "Problemas añadidos al mazo de errores: {count} (de {problems} encontrados)"
+
+#, fuzzy
+msgid "deck:new-per-day"
+msgstr "Posiciones nuevas por día"
+
+#, fuzzy
+msgid "deck:open-game"
+msgstr "Abrir la partida"
+
+#, fuzzy
+msgid "deck:or"
+msgstr " o "
+
+#, fuzzy
+msgid "deck:position"
+msgstr "Posición"
+
+#, fuzzy
+msgid "deck:problem"
+msgstr "Problema"
+
+#, fuzzy
+msgid "deck:problem-answer"
+msgstr "Respuesta: {moves}."
+
+#, fuzzy
+msgid "deck:problem-best"
+msgstr "La mejor de KataGo es {best}."
+
+#, fuzzy
+msgid "deck:problem-tab"
+msgstr "Problema: {name}"
+
+#, fuzzy
+msgid "deck:problem-B"
+msgstr "Juega Negro"
+
+#, fuzzy
+msgid "deck:problem-W"
+msgstr "Juega Blanco"
+
+#, fuzzy
+msgid "deck:problems"
+msgstr "Problemas"
+
+#, fuzzy
+msgid "deck:problems:hint"
+msgstr "Problemas SGF, uno por archivo o una colección en un archivo. Un intento se juzga por las variantes que el archivo marca como correctas (RIGHT, Correct, +), o por KataGo cuando no marca ninguna."
+
+#, fuzzy
+msgid "progress:view"
+msgstr "Vista"
+
+#, fuzzy
+msgid "progress:games-view"
+msgstr "Partidas"
+
+#, fuzzy
+msgid "progress:deck-not-tried"
+msgstr "Aún no has intentado ninguna posición. Repasa el mazo de errores para seguir aquí cómo te va."
+
+#, fuzzy
+msgid "progress:tries"
+msgstr "Intentos, últimos {count} días"
+
+#, fuzzy
+msgid "progress:solved"
+msgstr "Resueltas: {count}"
+
+#, fuzzy
+msgid "progress:solve-rate"
+msgstr "Tasa de acierto, últimos {count} días"
+
+#, fuzzy
+msgid "progress:vs-before"
+msgstr "frente a los {count} días anteriores"
+
+#, fuzzy
+msgid "progress:to-review"
+msgstr "Para repasar ahora"
+
+#, fuzzy
+msgid "progress:new-left"
+msgstr "Nuevas que quedan hoy: {count}"
+
+#, fuzzy
+msgid "progress:positions"
+msgstr "Posiciones"
+
+#, fuzzy
+msgid "progress:not-tried"
+msgstr "Aún sin intentar: {count}"
+
+#, fuzzy
+msgid "progress:tries-chart"
+msgstr "Intentos por día, últimos {count} días"
+
+#, fuzzy
+msgid "progress:solved-legend"
+msgstr "Resueltas"
+
+#, fuzzy
+msgid "progress:missed-legend"
+msgstr "Falladas"
+
+#, fuzzy
+msgid "progress:tries-legend"
+msgstr "Intentos"
+
+#, fuzzy
+msgid "progress:solve-rate-chart"
+msgstr "Tasa de acierto por semana, últimas {count} semanas"
+
+#, fuzzy
+msgid "progress:solve-rate-legend"
+msgstr "Parte resuelta"
+
+#, fuzzy
+msgid "progress:week-of"
+msgstr "Semana desde el {day}"
+
+#, fuzzy
+msgid "progress:most-missed"
+msgstr "Falladas más a menudo"
+
+#, fuzzy
+msgid "progress:last-try"
+msgstr "Último intento"
+
+#, fuzzy
+msgid "progress:deck-empty"
+msgstr "Aún no hay posiciones en el mazo de errores: añade los errores de tus partidas analizadas, o importa problemas."
+
+#, fuzzy
+msgid "batch:ranks"
+msgstr "Estimar el nivel con el que se jugó cada partida"
+
+#, fuzzy
+msgid "batch:ranks:hint"
+msgstr "Con el modelo humano, después del análisis: una consulta rápida por posición y por rango considerado."
+
+#, fuzzy
+msgid "batch:ranks:no-model"
+msgstr "Necesita el modelo humano de KataGo: descárgalo en «Conf General y Motores»."
+
+#, fuzzy
+msgid "batch:current-ranks"
+msgstr "Estimando el nivel de {name}: {done} de {total} consultas"
+
+#, fuzzy
+msgid "batch:source"
+msgstr "Partidas de"
+
+#, fuzzy
+msgid "batch:source-folder"
+msgstr "Una carpeta"
+
+#, fuzzy
+msgid "batch:source-ogs"
+msgstr "Cuentas de OGS"
+
+#, fuzzy
+msgid "batch:ogs-names"
+msgstr "Nombres de usuario de OGS"
+
+#, fuzzy
+msgid "batch:ogs-names:hint"
+msgstr "Separados por comas. Sus partidas terminadas que aún no están en la biblioteca se descargan de online-go.com y se analizan, y los nombres se añaden a los tuyos en «Progreso»."
+
+#, fuzzy
+msgid "batch:ogs-recent"
+msgstr "Partidas más recientes que mirar"
+
+#, fuzzy
+msgid "batch:ogs-recent:hint"
+msgstr "De cada cuenta. A OGS se le pregunta como mucho una vez por segundo, así que una lista larga tarda un rato."
+
+#, fuzzy
+msgid "batch:ogs-missing"
+msgstr "OGS no tiene ninguna cuenta llamada {names}."
+
+#, fuzzy
+msgid "batch:ogs-looking"
+msgstr "Buscando en OGS…"
+
+#, fuzzy
+msgid "batch:listing"
+msgstr "Buscando partidas nuevas de {name} en OGS…"
+
+#, fuzzy
+msgid "batch:ogs-none"
+msgstr "No hay partidas nuevas en OGS."
+
+#, fuzzy
+msgid "progress:rank"
+msgstr "Jugó como"
+
+#, fuzzy
+msgid "progress:rank-chart"
+msgstr "Nivel de juego, según el modelo humano"
+
+#, fuzzy
+msgid "progress:rank-short"
+msgstr "Nivel"
+
+#, fuzzy
+msgid "progress:rank-unit"
+msgstr " rangos"
+
+#, fuzzy
+msgid "rank:title"
+msgstr "Jugó como"
+
+#, fuzzy
+msgid "rank:explain"
+msgstr "Estima el nivel con el que cada jugador jugó esta partida: qué tan probables son sus jugadas para jugadores de cada rango, según el modelo humano de KataGo."
+
+#, fuzzy
+msgid "rank:estimate"
+msgstr "Estimar"
+
+#, fuzzy
+msgid "rank:again"
+msgstr "Estimar de nuevo"
+
+#, fuzzy
+msgid "rank:failed"
+msgstr "No se puede estimar el nivel: {error}"
+
+#, fuzzy
+msgid "rank:player"
+msgstr "Jugador"
+
+#, fuzzy
+msgid "rank:progress"
+msgstr "{done} de {total} consultas"
+
+#, fuzzy
+msgid "rank:range"
+msgstr "Probablemente {range}, a partir de {moves} jugadas"
+
+#, fuzzy
+msgid "rank:too-few"
+msgstr "Muy pocas jugadas para saberlo"
+
+#, fuzzy
+msgid "rank:whole-game"
+msgstr "Partida"
+
+#, fuzzy
+msgid "dialog:failed"
+msgstr "No se pudo abrir esta ventana: {error}"
