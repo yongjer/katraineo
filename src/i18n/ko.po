@@ -1203,3 +1203,1278 @@ msgstr "업데이트 있음"
 
 msgid "check for updates"
 msgstr "시작할 때 업데이트 확인"
+
+# Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
+# `node scripts/i18n-missing.mjs --list ko` lists them. Remove the fuzzy line of each that reads well.
+
+#, fuzzy
+msgid "a11y:board"
+msgstr "바둑판"
+
+#, fuzzy
+msgid "a11y:board-label"
+msgstr "바둑판, {player} 차례"
+
+#, fuzzy
+msgid "a11y:board-help"
+msgstr "화살표 키로 커서를 옮기고 Enter로 그곳에 둡니다. 다른 단축키는 평소처럼 쓸 수 있습니다."
+
+#, fuzzy
+msgid "a11y:player-B"
+msgstr "흑"
+
+#, fuzzy
+msgid "a11y:player-W"
+msgstr "백"
+
+#, fuzzy
+msgid "a11y:point-empty"
+msgstr "{point}, 빈 점"
+
+#, fuzzy
+msgid "a11y:point-B"
+msgstr "{point}, 흑돌"
+
+#, fuzzy
+msgid "a11y:point-W"
+msgstr "{point}, 백돌"
+
+#, fuzzy
+msgid "a11y:cannot-play"
+msgstr "{point}에는 둘 수 없습니다"
+
+#, fuzzy
+msgid "a11y:start"
+msgstr "대국 시작"
+
+#, fuzzy
+msgid "a11y:move"
+msgstr "{number}수: {player} {move}"
+
+#, fuzzy
+msgid "a11y:pass"
+msgstr "{number}수: {player} 패스"
+
+#, fuzzy
+msgid "a11y:captures"
+msgstr "{count}개 따냄"
+
+#, fuzzy
+msgid "a11y:even"
+msgstr "백중세"
+
+#, fuzzy
+msgid "a11y:leads"
+msgstr "{player} {points}집 앞섬"
+
+#, fuzzy
+msgid "a11y:wins"
+msgstr "{player} 승리 확률 {percent}%"
+
+#, fuzzy
+msgid "a11y:evaluation"
+msgstr "KataGo: {lead}, {wins}"
+
+#, fuzzy
+msgid "a11y:lost"
+msgstr "{player} {move}: {points}집 손해"
+
+#, fuzzy
+msgid "menu:recent"
+msgstr "최근 파일"
+
+#, fuzzy
+msgid "menu:recent-clear"
+msgstr "최근 파일 지우기"
+
+#, fuzzy
+msgid "unsaved:title"
+msgstr "저장하지 않은 대국"
+
+#, fuzzy
+msgid "unsaved:message"
+msgstr "현재 대국에 저장하지 않은 변경 사항이 있습니다. 계속하기 전에 저장할까요?"
+
+#, fuzzy
+msgid "unsaved:save"
+msgstr "저장"
+
+#, fuzzy
+msgid "unsaved:discard"
+msgstr "버리기"
+
+#, fuzzy
+msgid "unsaved:cancel"
+msgstr "취소"
+
+#, fuzzy
+msgid "recovery:title"
+msgstr "저장하지 않은 대국 복구"
+
+#, fuzzy
+msgid "recovery:message"
+msgstr "Katraineo가 이전 세션에서 자동 저장된 대국을 찾았습니다. 복구할까요?"
+
+#, fuzzy
+msgid "recovery:recover"
+msgstr "복구"
+
+#, fuzzy
+msgid "recovery:discard"
+msgstr "버리기"
+
+#, fuzzy
+msgid "settings:browse"
+msgstr "찾아보기…"
+
+#, fuzzy
+msgid "engine:cpu-fallback:hint"
+msgstr "호환되는 GPU가 없나요? KataGo의 CPU(Eigen) 버전으로 바꿀 수 있습니다."
+
+#, fuzzy
+msgid "engine:cpu-fallback:failed"
+msgstr "로컬 KataGo를 시작하지 못했습니다. 대신 CPU(Eigen) 버전을 내려받아 보세요."
+
+#, fuzzy
+msgid "engine:cpu-fallback:button"
+msgstr "CPU(Eigen) 버전 KataGo 내려받기"
+
+#, fuzzy
+msgid "appearance"
+msgstr "모양"
+
+#, fuzzy
+msgid "appearance:theme"
+msgstr "테마"
+
+#, fuzzy
+msgid "appearance:theme:dark"
+msgstr "짙은 파랑 (KaTrain)"
+
+#, fuzzy
+msgid "appearance:theme:light"
+msgstr "밝게"
+
+#, fuzzy
+msgid "appearance:theme:system"
+msgstr "시스템 설정 따르기"
+
+#, fuzzy
+msgid "appearance:board"
+msgstr "바둑판"
+
+#, fuzzy
+msgid "appearance:board:classic"
+msgstr "클래식"
+
+#, fuzzy
+msgid "appearance:board:wood"
+msgstr "나뭇결"
+
+#, fuzzy
+msgid "appearance:board:light"
+msgstr "밝은 나무"
+
+#, fuzzy
+msgid "appearance:board:gray"
+msgstr "회색"
+
+#, fuzzy
+msgid "appearance:stones"
+msgstr "바둑돌"
+
+#, fuzzy
+msgid "appearance:stones:classic"
+msgstr "클래식"
+
+#, fuzzy
+msgid "appearance:stones:slate-shell"
+msgstr "점판암과 조개"
+
+#, fuzzy
+msgid "appearance:stones:flat"
+msgstr "평면"
+
+#, fuzzy
+msgid "focus:more"
+msgstr "다음 집중 모드"
+
+#, fuzzy
+msgid "focus:exit"
+msgstr "집중 모드 끝내기"
+
+#, fuzzy
+msgid "menu:shortcuts"
+msgstr "키보드 단축키"
+
+#, fuzzy
+msgid "shortcuts:group:file"
+msgstr "파일과 설정"
+
+#, fuzzy
+msgid "shortcuts:group:navigate"
+msgstr "이동"
+
+#, fuzzy
+msgid "shortcuts:group:analyze"
+msgstr "분석"
+
+#, fuzzy
+msgid "shortcuts:group:view"
+msgstr "보기"
+
+#, fuzzy
+msgid "shortcuts:group:edit"
+msgstr "편집"
+
+#, fuzzy
+msgid "shortcuts:filter"
+msgstr "동작이나 키 검색"
+
+#, fuzzy
+msgid "shortcuts:add"
+msgstr "키 추가"
+
+#, fuzzy
+msgid "shortcuts:remove"
+msgstr "{key} 제거"
+
+#, fuzzy
+msgid "shortcuts:reset"
+msgstr "기본 키로 되돌리기"
+
+#, fuzzy
+msgid "shortcuts:reset-all"
+msgstr "모두 되돌리기"
+
+#, fuzzy
+msgid "shortcuts:done"
+msgstr "완료"
+
+#, fuzzy
+msgid "shortcuts:press"
+msgstr "키를 누르세요… (Esc로 취소)"
+
+#, fuzzy
+msgid "shortcuts:moved"
+msgstr "다음에서 뺐습니다: {actions}"
+
+#, fuzzy
+msgid "shortcuts:mode"
+msgstr "대국과 분석 전환"
+
+#, fuzzy
+msgid "shortcuts:coordinates"
+msgstr "좌표 표시"
+
+#, fuzzy
+msgid "shortcuts:focus"
+msgstr "집중 모드"
+
+#, fuzzy
+msgid "shortcuts:pause-timer"
+msgstr "시계 일시 정지"
+
+#, fuzzy
+msgid "nav:branch-up"
+msgstr "위 갈래"
+
+#, fuzzy
+msgid "nav:branch-down"
+msgstr "아래 갈래"
+
+#, fuzzy
+msgid "nav:branch-point"
+msgstr "갈림길로 돌아가기"
+
+#, fuzzy
+msgid "nav:main-branch-point"
+msgstr "주 갈래로 돌아가기"
+
+#, fuzzy
+msgid "analysis:stop"
+msgstr "분석 멈추기"
+
+#, fuzzy
+msgid "setup:title"
+msgstr "국면 편집"
+
+#, fuzzy
+msgid "setup:black"
+msgstr "흑돌"
+
+#, fuzzy
+msgid "setup:white"
+msgstr "백돌"
+
+#, fuzzy
+msgid "setup:erase"
+msgstr "돌 치우기"
+
+#, fuzzy
+msgid "setup:triangle"
+msgstr "삼각형"
+
+#, fuzzy
+msgid "setup:square"
+msgstr "사각형"
+
+#, fuzzy
+msgid "setup:circle"
+msgstr "원"
+
+#, fuzzy
+msgid "setup:cross"
+msgstr "X표"
+
+#, fuzzy
+msgid "setup:letters"
+msgstr "라벨 A, B, C"
+
+#, fuzzy
+msgid "setup:numbers"
+msgstr "라벨 1, 2, 3"
+
+#, fuzzy
+msgid "setup:to-play"
+msgstr "차례"
+
+#, fuzzy
+msgid "setup:to-play-hint"
+msgstr "다음 차례 바꾸기"
+
+#, fuzzy
+msgid "setup:black-short"
+msgstr "흑"
+
+#, fuzzy
+msgid "setup:white-short"
+msgstr "백"
+
+#, fuzzy
+msgid "setup:done"
+msgstr "완료"
+
+#, fuzzy
+msgid "setup:new-node"
+msgstr "돌은 이 수 다음의 새 노드에 놓입니다"
+
+#, fuzzy
+msgid "setup:status"
+msgstr "클릭하면 돌이나 표시를 놓고, 다시 클릭하면 치웁니다. 오른쪽 클릭: 다른 색, 또는 표시 지우기. 1-9 키로 도구를 고르고 Esc로 끝냅니다."
+
+#, fuzzy
+msgid "setup:illegal"
+msgstr "할 수 없습니다: 대국의 뒤쪽 수가 착수 금지가 됩니다."
+
+#, fuzzy
+msgid "setup:not-in-insert-mode"
+msgstr "국면을 편집하기 전에 수 끼워 넣기(i)를 끝내세요."
+
+#, fuzzy
+msgid "pv:shown"
+msgstr "{shown} / {total}수"
+
+#, fuzzy
+msgid "pv:hint-depth"
+msgstr "수 줄이기·늘리기: 스크롤 또는"
+
+#, fuzzy
+msgid "pv:hint-add"
+msgstr "Shift+클릭: 수순 트리에 추가"
+
+#, fuzzy
+msgid "pv:add"
+msgstr "{moves}수를 수순 트리에 추가"
+
+#, fuzzy
+msgid "pv:add-one"
+msgstr "이 수를 수순 트리에 추가"
+
+#, fuzzy
+msgid "pv:shift-click"
+msgstr "Shift+클릭"
+
+#, fuzzy
+msgid "pv:play"
+msgstr "이 수 두기"
+
+#, fuzzy
+msgid "pv:shorter"
+msgstr "변화도의 수를 줄여 보기"
+
+#, fuzzy
+msgid "pv:longer"
+msgstr "변화도의 수를 늘려 보기"
+
+#, fuzzy
+msgid "menu:import-url"
+msgstr "링크에서 기보 열기…"
+
+#, fuzzy
+msgid "import:link"
+msgstr "링크"
+
+#, fuzzy
+msgid "import:link:hint"
+msgstr "OGS(online-go.com)의 대국이나 복기, 또는 SGF 파일 링크."
+
+#, fuzzy
+msgid "import:open"
+msgstr "열기"
+
+#, fuzzy
+msgid "import:downloading"
+msgstr "{name} 내려받는 중…"
+
+#, fuzzy
+msgid "import:done"
+msgstr "{name}을(를) 열었습니다"
+
+#, fuzzy
+msgid "import:not-a-link"
+msgstr "기보 링크가 아닙니다: {contents}"
+
+#, fuzzy
+msgid "watch:folder"
+msgstr "새 기보를 지켜볼 폴더"
+
+#, fuzzy
+msgid "watch:folder:hint"
+msgstr "그곳에 저장되는 기보(예: Fox나 타이젬이 저장한 것)는 다 쓰이자마자 열 수 있게 알려 줍니다. 하위 폴더도 지켜봅니다."
+
+#, fuzzy
+msgid "watch:off"
+msgstr "지켜보지 않음"
+
+#, fuzzy
+msgid "watch:stop"
+msgstr "멈추기"
+
+#, fuzzy
+msgid "watch:new-game"
+msgstr "새 기보"
+
+#, fuzzy
+msgid "watch:open"
+msgstr "열기"
+
+#, fuzzy
+msgid "watch:failed"
+msgstr "{folder}을(를) 지켜볼 수 없습니다: {error}"
+
+#, fuzzy
+msgid "gametab:games"
+msgstr "열린 대국"
+
+#, fuzzy
+msgid "gametab:new-game"
+msgstr "새 대국"
+
+#, fuzzy
+msgid "gametab:new"
+msgstr "새 탭"
+
+#, fuzzy
+msgid "gametab:close"
+msgstr "탭 닫기"
+
+#, fuzzy
+msgid "gametab:next"
+msgstr "다음 탭"
+
+#, fuzzy
+msgid "gametab:previous"
+msgstr "이전 탭"
+
+#, fuzzy
+msgid "gametab:unsaved"
+msgstr "저장하지 않은 변경 사항"
+
+#, fuzzy
+msgid "batch:title"
+msgstr "기보 분석"
+
+#, fuzzy
+msgid "batch:folder"
+msgstr "폴더"
+
+#, fuzzy
+msgid "batch:folder:hint"
+msgstr "폴더 안의 기보(SGF, GIB, NGF)를 지금 보고 있는 대국 뒤에서 하나씩 분석하고 성장 기록에 더합니다."
+
+#, fuzzy
+msgid "batch:choose"
+msgstr "폴더 고르기…"
+
+#, fuzzy
+msgid "batch:chosen"
+msgstr "기보 {count}개"
+
+#, fuzzy
+msgid "batch:recursive"
+msgstr "하위 폴더 포함"
+
+#, fuzzy
+msgid "batch:visits"
+msgstr "한 수당 Visit수"
+
+#, fuzzy
+msgid "batch:visits:hint"
+msgstr "Visit수가 많을수록 실수를 더 많이 찾지만 시간이 더 걸립니다."
+
+#, fuzzy
+msgid "batch:skip"
+msgstr "이미 분석한 대국 건너뛰기"
+
+#, fuzzy
+msgid "batch:output"
+msgstr "분석한 대국 저장 위치"
+
+#, fuzzy
+msgid "batch:output:hint"
+msgstr "각 대국을 분석과 함께 그곳에 저장하므로, 열 때 다시 분석할 필요가 없습니다. 원본 파일은 바뀌지 않습니다."
+
+#, fuzzy
+msgid "batch:output:none"
+msgstr "저장하지 않음"
+
+#, fuzzy
+msgid "batch:start"
+msgstr "분석 시작"
+
+#, fuzzy
+msgid "batch:cancel"
+msgstr "멈추기"
+
+#, fuzzy
+msgid "batch:background"
+msgstr "백그라운드에서 계속"
+
+#, fuzzy
+msgid "batch:progress"
+msgstr "{total}판 중 {done}판 완료"
+
+#, fuzzy
+msgid "batch:current"
+msgstr "{name} 분석 중: {total}개 국면 중 {done}개"
+
+#, fuzzy
+msgid "batch:counts"
+msgstr "분석 {analyzed}, 건너뜀 {skipped}, 실패 {failed}"
+
+#, fuzzy
+msgid "batch:finished"
+msgstr "분석 완료: 분석 {analyzed}, 건너뜀 {skipped}, 실패 {failed}"
+
+#, fuzzy
+msgid "batch:failed"
+msgstr "폴더를 분석할 수 없습니다: {error}"
+
+#, fuzzy
+msgid "batch:no-engine"
+msgstr "KataGo가 실행 중이 아닙니다"
+
+#, fuzzy
+msgid "progress:title"
+msgstr "성장 기록"
+
+#, fuzzy
+msgid "progress:empty"
+msgstr "아직 분석한 대국이 없습니다. 내 기보가 있는 폴더를 분석하면 여기서 성장을 따라갈 수 있습니다."
+
+#, fuzzy
+msgid "progress:range"
+msgstr "보여 줄 대국"
+
+#, fuzzy
+msgid "progress:last"
+msgstr "최근 {count}판"
+
+#, fuzzy
+msgid "progress:all"
+msgstr "모두"
+
+#, fuzzy
+msgid "progress:my-names"
+msgstr "내 이름"
+
+#, fuzzy
+msgid "progress:my-names:hint"
+msgstr "대국에서 쓰는 이름, 쉼표로 구분"
+
+#, fuzzy
+msgid "progress:add-name"
+msgstr "이건 나"
+
+#, fuzzy
+msgid "progress:names-first"
+msgstr "대국에서 쓰는 이름을 입력하면 내 대국을 볼 수 있습니다."
+
+#, fuzzy
+msgid "progress:no-games-of-mine"
+msgstr "분석한 대국 중에 이 이름으로 둔 대국이 없습니다."
+
+#, fuzzy
+msgid "progress:games"
+msgstr "대국"
+
+#, fuzzy
+msgid "progress:wins-losses"
+msgstr "{wins}승 · {losses}패"
+
+#, fuzzy
+msgid "progress:accuracy"
+msgstr "정확도"
+
+#, fuzzy
+msgid "progress:loss-per-move"
+msgstr "한 수당 집 손해"
+
+#, fuzzy
+msgid "progress:blunders"
+msgstr "한 판당 큰 실수"
+
+#, fuzzy
+msgid "progress:blunders-short"
+msgstr "큰 실수"
+
+#, fuzzy
+msgid "progress:mistakes-per-game"
+msgstr "한 판당 실수"
+
+#, fuzzy
+msgid "progress:moves"
+msgstr "수"
+
+#, fuzzy
+msgid "progress:no-change"
+msgstr "변화 없음"
+
+#, fuzzy
+msgid "progress:vs-earlier"
+msgstr "이전 대국과 비교"
+
+#, fuzzy
+msgid "progress:accuracy-chart"
+msgstr "정확도 추이"
+
+#, fuzzy
+msgid "progress:phase-chart"
+msgstr "단계별 한 수당 집 손해"
+
+#, fuzzy
+msgid "progress:each-game"
+msgstr "대국별"
+
+#, fuzzy
+msgid "progress:trend"
+msgstr "{count}판 평균"
+
+#, fuzzy
+msgid "progress:date"
+msgstr "날짜"
+
+#, fuzzy
+msgid "progress:opponent"
+msgstr "상대"
+
+#, fuzzy
+msgid "progress:result"
+msgstr "결과"
+
+#, fuzzy
+msgid "progress:won"
+msgstr "승"
+
+#, fuzzy
+msgid "progress:lost"
+msgstr "패"
+
+#, fuzzy
+msgid "progress:played-black"
+msgstr "흑으로 둠"
+
+#, fuzzy
+msgid "progress:played-white"
+msgstr "백으로 둠"
+
+#, fuzzy
+msgid "analysis:human"
+msgstr "사람의 수"
+
+#, fuzzy
+msgid "tab:human"
+msgstr "사람"
+
+#, fuzzy
+msgid "human:rank"
+msgstr "비교할 기력"
+
+#, fuzzy
+msgid "human:no-model"
+msgstr "사람과 비교하려면 KataGo의 사람 흉내 모델이 필요합니다: '일반 설정 및 엔진 설정'에서 내려받으세요."
+
+#, fuzzy
+msgid "human:no-policy"
+msgstr "KataGo가 사람의 착수 확률을 주지 않았습니다: '일반 설정 및 엔진 설정'의 사람 흉내 모델을 확인하세요."
+
+#, fuzzy
+msgid "human:played"
+msgstr "실전의 수"
+
+#, fuzzy
+msgid "human:played-detail"
+msgstr "{lost}집 손해. {rank} 기사의 {share}가 이렇게 둡니다."
+
+#, fuzzy
+msgid "human:typical"
+msgstr "{rank}의 흔한 실수"
+
+#, fuzzy
+msgid "human:typical:explain"
+msgstr "많은 {rank} 기사도 이렇게 둡니다: 더 좋은 수를 익혀 둘 만합니다."
+
+#, fuzzy
+msgid "human:rare"
+msgstr "{rank}에게 드문 큰 실수"
+
+#, fuzzy
+msgid "human:rare:explain"
+msgstr "이렇게 두는 {rank} 기사는 드뭅니다: 이해 부족보다는 착각일 가능성이 큽니다."
+
+#, fuzzy
+msgid "human:mistake"
+msgstr "실수"
+
+#, fuzzy
+msgid "human:mistake:explain"
+msgstr "일부 {rank} 기사는 이렇게 둡니다."
+
+#, fuzzy
+msgid "human:find"
+msgstr "{rank} 기사가 잘 찾지 못하는 수"
+
+#, fuzzy
+msgid "human:find:explain"
+msgstr "KataGo도 인정하는 수지만, 이를 보는 {rank} 기사는 드뭅니다."
+
+#, fuzzy
+msgid "human:fine"
+msgstr "괜찮음"
+
+#, fuzzy
+msgid "human:fine:explain"
+msgstr "실질적인 손해가 없습니다."
+
+#, fuzzy
+msgid "human:next"
+msgstr "다음 수: {rank} 기사 대 KataGo"
+
+#, fuzzy
+msgid "human:move"
+msgstr "수"
+
+#, fuzzy
+msgid "human:share"
+msgstr "{rank} 기사"
+
+#, fuzzy
+msgid "human:best"
+msgstr "최선"
+
+#, fuzzy
+msgid "human:katago-pick"
+msgstr "KataGo의 선택"
+
+#, fuzzy
+msgid "deck:title"
+msgstr "오답 노트"
+
+#, fuzzy
+msgid "deck:review-due"
+msgstr "오답 노트 복습"
+
+#, fuzzy
+msgid "deck:hidden"
+msgstr "내 수를 둘 때까지 숨김"
+
+#, fuzzy
+msgid "deck:tab"
+msgstr "실수, {move}수"
+
+#, fuzzy
+msgid "deck:added"
+msgstr "오답 노트에 추가: {count}"
+
+#, fuzzy
+msgid "deck:none-due"
+msgstr "지금 복습할 것이 없습니다"
+
+#, fuzzy
+msgid "deck:review"
+msgstr "지금 {count}개 복습"
+
+#, fuzzy
+msgid "deck:summary"
+msgstr "국면: {cards} · 지금 복습: {due}"
+
+#, fuzzy
+msgid "deck:empty"
+msgstr "아직 국면이 없습니다. 아래에서 분석한 대국의 실수를 추가하거나, '기보 분석'이 내 실수를 추가하게 하세요."
+
+#, fuzzy
+msgid "deck:settings"
+msgstr "설정"
+
+#, fuzzy
+msgid "deck:min-loss"
+msgstr "실수로 볼 최소 손해 (집)"
+
+#, fuzzy
+msgid "deck:pass-loss"
+msgstr "통과로 볼 최대 손해 (집)"
+
+#, fuzzy
+msgid "deck:per-game"
+msgstr "기사·대국당 최대 개수"
+
+#, fuzzy
+msgid "deck:from-game"
+msgstr "이 대국에서"
+
+#, fuzzy
+msgid "deck:not-analyzed"
+msgstr "먼저 대국을 분석하세요: KataGo가 분석한 수만 살펴봅니다."
+
+#, fuzzy
+msgid "deck:found"
+msgstr "실수: {count}"
+
+#, fuzzy
+msgid "deck:add"
+msgstr "추가"
+
+#, fuzzy
+msgid "deck:game"
+msgstr "대국"
+
+#, fuzzy
+msgid "deck:move"
+msgstr "실전의 수"
+
+#, fuzzy
+msgid "deck:lost"
+msgstr "손해"
+
+#, fuzzy
+msgid "deck:next-review-short"
+msgstr "다음 복습"
+
+#, fuzzy
+msgid "deck:tries"
+msgstr "맞힘"
+
+#, fuzzy
+msgid "deck:move-at"
+msgstr "{move} ({number}수)"
+
+#, fuzzy
+msgid "deck:practice"
+msgstr "연습"
+
+#, fuzzy
+msgid "deck:remove"
+msgstr "노트에서 빼기"
+
+#, fuzzy
+msgid "deck:new"
+msgstr "새것"
+
+#, fuzzy
+msgid "deck:due-now"
+msgstr "지금"
+
+#, fuzzy
+msgid "deck:in-minutes"
+msgstr "{count}분 뒤"
+
+#, fuzzy
+msgid "deck:in-hours"
+msgstr "{count}시간 뒤"
+
+#, fuzzy
+msgid "deck:in-days"
+msgstr "{count}일 뒤"
+
+#, fuzzy
+msgid "deck:source"
+msgstr "{game}, {move}수"
+
+#, fuzzy
+msgid "deck:gave-up"
+msgstr "답을 보여 줬습니다: 이 국면은 곧 다시 나옵니다."
+
+#, fuzzy
+msgid "deck:best"
+msgstr "{move}: KataGo의 최선수만큼 좋은 수"
+
+#, fuzzy
+msgid "deck:passed"
+msgstr "{move}는 {lost}집만 손해: 통과"
+
+#, fuzzy
+msgid "deck:missed"
+msgstr "{move}는 {lost}집 손해: 아쉽습니다"
+
+#, fuzzy
+msgid "deck:answer"
+msgstr "실전의 {played}는 {lost}집 손해였고, KataGo의 최선수는 {best}입니다."
+
+#, fuzzy
+msgid "deck:next-review"
+msgstr "다음 복습: {when}."
+
+#, fuzzy
+msgid "deck:find-B"
+msgstr "흑 차례: 실전보다 좋은 수를 찾으세요"
+
+#, fuzzy
+msgid "deck:find-W"
+msgstr "백 차례: 실전보다 좋은 수를 찾으세요"
+
+#, fuzzy
+msgid "deck:checking"
+msgstr "{move}: KataGo가 내 수를 확인하는 중…"
+
+#, fuzzy
+msgid "deck:count"
+msgstr "{total}개 중 {index}번째"
+
+#, fuzzy
+msgid "deck:give-up"
+msgstr "답 보기"
+
+#, fuzzy
+msgid "deck:to-position"
+msgstr "국면으로 돌아가기"
+
+#, fuzzy
+msgid "deck:next"
+msgstr "다음 국면 ({count}개 남음)"
+
+#, fuzzy
+msgid "deck:finish"
+msgstr "마치기"
+
+#, fuzzy
+msgid "batch:deck"
+msgstr "내 실수를 오답 노트에 추가"
+
+#, fuzzy
+msgid "batch:deck:hint"
+msgstr "내가 둔 쪽의 큰 실수를 노트 설정에 따라 추가합니다."
+
+#, fuzzy
+msgid "batch:deck:names"
+msgstr "대국에서 쓰는 이름이 필요합니다: '성장 기록'에서 정하세요."
+
+#, fuzzy
+msgid "touch:confirm"
+msgstr "터치스크린에서는 두 번 탭해야 착수"
+
+#, fuzzy
+msgid "touch:confirm:hint"
+msgstr "첫 탭은 돌이나 후보수의 변화도를 보여 주고, 같은 점을 다시 탭하면 둡니다."
+
+#, fuzzy
+msgid "touch:tap-again"
+msgstr "두려면 다시 탭하세요"
+
+#, fuzzy
+msgid "engine:browser"
+msgstr "브라우저에서는 KataGo 서버가 필요합니다: '일반 설정 및 엔진 설정'의 '원격 엔진'에 ws:// 또는 wss:// 주소를 입력하세요."
+
+#, fuzzy
+msgid "deck:correct"
+msgstr "{move} 정답"
+
+#, fuzzy
+msgid "deck:wrong"
+msgstr "{move}는 정답이 아닙니다"
+
+#, fuzzy
+msgid "deck:history"
+msgstr "복습 기록"
+
+#, fuzzy
+msgid "deck:import-failed"
+msgstr "문제를 가져올 수 없습니다: {error}"
+
+#, fuzzy
+msgid "deck:import-file"
+msgstr "문제 파일 가져오기…"
+
+#, fuzzy
+msgid "deck:import-folder"
+msgstr "문제 폴더 가져오기…"
+
+#, fuzzy
+msgid "deck:import-unreadable"
+msgstr "읽을 수 없음: {files}"
+
+#, fuzzy
+msgid "deck:imported"
+msgstr "오답 노트에 추가한 문제: {count} (찾은 {problems}개 중)"
+
+#, fuzzy
+msgid "deck:new-per-day"
+msgstr "하루 새 국면 수"
+
+#, fuzzy
+msgid "deck:open-game"
+msgstr "대국 열기"
+
+#, fuzzy
+msgid "deck:or"
+msgstr " 또는 "
+
+#, fuzzy
+msgid "deck:position"
+msgstr "국면"
+
+#, fuzzy
+msgid "deck:problem"
+msgstr "문제"
+
+#, fuzzy
+msgid "deck:problem-answer"
+msgstr "정답: {moves}."
+
+#, fuzzy
+msgid "deck:problem-best"
+msgstr "KataGo의 최선수는 {best}입니다."
+
+#, fuzzy
+msgid "deck:problem-tab"
+msgstr "문제: {name}"
+
+#, fuzzy
+msgid "deck:problem-B"
+msgstr "흑 차례"
+
+#, fuzzy
+msgid "deck:problem-W"
+msgstr "백 차례"
+
+#, fuzzy
+msgid "deck:problems"
+msgstr "문제"
+
+#, fuzzy
+msgid "deck:problems:hint"
+msgstr "SGF 문제. 파일 하나에 한 문제든, 한 파일에 문제집이든 됩니다. 답은 기보가 정답으로 표시한 변화(RIGHT, Correct, +)로 판정하고, 표시가 없으면 KataGo가 판정합니다."
+
+#, fuzzy
+msgid "progress:view"
+msgstr "보기"
+
+#, fuzzy
+msgid "progress:games-view"
+msgstr "대국"
+
+#, fuzzy
+msgid "progress:deck-not-tried"
+msgstr "아직 푼 국면이 없습니다. 오답 노트를 복습하면 여기서 결과를 볼 수 있습니다."
+
+#, fuzzy
+msgid "progress:tries"
+msgstr "풀이 수, 최근 {count}일"
+
+#, fuzzy
+msgid "progress:solved"
+msgstr "맞힘: {count}"
+
+#, fuzzy
+msgid "progress:solve-rate"
+msgstr "정답률, 최근 {count}일"
+
+#, fuzzy
+msgid "progress:vs-before"
+msgstr "그 전 {count}일과 비교"
+
+#, fuzzy
+msgid "progress:to-review"
+msgstr "지금 복습"
+
+#, fuzzy
+msgid "progress:new-left"
+msgstr "오늘 남은 새 국면: {count}"
+
+#, fuzzy
+msgid "progress:positions"
+msgstr "국면"
+
+#, fuzzy
+msgid "progress:not-tried"
+msgstr "아직 안 푼 것: {count}"
+
+#, fuzzy
+msgid "progress:tries-chart"
+msgstr "하루 풀이 수, 최근 {count}일"
+
+#, fuzzy
+msgid "progress:solved-legend"
+msgstr "맞힘"
+
+#, fuzzy
+msgid "progress:missed-legend"
+msgstr "틀림"
+
+#, fuzzy
+msgid "progress:tries-legend"
+msgstr "풀이 수"
+
+#, fuzzy
+msgid "progress:solve-rate-chart"
+msgstr "주별 정답률, 최근 {count}주"
+
+#, fuzzy
+msgid "progress:solve-rate-legend"
+msgstr "맞힌 비율"
+
+#, fuzzy
+msgid "progress:week-of"
+msgstr "{day}부터 한 주"
+
+#, fuzzy
+msgid "progress:most-missed"
+msgstr "가장 자주 틀린 것"
+
+#, fuzzy
+msgid "progress:last-try"
+msgstr "마지막 풀이"
+
+#, fuzzy
+msgid "progress:deck-empty"
+msgstr "오답 노트에 아직 국면이 없습니다: 분석한 대국의 실수를 추가하거나 문제를 가져오세요."
+
+#, fuzzy
+msgid "batch:ranks"
+msgstr "대국마다 둔 기력 추정"
+
+#, fuzzy
+msgid "batch:ranks:hint"
+msgstr "분석 뒤에 사람 흉내 모델로: 국면마다, 살펴볼 기력마다 빠른 질의 한 번."
+
+#, fuzzy
+msgid "batch:ranks:no-model"
+msgstr "KataGo의 사람 흉내 모델이 필요합니다: '일반 설정 및 엔진 설정'에서 내려받으세요."
+
+#, fuzzy
+msgid "batch:current-ranks"
+msgstr "{name}의 기력 추정 중: {total}번 중 {done}번"
+
+#, fuzzy
+msgid "batch:source"
+msgstr "기보 출처"
+
+#, fuzzy
+msgid "batch:source-folder"
+msgstr "폴더"
+
+#, fuzzy
+msgid "batch:source-ogs"
+msgstr "OGS 계정"
+
+#, fuzzy
+msgid "batch:ogs-names"
+msgstr "OGS 사용자 이름"
+
+#, fuzzy
+msgid "batch:ogs-names:hint"
+msgstr "쉼표로 구분. 아직 라이브러리에 없는 끝난 대국을 online-go.com에서 내려받아 분석하고, 이름을 '성장 기록'의 내 이름에 더합니다."
+
+#, fuzzy
+msgid "batch:ogs-recent"
+msgstr "살펴볼 최신 대국 수"
+
+#, fuzzy
+msgid "batch:ogs-recent:hint"
+msgstr "계정마다. OGS에는 1초에 한 번까지만 묻기 때문에 목록이 길면 시간이 걸립니다."
+
+#, fuzzy
+msgid "batch:ogs-missing"
+msgstr "OGS에 {names}라는 계정이 없습니다."
+
+#, fuzzy
+msgid "batch:ogs-looking"
+msgstr "OGS에서 찾는 중…"
+
+#, fuzzy
+msgid "batch:listing"
+msgstr "OGS에서 {name}의 새 대국을 찾는 중…"
+
+#, fuzzy
+msgid "batch:ogs-none"
+msgstr "OGS에 새 대국이 없습니다."
+
+#, fuzzy
+msgid "progress:rank"
+msgstr "둔 기력"
+
+#, fuzzy
+msgid "progress:rank-chart"
+msgstr "사람 흉내 모델로 본 둔 기력"
+
+#, fuzzy
+msgid "progress:rank-short"
+msgstr "기력"
+
+#, fuzzy
+msgid "progress:rank-unit"
+msgstr " 단계"
+
+#, fuzzy
+msgid "rank:title"
+msgstr "둔 기력"
+
+#, fuzzy
+msgid "rank:explain"
+msgstr "이 대국에서 각 기사가 둔 기력을 추정합니다: KataGo의 사람 흉내 모델로, 그 수들이 각 기력의 기사에게 얼마나 그럴듯한지 봅니다."
+
+#, fuzzy
+msgid "rank:estimate"
+msgstr "추정"
+
+#, fuzzy
+msgid "rank:again"
+msgstr "다시 추정"
+
+#, fuzzy
+msgid "rank:failed"
+msgstr "기력을 추정할 수 없습니다: {error}"
+
+#, fuzzy
+msgid "rank:player"
+msgstr "기사"
+
+#, fuzzy
+msgid "rank:progress"
+msgstr "{total}번 중 {done}번"
+
+#, fuzzy
+msgid "rank:range"
+msgstr "아마 {range} ({moves}수 기준)"
+
+#, fuzzy
+msgid "rank:too-few"
+msgstr "수가 너무 적어 알 수 없습니다"
+
+#, fuzzy
+msgid "rank:whole-game"
+msgstr "전체"
+
+#, fuzzy
+msgid "dialog:failed"
+msgstr "이 창을 열 수 없습니다: {error}"

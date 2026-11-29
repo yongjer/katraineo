@@ -1213,3 +1213,1278 @@ msgstr "有新版本"
 
 msgid "check for updates"
 msgstr "启动时检查更新"
+
+# Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
+# `node scripts/i18n-missing.mjs --list cn` lists them. Remove the fuzzy line of each that reads well.
+
+#, fuzzy
+msgid "a11y:board"
+msgstr "围棋棋盘"
+
+#, fuzzy
+msgid "a11y:board-label"
+msgstr "围棋棋盘，轮到{player}"
+
+#, fuzzy
+msgid "a11y:board-help"
+msgstr "方向键移动光标，Enter 在光标处落子；其他快捷键照常可用。"
+
+#, fuzzy
+msgid "a11y:player-B"
+msgstr "黑棋"
+
+#, fuzzy
+msgid "a11y:player-W"
+msgstr "白棋"
+
+#, fuzzy
+msgid "a11y:point-empty"
+msgstr "{point}，空点"
+
+#, fuzzy
+msgid "a11y:point-B"
+msgstr "{point}，黑子"
+
+#, fuzzy
+msgid "a11y:point-W"
+msgstr "{point}，白子"
+
+#, fuzzy
+msgid "a11y:cannot-play"
+msgstr "不能下在 {point}"
+
+#, fuzzy
+msgid "a11y:start"
+msgstr "对局开始"
+
+#, fuzzy
+msgid "a11y:move"
+msgstr "第 {number} 手：{player} {move}"
+
+#, fuzzy
+msgid "a11y:pass"
+msgstr "第 {number} 手：{player}停一手"
+
+#, fuzzy
+msgid "a11y:captures"
+msgstr "提 {count} 子"
+
+#, fuzzy
+msgid "a11y:even"
+msgstr "均势"
+
+#, fuzzy
+msgid "a11y:leads"
+msgstr "{player}领先 {points} 目"
+
+#, fuzzy
+msgid "a11y:wins"
+msgstr "{player}胜率 {percent}%"
+
+#, fuzzy
+msgid "a11y:evaluation"
+msgstr "KataGo：{lead}，{wins}"
+
+#, fuzzy
+msgid "a11y:lost"
+msgstr "{player} {move} 损失 {points} 目"
+
+#, fuzzy
+msgid "menu:recent"
+msgstr "最近打开"
+
+#, fuzzy
+msgid "menu:recent-clear"
+msgstr "清除最近记录"
+
+#, fuzzy
+msgid "unsaved:title"
+msgstr "未保存的对局"
+
+#, fuzzy
+msgid "unsaved:message"
+msgstr "当前对局有未保存的更改，要先保存吗？"
+
+#, fuzzy
+msgid "unsaved:save"
+msgstr "保存"
+
+#, fuzzy
+msgid "unsaved:discard"
+msgstr "放弃"
+
+#, fuzzy
+msgid "unsaved:cancel"
+msgstr "取消"
+
+#, fuzzy
+msgid "recovery:title"
+msgstr "恢复未保存的对局"
+
+#, fuzzy
+msgid "recovery:message"
+msgstr "Katraineo 发现上一次会话自动保存的对局，要恢复吗？"
+
+#, fuzzy
+msgid "recovery:recover"
+msgstr "恢复"
+
+#, fuzzy
+msgid "recovery:discard"
+msgstr "放弃"
+
+#, fuzzy
+msgid "settings:browse"
+msgstr "浏览…"
+
+#, fuzzy
+msgid "engine:cpu-fallback:hint"
+msgstr "没有兼容的显卡？可以改用 KataGo 的 CPU（Eigen）版本。"
+
+#, fuzzy
+msgid "engine:cpu-fallback:failed"
+msgstr "本地 KataGo 启动失败，建议改为下载 CPU（Eigen）版本。"
+
+#, fuzzy
+msgid "engine:cpu-fallback:button"
+msgstr "下载 CPU（Eigen）版 KataGo"
+
+#, fuzzy
+msgid "appearance"
+msgstr "外观"
+
+#, fuzzy
+msgid "appearance:theme"
+msgstr "主题"
+
+#, fuzzy
+msgid "appearance:theme:dark"
+msgstr "深蓝（KaTrain）"
+
+#, fuzzy
+msgid "appearance:theme:light"
+msgstr "浅色"
+
+#, fuzzy
+msgid "appearance:theme:system"
+msgstr "跟随系统"
+
+#, fuzzy
+msgid "appearance:board"
+msgstr "棋盘"
+
+#, fuzzy
+msgid "appearance:board:classic"
+msgstr "经典"
+
+#, fuzzy
+msgid "appearance:board:wood"
+msgstr "木纹"
+
+#, fuzzy
+msgid "appearance:board:light"
+msgstr "浅色木"
+
+#, fuzzy
+msgid "appearance:board:gray"
+msgstr "灰色"
+
+#, fuzzy
+msgid "appearance:stones"
+msgstr "棋子"
+
+#, fuzzy
+msgid "appearance:stones:classic"
+msgstr "经典"
+
+#, fuzzy
+msgid "appearance:stones:slate-shell"
+msgstr "那智黑石与蛤碁石"
+
+#, fuzzy
+msgid "appearance:stones:flat"
+msgstr "扁平"
+
+#, fuzzy
+msgid "focus:more"
+msgstr "下一个专注模式"
+
+#, fuzzy
+msgid "focus:exit"
+msgstr "退出专注模式"
+
+#, fuzzy
+msgid "menu:shortcuts"
+msgstr "键盘快捷键"
+
+#, fuzzy
+msgid "shortcuts:group:file"
+msgstr "文件与设置"
+
+#, fuzzy
+msgid "shortcuts:group:navigate"
+msgstr "浏览"
+
+#, fuzzy
+msgid "shortcuts:group:analyze"
+msgstr "分析"
+
+#, fuzzy
+msgid "shortcuts:group:view"
+msgstr "显示"
+
+#, fuzzy
+msgid "shortcuts:group:edit"
+msgstr "编辑"
+
+#, fuzzy
+msgid "shortcuts:filter"
+msgstr "搜索操作或按键"
+
+#, fuzzy
+msgid "shortcuts:add"
+msgstr "添加按键"
+
+#, fuzzy
+msgid "shortcuts:remove"
+msgstr "移除 {key}"
+
+#, fuzzy
+msgid "shortcuts:reset"
+msgstr "恢复默认按键"
+
+#, fuzzy
+msgid "shortcuts:reset-all"
+msgstr "全部恢复"
+
+#, fuzzy
+msgid "shortcuts:done"
+msgstr "完成"
+
+#, fuzzy
+msgid "shortcuts:press"
+msgstr "请按下按键…（Esc 取消）"
+
+#, fuzzy
+msgid "shortcuts:moved"
+msgstr "已从此处移除：{actions}"
+
+#, fuzzy
+msgid "shortcuts:mode"
+msgstr "切换下棋与分析"
+
+#, fuzzy
+msgid "shortcuts:coordinates"
+msgstr "显示坐标"
+
+#, fuzzy
+msgid "shortcuts:focus"
+msgstr "专注模式"
+
+#, fuzzy
+msgid "shortcuts:pause-timer"
+msgstr "暂停计时"
+
+#, fuzzy
+msgid "nav:branch-up"
+msgstr "上一个分支"
+
+#, fuzzy
+msgid "nav:branch-down"
+msgstr "下一个分支"
+
+#, fuzzy
+msgid "nav:branch-point"
+msgstr "回到分支点"
+
+#, fuzzy
+msgid "nav:main-branch-point"
+msgstr "回到主分支"
+
+#, fuzzy
+msgid "analysis:stop"
+msgstr "停止分析"
+
+#, fuzzy
+msgid "setup:title"
+msgstr "编辑局面"
+
+#, fuzzy
+msgid "setup:black"
+msgstr "黑子"
+
+#, fuzzy
+msgid "setup:white"
+msgstr "白子"
+
+#, fuzzy
+msgid "setup:erase"
+msgstr "移除棋子"
+
+#, fuzzy
+msgid "setup:triangle"
+msgstr "三角形"
+
+#, fuzzy
+msgid "setup:square"
+msgstr "方形"
+
+#, fuzzy
+msgid "setup:circle"
+msgstr "圆形"
+
+#, fuzzy
+msgid "setup:cross"
+msgstr "叉号"
+
+#, fuzzy
+msgid "setup:letters"
+msgstr "标签 A、B、C"
+
+#, fuzzy
+msgid "setup:numbers"
+msgstr "标签 1、2、3"
+
+#, fuzzy
+msgid "setup:to-play"
+msgstr "轮到"
+
+#, fuzzy
+msgid "setup:to-play-hint"
+msgstr "切换轮到哪一方下"
+
+#, fuzzy
+msgid "setup:black-short"
+msgstr "黑"
+
+#, fuzzy
+msgid "setup:white-short"
+msgstr "白"
+
+#, fuzzy
+msgid "setup:done"
+msgstr "完成"
+
+#, fuzzy
+msgid "setup:new-node"
+msgstr "棋子会放在这一手之后的新节点"
+
+#, fuzzy
+msgid "setup:status"
+msgstr "点击放上棋子或标记，再点一次移除。右键：另一种颜色，或清除标记。数字键 1-9 选择工具，Esc 结束。"
+
+#, fuzzy
+msgid "setup:illegal"
+msgstr "无法这样摆：对局中之后的某一手会变得不合法。"
+
+#, fuzzy
+msgid "setup:not-in-insert-mode"
+msgstr "请先结束插入模式（i），再编辑局面。"
+
+#, fuzzy
+msgid "pv:shown"
+msgstr "{shown} / {total} 手"
+
+#, fuzzy
+msgid "pv:hint-depth"
+msgstr "增减手数：滚动或按"
+
+#, fuzzy
+msgid "pv:hint-add"
+msgstr "Shift+点击：加入棋谱"
+
+#, fuzzy
+msgid "pv:add"
+msgstr "将 {moves} 手加入棋谱"
+
+#, fuzzy
+msgid "pv:add-one"
+msgstr "将这一手加入棋谱"
+
+#, fuzzy
+msgid "pv:shift-click"
+msgstr "Shift+点击"
+
+#, fuzzy
+msgid "pv:play"
+msgstr "下这一手"
+
+#, fuzzy
+msgid "pv:shorter"
+msgstr "变化少显示一手"
+
+#, fuzzy
+msgid "pv:longer"
+msgstr "变化多显示一手"
+
+#, fuzzy
+msgid "menu:import-url"
+msgstr "从链接打开棋谱…"
+
+#, fuzzy
+msgid "import:link"
+msgstr "链接"
+
+#, fuzzy
+msgid "import:link:hint"
+msgstr "OGS（online-go.com）上的对局或复盘，或 SGF 文件的链接。"
+
+#, fuzzy
+msgid "import:open"
+msgstr "打开"
+
+#, fuzzy
+msgid "import:downloading"
+msgstr "正在下载 {name}…"
+
+#, fuzzy
+msgid "import:done"
+msgstr "已打开 {name}"
+
+#, fuzzy
+msgid "import:not-a-link"
+msgstr "不是棋谱的链接：{contents}"
+
+#, fuzzy
+msgid "watch:folder"
+msgstr "监视新棋谱的文件夹"
+
+#, fuzzy
+msgid "watch:folder:hint"
+msgstr "保存到这里的棋谱（例如野狐或 Tygem 自动保存的）一写完就会提示打开，子文件夹也会一并监视。"
+
+#, fuzzy
+msgid "watch:off"
+msgstr "未监视"
+
+#, fuzzy
+msgid "watch:stop"
+msgstr "停止"
+
+#, fuzzy
+msgid "watch:new-game"
+msgstr "新棋谱"
+
+#, fuzzy
+msgid "watch:open"
+msgstr "打开"
+
+#, fuzzy
+msgid "watch:failed"
+msgstr "无法监视 {folder}：{error}"
+
+#, fuzzy
+msgid "gametab:games"
+msgstr "打开的对局"
+
+#, fuzzy
+msgid "gametab:new-game"
+msgstr "新对局"
+
+#, fuzzy
+msgid "gametab:new"
+msgstr "新标签页"
+
+#, fuzzy
+msgid "gametab:close"
+msgstr "关闭标签页"
+
+#, fuzzy
+msgid "gametab:next"
+msgstr "下一个标签页"
+
+#, fuzzy
+msgid "gametab:previous"
+msgstr "上一个标签页"
+
+#, fuzzy
+msgid "gametab:unsaved"
+msgstr "有未保存的更改"
+
+#, fuzzy
+msgid "batch:title"
+msgstr "分析对局"
+
+#, fuzzy
+msgid "batch:folder"
+msgstr "文件夹"
+
+#, fuzzy
+msgid "batch:folder:hint"
+msgstr "文件夹中的棋谱（SGF、GIB、NGF）会逐一分析，排在你正在看的对局之后，并加入你的进度。"
+
+#, fuzzy
+msgid "batch:choose"
+msgstr "选择文件夹…"
+
+#, fuzzy
+msgid "batch:chosen"
+msgstr "{count} 个棋谱"
+
+#, fuzzy
+msgid "batch:recursive"
+msgstr "包含子文件夹"
+
+#, fuzzy
+msgid "batch:visits"
+msgstr "每手计算量"
+
+#, fuzzy
+msgid "batch:visits:hint"
+msgstr "计算量越大，找到的失误越多，但也越慢。"
+
+#, fuzzy
+msgid "batch:skip"
+msgstr "跳过已分析的对局"
+
+#, fuzzy
+msgid "batch:output"
+msgstr "分析后的对局保存到"
+
+#, fuzzy
+msgid "batch:output:hint"
+msgstr "每局连同分析一起保存在那里，之后打开就不必再分析。原来的文件不会被修改。"
+
+#, fuzzy
+msgid "batch:output:none"
+msgstr "不保存"
+
+#, fuzzy
+msgid "batch:start"
+msgstr "开始分析"
+
+#, fuzzy
+msgid "batch:cancel"
+msgstr "停止"
+
+#, fuzzy
+msgid "batch:background"
+msgstr "在后台继续"
+
+#, fuzzy
+msgid "batch:progress"
+msgstr "已完成 {done} / {total} 局"
+
+#, fuzzy
+msgid "batch:current"
+msgstr "正在分析 {name}：{done} / {total} 个局面"
+
+#, fuzzy
+msgid "batch:counts"
+msgstr "已分析 {analyzed}，跳过 {skipped}，失败 {failed}"
+
+#, fuzzy
+msgid "batch:finished"
+msgstr "分析完成：已分析 {analyzed}，跳过 {skipped}，失败 {failed}"
+
+#, fuzzy
+msgid "batch:failed"
+msgstr "无法分析文件夹：{error}"
+
+#, fuzzy
+msgid "batch:no-engine"
+msgstr "KataGo 没有在运行"
+
+#, fuzzy
+msgid "progress:title"
+msgstr "进度"
+
+#, fuzzy
+msgid "progress:empty"
+msgstr "还没有分析过的对局。分析一个存放你棋谱的文件夹，就能在这里跟踪进度。"
+
+#, fuzzy
+msgid "progress:range"
+msgstr "显示的对局"
+
+#, fuzzy
+msgid "progress:last"
+msgstr "最近 {count} 局"
+
+#, fuzzy
+msgid "progress:all"
+msgstr "全部"
+
+#, fuzzy
+msgid "progress:my-names"
+msgstr "你的名字"
+
+#, fuzzy
+msgid "progress:my-names:hint"
+msgstr "你下棋用的名字，用逗号分隔"
+
+#, fuzzy
+msgid "progress:add-name"
+msgstr "这是我"
+
+#, fuzzy
+msgid "progress:names-first"
+msgstr "输入你下棋用的名字，就能看到你的对局。"
+
+#, fuzzy
+msgid "progress:no-games-of-mine"
+msgstr "已分析的对局中，没有用这些名字下的。"
+
+#, fuzzy
+msgid "progress:games"
+msgstr "对局"
+
+#, fuzzy
+msgid "progress:wins-losses"
+msgstr "胜 {wins} · 负 {losses}"
+
+#, fuzzy
+msgid "progress:accuracy"
+msgstr "准确度"
+
+#, fuzzy
+msgid "progress:loss-per-move"
+msgstr "每手平均损失目数"
+
+#, fuzzy
+msgid "progress:blunders"
+msgstr "每局大失误"
+
+#, fuzzy
+msgid "progress:blunders-short"
+msgstr "大失误"
+
+#, fuzzy
+msgid "progress:mistakes-per-game"
+msgstr "每局失误"
+
+#, fuzzy
+msgid "progress:moves"
+msgstr "手"
+
+#, fuzzy
+msgid "progress:no-change"
+msgstr "没有变化"
+
+#, fuzzy
+msgid "progress:vs-earlier"
+msgstr "相比更早的对局"
+
+#, fuzzy
+msgid "progress:accuracy-chart"
+msgstr "准确度变化"
+
+#, fuzzy
+msgid "progress:phase-chart"
+msgstr "各阶段每手平均损失目数"
+
+#, fuzzy
+msgid "progress:each-game"
+msgstr "每局"
+
+#, fuzzy
+msgid "progress:trend"
+msgstr "{count} 局平均"
+
+#, fuzzy
+msgid "progress:date"
+msgstr "日期"
+
+#, fuzzy
+msgid "progress:opponent"
+msgstr "对手"
+
+#, fuzzy
+msgid "progress:result"
+msgstr "结果"
+
+#, fuzzy
+msgid "progress:won"
+msgstr "胜"
+
+#, fuzzy
+msgid "progress:lost"
+msgstr "负"
+
+#, fuzzy
+msgid "progress:played-black"
+msgstr "你执黑"
+
+#, fuzzy
+msgid "progress:played-white"
+msgstr "你执白"
+
+#, fuzzy
+msgid "analysis:human"
+msgstr "人类棋手"
+
+#, fuzzy
+msgid "tab:human"
+msgstr "人类"
+
+#, fuzzy
+msgid "human:rank"
+msgstr "对照棋力"
+
+#, fuzzy
+msgid "human:no-model"
+msgstr "与人类棋手对照需要 KataGo 的类人模型：请在“通用和引擎设置”中下载。"
+
+#, fuzzy
+msgid "human:no-policy"
+msgstr "KataGo 没有给出人类棋手的选点：请检查“通用和引擎设置”中的类人模型。"
+
+#, fuzzy
+msgid "human:played"
+msgstr "实战这手"
+
+#, fuzzy
+msgid "human:played-detail"
+msgstr "损失 {lost} 目；{share} 的 {rank} 棋手会这样下。"
+
+#, fuzzy
+msgid "human:typical"
+msgstr "{rank} 的典型失误"
+
+#, fuzzy
+msgid "human:typical:explain"
+msgstr "很多 {rank} 棋手也会这样下：值得学会更好的下法。"
+
+#, fuzzy
+msgid "human:rare"
+msgstr "{rank} 少见的大失误"
+
+#, fuzzy
+msgid "human:rare:explain"
+msgstr "很少 {rank} 棋手会这样下：多半是一时疏忽，而不是理解不足。"
+
+#, fuzzy
+msgid "human:mistake"
+msgstr "失误"
+
+#, fuzzy
+msgid "human:mistake:explain"
+msgstr "有些 {rank} 棋手会这样下。"
+
+#, fuzzy
+msgid "human:find"
+msgstr "{rank} 棋手少见的好棋"
+
+#, fuzzy
+msgid "human:find:explain"
+msgstr "KataGo 认同这手，但很少 {rank} 棋手能看到。"
+
+#, fuzzy
+msgid "human:fine"
+msgstr "没问题"
+
+#, fuzzy
+msgid "human:fine:explain"
+msgstr "没有实质损失。"
+
+#, fuzzy
+msgid "human:next"
+msgstr "下一手：{rank} 棋手 vs KataGo"
+
+#, fuzzy
+msgid "human:move"
+msgstr "着手"
+
+#, fuzzy
+msgid "human:share"
+msgstr "{rank} 棋手"
+
+#, fuzzy
+msgid "human:best"
+msgstr "最佳"
+
+#, fuzzy
+msgid "human:katago-pick"
+msgstr "KataGo 的选择"
+
+#, fuzzy
+msgid "deck:title"
+msgstr "错题本"
+
+#, fuzzy
+msgid "deck:review-due"
+msgstr "复习错题本"
+
+#, fuzzy
+msgid "deck:hidden"
+msgstr "下出你的一手后才会显示"
+
+#, fuzzy
+msgid "deck:tab"
+msgstr "错题・第 {move} 手"
+
+#, fuzzy
+msgid "deck:added"
+msgstr "已加入错题本：{count} 题"
+
+#, fuzzy
+msgid "deck:none-due"
+msgstr "目前没有要复习的题目"
+
+#, fuzzy
+msgid "deck:review"
+msgstr "复习 {count} 题"
+
+#, fuzzy
+msgid "deck:summary"
+msgstr "共 {cards} 题・现在要复习 {due} 题"
+
+#, fuzzy
+msgid "deck:empty"
+msgstr "还没有题目。可以在下方加入已分析对局中的失误，或让“分析对局”自动加入你的失误。"
+
+#, fuzzy
+msgid "deck:settings"
+msgstr "设置"
+
+#, fuzzy
+msgid "deck:min-loss"
+msgstr "失误至少损失（目）"
+
+#, fuzzy
+msgid "deck:pass-loss"
+msgstr "作答损失不超过几目算通过"
+
+#, fuzzy
+msgid "deck:per-game"
+msgstr "每局每位棋手最多几题"
+
+#, fuzzy
+msgid "deck:from-game"
+msgstr "从这一局加入"
+
+#, fuzzy
+msgid "deck:not-analyzed"
+msgstr "请先分析这一局：只会检查 KataGo 分析过的手。"
+
+#, fuzzy
+msgid "deck:found"
+msgstr "失误：{count}"
+
+#, fuzzy
+msgid "deck:add"
+msgstr "加入"
+
+#, fuzzy
+msgid "deck:game"
+msgstr "对局"
+
+#, fuzzy
+msgid "deck:move"
+msgstr "实战着手"
+
+#, fuzzy
+msgid "deck:lost"
+msgstr "损失"
+
+#, fuzzy
+msgid "deck:next-review-short"
+msgstr "下次复习"
+
+#, fuzzy
+msgid "deck:tries"
+msgstr "答对"
+
+#, fuzzy
+msgid "deck:move-at"
+msgstr "{move}（第 {number} 手）"
+
+#, fuzzy
+msgid "deck:practice"
+msgstr "练习"
+
+#, fuzzy
+msgid "deck:remove"
+msgstr "从错题本移除"
+
+#, fuzzy
+msgid "deck:new"
+msgstr "新题"
+
+#, fuzzy
+msgid "deck:due-now"
+msgstr "现在"
+
+#, fuzzy
+msgid "deck:in-minutes"
+msgstr "{count} 分钟后"
+
+#, fuzzy
+msgid "deck:in-hours"
+msgstr "{count} 小时后"
+
+#, fuzzy
+msgid "deck:in-days"
+msgstr "{count} 天后"
+
+#, fuzzy
+msgid "deck:source"
+msgstr "{game}，第 {move} 手"
+
+#, fuzzy
+msgid "deck:gave-up"
+msgstr "已显示答案：这题很快会再出现。"
+
+#, fuzzy
+msgid "deck:best"
+msgstr "{move}：和 KataGo 的最佳着手一样好"
+
+#, fuzzy
+msgid "deck:passed"
+msgstr "{move} 只损失 {lost} 目：通过"
+
+#, fuzzy
+msgid "deck:missed"
+msgstr "{move} 损失 {lost} 目：还差一点"
+
+#, fuzzy
+msgid "deck:answer"
+msgstr "实战下在 {played}，损失 {lost} 目；KataGo 的最佳着手是 {best}。"
+
+#, fuzzy
+msgid "deck:next-review"
+msgstr "下次复习：{when}。"
+
+#, fuzzy
+msgid "deck:find-B"
+msgstr "黑棋下：找出比实战更好的一手"
+
+#, fuzzy
+msgid "deck:find-W"
+msgstr "白棋下：找出比实战更好的一手"
+
+#, fuzzy
+msgid "deck:checking"
+msgstr "{move}：KataGo 正在检查你的着手…"
+
+#, fuzzy
+msgid "deck:count"
+msgstr "第 {index} 题，共 {total} 题"
+
+#, fuzzy
+msgid "deck:give-up"
+msgstr "显示答案"
+
+#, fuzzy
+msgid "deck:to-position"
+msgstr "回到题目局面"
+
+#, fuzzy
+msgid "deck:next"
+msgstr "下一题（还有 {count} 题）"
+
+#, fuzzy
+msgid "deck:finish"
+msgstr "完成"
+
+#, fuzzy
+msgid "batch:deck"
+msgstr "把我的失误加入错题本"
+
+#, fuzzy
+msgid "batch:deck:hint"
+msgstr "按错题本的设置，加入你所执一方最大的几个失误。"
+
+#, fuzzy
+msgid "batch:deck:names"
+msgstr "需要你下棋用的名字：请在“进度”中设置。"
+
+#, fuzzy
+msgid "touch:confirm"
+msgstr "触屏上点两下才落子"
+
+#, fuzzy
+msgid "touch:confirm:hint"
+msgstr "第一次点击先显示棋子或推荐着手的变化图，再点同一点才落子。"
+
+#, fuzzy
+msgid "touch:tap-again"
+msgstr "再点一次落子"
+
+#, fuzzy
+msgid "engine:browser"
+msgstr "在浏览器中，Katraineo 需要连接 KataGo 服务器：请在“通用和引擎设置”的“远程引擎”中输入它的 ws:// 或 wss:// 地址。"
+
+#, fuzzy
+msgid "deck:correct"
+msgstr "{move} 正确"
+
+#, fuzzy
+msgid "deck:wrong"
+msgstr "{move} 不是正解"
+
+#, fuzzy
+msgid "deck:history"
+msgstr "复习记录"
+
+#, fuzzy
+msgid "deck:import-failed"
+msgstr "无法导入题目：{error}"
+
+#, fuzzy
+msgid "deck:import-file"
+msgstr "导入题目文件…"
+
+#, fuzzy
+msgid "deck:import-folder"
+msgstr "导入题目文件夹…"
+
+#, fuzzy
+msgid "deck:import-unreadable"
+msgstr "无法读取：{files}"
+
+#, fuzzy
+msgid "deck:imported"
+msgstr "已加入错题本的题目：{count} 题（共找到 {problems} 题）"
+
+#, fuzzy
+msgid "deck:new-per-day"
+msgstr "每天最多几道新题"
+
+#, fuzzy
+msgid "deck:open-game"
+msgstr "打开这盘棋"
+
+#, fuzzy
+msgid "deck:or"
+msgstr " 或 "
+
+#, fuzzy
+msgid "deck:position"
+msgstr "局面"
+
+#, fuzzy
+msgid "deck:problem"
+msgstr "题目"
+
+#, fuzzy
+msgid "deck:problem-answer"
+msgstr "正解：{moves}。"
+
+#, fuzzy
+msgid "deck:problem-best"
+msgstr "KataGo 的最佳着手是 {best}。"
+
+#, fuzzy
+msgid "deck:problem-tab"
+msgstr "题目：{name}"
+
+#, fuzzy
+msgid "deck:problem-B"
+msgstr "黑先"
+
+#, fuzzy
+msgid "deck:problem-W"
+msgstr "白先"
+
+#, fuzzy
+msgid "deck:problems"
+msgstr "题目"
+
+#, fuzzy
+msgid "deck:problems:hint"
+msgstr "SGF 题目，可以一个文件一题，也可以一个文件收录多题。作答按棋谱标为正解的变化判定（RIGHT、Correct、+），没有标注时由 KataGo 判定。"
+
+#, fuzzy
+msgid "progress:view"
+msgstr "查看"
+
+#, fuzzy
+msgid "progress:games-view"
+msgstr "对局"
+
+#, fuzzy
+msgid "progress:deck-not-tried"
+msgstr "还没有做过任何题目。复习错题本后，就能在这里看到作答记录。"
+
+#, fuzzy
+msgid "progress:tries"
+msgstr "作答次数（近 {count} 天）"
+
+#, fuzzy
+msgid "progress:solved"
+msgstr "答对 {count} 次"
+
+#, fuzzy
+msgid "progress:solve-rate"
+msgstr "答对率（近 {count} 天）"
+
+#, fuzzy
+msgid "progress:vs-before"
+msgstr "相比之前 {count} 天"
+
+#, fuzzy
+msgid "progress:to-review"
+msgstr "现在要复习"
+
+#, fuzzy
+msgid "progress:new-left"
+msgstr "今天还有 {count} 道新题"
+
+#, fuzzy
+msgid "progress:positions"
+msgstr "题数"
+
+#, fuzzy
+msgid "progress:not-tried"
+msgstr "还没做过：{count} 题"
+
+#, fuzzy
+msgid "progress:tries-chart"
+msgstr "每天的作答次数（近 {count} 天）"
+
+#, fuzzy
+msgid "progress:solved-legend"
+msgstr "答对"
+
+#, fuzzy
+msgid "progress:missed-legend"
+msgstr "答错"
+
+#, fuzzy
+msgid "progress:tries-legend"
+msgstr "作答次数"
+
+#, fuzzy
+msgid "progress:solve-rate-chart"
+msgstr "每周答对率（近 {count} 周）"
+
+#, fuzzy
+msgid "progress:solve-rate-legend"
+msgstr "答对率"
+
+#, fuzzy
+msgid "progress:week-of"
+msgstr "{day} 起的一周"
+
+#, fuzzy
+msgid "progress:most-missed"
+msgstr "最常答错的题目"
+
+#, fuzzy
+msgid "progress:last-try"
+msgstr "上次作答"
+
+#, fuzzy
+msgid "progress:deck-empty"
+msgstr "错题本里还没有题目：可以加入已分析对局中的失误，或导入题目。"
+
+#, fuzzy
+msgid "batch:ranks"
+msgstr "估算每局下出的棋力"
+
+#, fuzzy
+msgid "batch:ranks:hint"
+msgstr "分析完后使用类人模型：每个局面、每个估算的段级各做一次快速查询。"
+
+#, fuzzy
+msgid "batch:ranks:no-model"
+msgstr "需要 KataGo 的类人模型：请在“通用和引擎设置”中下载。"
+
+#, fuzzy
+msgid "batch:current-ranks"
+msgstr "正在估算 {name} 的棋力：{done} / {total} 次查询"
+
+#, fuzzy
+msgid "batch:source"
+msgstr "对局来源"
+
+#, fuzzy
+msgid "batch:source-folder"
+msgstr "文件夹"
+
+#, fuzzy
+msgid "batch:source-ogs"
+msgstr "OGS 账号"
+
+#, fuzzy
+msgid "batch:ogs-names"
+msgstr "OGS 用户名"
+
+#, fuzzy
+msgid "batch:ogs-names:hint"
+msgstr "用逗号分隔。会从 online-go.com 下载这些账号已结束、但还不在对局库里的对局来分析，并把这些名字加入“进度”中你的名字。"
+
+#, fuzzy
+msgid "batch:ogs-recent"
+msgstr "检查最新的几盘"
+
+#, fuzzy
+msgid "batch:ogs-recent:hint"
+msgstr "每个账号分别计算。对 OGS 最多每秒查询一次，所以盘数多时需要一点时间。"
+
+#, fuzzy
+msgid "batch:ogs-missing"
+msgstr "OGS 上找不到名为 {names} 的账号。"
+
+#, fuzzy
+msgid "batch:ogs-looking"
+msgstr "正在 OGS 上查询…"
+
+#, fuzzy
+msgid "batch:listing"
+msgstr "正在 OGS 上查找 {name} 的新对局…"
+
+#, fuzzy
+msgid "batch:ogs-none"
+msgstr "OGS 上没有新对局。"
+
+#, fuzzy
+msgid "progress:rank"
+msgstr "棋力表现"
+
+#, fuzzy
+msgid "progress:rank-chart"
+msgstr "每局下出的棋力（类人模型估算）"
+
+#, fuzzy
+msgid "progress:rank-short"
+msgstr "棋力"
+
+#, fuzzy
+msgid "progress:rank-unit"
+msgstr " 级"
+
+#, fuzzy
+msgid "rank:title"
+msgstr "棋力表现"
+
+#, fuzzy
+msgid "rank:explain"
+msgstr "估算双方在这盘棋下出的棋力：按 KataGo 的类人模型，看他们的着手对各段级的棋手来说有多常见。"
+
+#, fuzzy
+msgid "rank:estimate"
+msgstr "估算"
+
+#, fuzzy
+msgid "rank:again"
+msgstr "重新估算"
+
+#, fuzzy
+msgid "rank:failed"
+msgstr "无法估算棋力：{error}"
+
+#, fuzzy
+msgid "rank:player"
+msgstr "棋手"
+
+#, fuzzy
+msgid "rank:progress"
+msgstr "{done} / {total} 次查询"
+
+#, fuzzy
+msgid "rank:range"
+msgstr "可能在 {range} 之间，依据 {moves} 手"
+
+#, fuzzy
+msgid "rank:too-few"
+msgstr "手数太少，无法判断"
+
+#, fuzzy
+msgid "rank:whole-game"
+msgstr "全局"
+
+#, fuzzy
+msgid "dialog:failed"
+msgstr "无法打开这个窗口：{error}"

@@ -1334,3 +1334,1278 @@ msgstr "Güncelleme var"
 
 msgid "check for updates"
 msgstr "Başlangıçta güncellemeleri denetle"
+
+# Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
+# `node scripts/i18n-missing.mjs --list tr` lists them. Remove the fuzzy line of each that reads well.
+
+#, fuzzy
+msgid "a11y:board"
+msgstr "Go tahtası"
+
+#, fuzzy
+msgid "a11y:board-label"
+msgstr "Go tahtası, sıra {player} oyuncusunda"
+
+#, fuzzy
+msgid "a11y:board-help"
+msgstr "Ok tuşları imleci taşır, Enter oraya oynar; diğer kısayollar her zamanki gibi çalışır."
+
+#, fuzzy
+msgid "a11y:player-B"
+msgstr "Siyah"
+
+#, fuzzy
+msgid "a11y:player-W"
+msgstr "Beyaz"
+
+#, fuzzy
+msgid "a11y:point-empty"
+msgstr "{point}, boş"
+
+#, fuzzy
+msgid "a11y:point-B"
+msgstr "{point}, siyah taş"
+
+#, fuzzy
+msgid "a11y:point-W"
+msgstr "{point}, beyaz taş"
+
+#, fuzzy
+msgid "a11y:cannot-play"
+msgstr "{point} noktasına oynanamaz"
+
+#, fuzzy
+msgid "a11y:start"
+msgstr "Oyunun başı"
+
+#, fuzzy
+msgid "a11y:move"
+msgstr "Hamle {number}: {player} {move}"
+
+#, fuzzy
+msgid "a11y:pass"
+msgstr "Hamle {number}: {player} pas geçer"
+
+#, fuzzy
+msgid "a11y:captures"
+msgstr "{count} taş alındı"
+
+#, fuzzy
+msgid "a11y:even"
+msgstr "eşit"
+
+#, fuzzy
+msgid "a11y:leads"
+msgstr "{player} {points} önde"
+
+#, fuzzy
+msgid "a11y:wins"
+msgstr "{player} için kazanma oranı %{percent}"
+
+#, fuzzy
+msgid "a11y:evaluation"
+msgstr "KataGo: {lead}, {wins}"
+
+#, fuzzy
+msgid "a11y:lost"
+msgstr "{player} {move} {points} puan kaybettirdi"
+
+#, fuzzy
+msgid "menu:recent"
+msgstr "Son Dosyalar"
+
+#, fuzzy
+msgid "menu:recent-clear"
+msgstr "Son Dosyaları Temizle"
+
+#, fuzzy
+msgid "unsaved:title"
+msgstr "Kaydedilmemiş Oyun"
+
+#, fuzzy
+msgid "unsaved:message"
+msgstr "Geçerli oyunda kaydedilmemiş değişiklikler var. Devam etmeden önce kaydedilsin mi?"
+
+#, fuzzy
+msgid "unsaved:save"
+msgstr "Kaydet"
+
+#, fuzzy
+msgid "unsaved:discard"
+msgstr "Vazgeç"
+
+#, fuzzy
+msgid "unsaved:cancel"
+msgstr "İptal"
+
+#, fuzzy
+msgid "recovery:title"
+msgstr "Kaydedilmemiş Oyunu Kurtar"
+
+#, fuzzy
+msgid "recovery:message"
+msgstr "Katraineo önceki bir oturumdan otomatik kaydedilmiş bir oyun buldu. Kurtarmak ister misiniz?"
+
+#, fuzzy
+msgid "recovery:recover"
+msgstr "Kurtar"
+
+#, fuzzy
+msgid "recovery:discard"
+msgstr "Sil"
+
+#, fuzzy
+msgid "settings:browse"
+msgstr "Gözat…"
+
+#, fuzzy
+msgid "engine:cpu-fallback:hint"
+msgstr "Uyumlu GPU yok mu? KataGo'nun CPU (Eigen) sürümüne geçebilirsiniz."
+
+#, fuzzy
+msgid "engine:cpu-fallback:failed"
+msgstr "Yerel KataGo başlatılamadı. Bunun yerine CPU (Eigen) sürümünü indirmeyi deneyin."
+
+#, fuzzy
+msgid "engine:cpu-fallback:button"
+msgstr "CPU (Eigen) KataGo'yu indir"
+
+#, fuzzy
+msgid "appearance"
+msgstr "Görünüm"
+
+#, fuzzy
+msgid "appearance:theme"
+msgstr "Tema"
+
+#, fuzzy
+msgid "appearance:theme:dark"
+msgstr "Koyu mavi (KaTrain)"
+
+#, fuzzy
+msgid "appearance:theme:light"
+msgstr "Açık"
+
+#, fuzzy
+msgid "appearance:theme:system"
+msgstr "Sistemle aynı"
+
+#, fuzzy
+msgid "appearance:board"
+msgstr "Tahta"
+
+#, fuzzy
+msgid "appearance:board:classic"
+msgstr "Klasik"
+
+#, fuzzy
+msgid "appearance:board:wood"
+msgstr "Ahşap damarlı"
+
+#, fuzzy
+msgid "appearance:board:light"
+msgstr "Açık ahşap"
+
+#, fuzzy
+msgid "appearance:board:gray"
+msgstr "Gri"
+
+#, fuzzy
+msgid "appearance:stones"
+msgstr "Taşlar"
+
+#, fuzzy
+msgid "appearance:stones:classic"
+msgstr "Klasik"
+
+#, fuzzy
+msgid "appearance:stones:slate-shell"
+msgstr "Arduvaz ve deniz kabuğu"
+
+#, fuzzy
+msgid "appearance:stones:flat"
+msgstr "Düz"
+
+#, fuzzy
+msgid "focus:more"
+msgstr "Sonraki odak modu"
+
+#, fuzzy
+msgid "focus:exit"
+msgstr "Odak modundan çık"
+
+#, fuzzy
+msgid "menu:shortcuts"
+msgstr "Klavye Kısayolları"
+
+#, fuzzy
+msgid "shortcuts:group:file"
+msgstr "Dosyalar ve ayarlar"
+
+#, fuzzy
+msgid "shortcuts:group:navigate"
+msgstr "Gezinme"
+
+#, fuzzy
+msgid "shortcuts:group:analyze"
+msgstr "Analiz"
+
+#, fuzzy
+msgid "shortcuts:group:view"
+msgstr "Görünüm"
+
+#, fuzzy
+msgid "shortcuts:group:edit"
+msgstr "Düzenleme"
+
+#, fuzzy
+msgid "shortcuts:filter"
+msgstr "Eylem veya tuş ara"
+
+#, fuzzy
+msgid "shortcuts:add"
+msgstr "Tuş ekle"
+
+#, fuzzy
+msgid "shortcuts:remove"
+msgstr "{key} tuşunu kaldır"
+
+#, fuzzy
+msgid "shortcuts:reset"
+msgstr "Varsayılan tuşlara dön"
+
+#, fuzzy
+msgid "shortcuts:reset-all"
+msgstr "Tümünü sıfırla"
+
+#, fuzzy
+msgid "shortcuts:done"
+msgstr "Tamam"
+
+#, fuzzy
+msgid "shortcuts:press"
+msgstr "Bir tuşa basın… (Esc iptal eder)"
+
+#, fuzzy
+msgid "shortcuts:moved"
+msgstr "Şunlardan alındı: {actions}"
+
+#, fuzzy
+msgid "shortcuts:mode"
+msgstr "Oyna ile Analiz arasında geçiş yap"
+
+#, fuzzy
+msgid "shortcuts:coordinates"
+msgstr "Koordinatları göster"
+
+#, fuzzy
+msgid "shortcuts:focus"
+msgstr "Odak modu"
+
+#, fuzzy
+msgid "shortcuts:pause-timer"
+msgstr "Saati duraklat"
+
+#, fuzzy
+msgid "nav:branch-up"
+msgstr "Üstteki dal"
+
+#, fuzzy
+msgid "nav:branch-down"
+msgstr "Alttaki dal"
+
+#, fuzzy
+msgid "nav:branch-point"
+msgstr "Dallanma noktasına dön"
+
+#, fuzzy
+msgid "nav:main-branch-point"
+msgstr "Ana dala dön"
+
+#, fuzzy
+msgid "analysis:stop"
+msgstr "Analizi durdur"
+
+#, fuzzy
+msgid "setup:title"
+msgstr "Pozisyonu Düzenle"
+
+#, fuzzy
+msgid "setup:black"
+msgstr "Siyah taş"
+
+#, fuzzy
+msgid "setup:white"
+msgstr "Beyaz taş"
+
+#, fuzzy
+msgid "setup:erase"
+msgstr "Taşı kaldır"
+
+#, fuzzy
+msgid "setup:triangle"
+msgstr "Üçgen"
+
+#, fuzzy
+msgid "setup:square"
+msgstr "Kare"
+
+#, fuzzy
+msgid "setup:circle"
+msgstr "Daire"
+
+#, fuzzy
+msgid "setup:cross"
+msgstr "Çarpı"
+
+#, fuzzy
+msgid "setup:letters"
+msgstr "A, B, C etiketi"
+
+#, fuzzy
+msgid "setup:numbers"
+msgstr "1, 2, 3 etiketi"
+
+#, fuzzy
+msgid "setup:to-play"
+msgstr "Sıra"
+
+#, fuzzy
+msgid "setup:to-play-hint"
+msgstr "Sıradaki oyuncuyu değiştir"
+
+#, fuzzy
+msgid "setup:black-short"
+msgstr "Siyah"
+
+#, fuzzy
+msgid "setup:white-short"
+msgstr "Beyaz"
+
+#, fuzzy
+msgid "setup:done"
+msgstr "Tamam"
+
+#, fuzzy
+msgid "setup:new-node"
+msgstr "Taşlar bu hamleden sonra yeni bir düğüme konur"
+
+#, fuzzy
+msgid "setup:status"
+msgstr "Taş veya işaret koymak için tıklayın, kaldırmak için yine tıklayın. Sağ tık: diğer renk ya da işareti sil. 1-9 tuşları bir araç seçer, Esc bitirir."
+
+#, fuzzy
+msgid "setup:illegal"
+msgstr "Mümkün değil: oyundaki sonraki bir hamle artık kurallara uygun olmaz."
+
+#, fuzzy
+msgid "setup:not-in-insert-mode"
+msgstr "Pozisyonu düzenlemeden önce hamle eklemeyi (i) bitirin."
+
+#, fuzzy
+msgid "pv:shown"
+msgstr "{shown} / {total} hamle"
+
+#, fuzzy
+msgid "pv:hint-depth"
+msgstr "Daha az veya daha çok: kaydırın ya da"
+
+#, fuzzy
+msgid "pv:hint-add"
+msgstr "Shift+Tık: hamle ağacına ekle"
+
+#, fuzzy
+msgid "pv:add"
+msgstr "{moves} hamleyi hamle ağacına ekle"
+
+#, fuzzy
+msgid "pv:add-one"
+msgstr "Bu hamleyi hamle ağacına ekle"
+
+#, fuzzy
+msgid "pv:shift-click"
+msgstr "Shift+Tık"
+
+#, fuzzy
+msgid "pv:play"
+msgstr "Bu hamleyi oyna"
+
+#, fuzzy
+msgid "pv:shorter"
+msgstr "Varyasyonun daha az hamlesini göster"
+
+#, fuzzy
+msgid "pv:longer"
+msgstr "Varyasyonun daha çok hamlesini göster"
+
+#, fuzzy
+msgid "menu:import-url"
+msgstr "Bağlantıdan Oyun Aç…"
+
+#, fuzzy
+msgid "import:link"
+msgstr "Bağlantı"
+
+#, fuzzy
+msgid "import:link:hint"
+msgstr "OGS'de (online-go.com) bir oyun veya inceleme ya da bir SGF dosyasının bağlantısı."
+
+#, fuzzy
+msgid "import:open"
+msgstr "Aç"
+
+#, fuzzy
+msgid "import:downloading"
+msgstr "{name} indiriliyor…"
+
+#, fuzzy
+msgid "import:done"
+msgstr "{name} açıldı"
+
+#, fuzzy
+msgid "import:not-a-link"
+msgstr "Bir oyun kaydının bağlantısı değil: {contents}"
+
+#, fuzzy
+msgid "watch:folder"
+msgstr "Yeni oyunlar için klasörü izle"
+
+#, fuzzy
+msgid "watch:folder:hint"
+msgstr "Oraya kaydedilen oyunlar, örneğin Fox veya Tygem tarafından, biter bitmez açılmak üzere önerilir. Alt klasörler de izlenir."
+
+#, fuzzy
+msgid "watch:off"
+msgstr "İzlenmiyor"
+
+#, fuzzy
+msgid "watch:stop"
+msgstr "Durdur"
+
+#, fuzzy
+msgid "watch:new-game"
+msgstr "Yeni oyun kaydı"
+
+#, fuzzy
+msgid "watch:open"
+msgstr "Aç"
+
+#, fuzzy
+msgid "watch:failed"
+msgstr "{folder} izlenemiyor: {error}"
+
+#, fuzzy
+msgid "gametab:games"
+msgstr "Açık oyunlar"
+
+#, fuzzy
+msgid "gametab:new-game"
+msgstr "Yeni oyun"
+
+#, fuzzy
+msgid "gametab:new"
+msgstr "Yeni sekme"
+
+#, fuzzy
+msgid "gametab:close"
+msgstr "Sekmeyi kapat"
+
+#, fuzzy
+msgid "gametab:next"
+msgstr "Sonraki sekme"
+
+#, fuzzy
+msgid "gametab:previous"
+msgstr "Önceki sekme"
+
+#, fuzzy
+msgid "gametab:unsaved"
+msgstr "Kaydedilmemiş değişiklikler"
+
+#, fuzzy
+msgid "batch:title"
+msgstr "Oyunları analiz et"
+
+#, fuzzy
+msgid "batch:folder"
+msgstr "Klasör"
+
+#, fuzzy
+msgid "batch:folder:hint"
+msgstr "İçindeki oyun kayıtları (SGF, GIB, NGF), baktığınız oyunun ardından birer birer analiz edilir ve ilerlemenize eklenir."
+
+#, fuzzy
+msgid "batch:choose"
+msgstr "Klasör seçin…"
+
+#, fuzzy
+msgid "batch:chosen"
+msgstr "{count} oyun kaydı"
+
+#, fuzzy
+msgid "batch:recursive"
+msgstr "Alt klasörleri dahil et"
+
+#, fuzzy
+msgid "batch:visits"
+msgstr "Hamle başına ziyaret"
+
+#, fuzzy
+msgid "batch:visits:hint"
+msgstr "Daha çok ziyaret daha çok hata bulur ama daha uzun sürer."
+
+#, fuzzy
+msgid "batch:skip"
+msgstr "Önceden analiz edilmiş oyunları atla"
+
+#, fuzzy
+msgid "batch:output"
+msgstr "Analiz edilen oyunları şuraya kaydet"
+
+#, fuzzy
+msgid "batch:output:hint"
+msgstr "Her oyun analiziyle birlikte oraya kaydedilir, böylece açarken yeniden analiz gerekmez. Asıl dosyalar değiştirilmez."
+
+#, fuzzy
+msgid "batch:output:none"
+msgstr "Kaydetme"
+
+#, fuzzy
+msgid "batch:start"
+msgstr "Analiz et"
+
+#, fuzzy
+msgid "batch:cancel"
+msgstr "Durdur"
+
+#, fuzzy
+msgid "batch:background"
+msgstr "Arka planda devam et"
+
+#, fuzzy
+msgid "batch:progress"
+msgstr "{total} oyunun {done} tanesi bitti"
+
+#, fuzzy
+msgid "batch:current"
+msgstr "{name} analiz ediliyor: {total} pozisyonun {done} tanesi"
+
+#, fuzzy
+msgid "batch:counts"
+msgstr "{analyzed} analiz edildi, {skipped} atlandı, {failed} başarısız"
+
+#, fuzzy
+msgid "batch:finished"
+msgstr "Analiz bitti: {analyzed} analiz edildi, {skipped} atlandı, {failed} başarısız"
+
+#, fuzzy
+msgid "batch:failed"
+msgstr "Klasör analiz edilemiyor: {error}"
+
+#, fuzzy
+msgid "batch:no-engine"
+msgstr "KataGo çalışmıyor"
+
+#, fuzzy
+msgid "progress:title"
+msgstr "İlerleme"
+
+#, fuzzy
+msgid "progress:empty"
+msgstr "Henüz analiz edilmiş oyun yok. İlerlemenizi burada izlemek için oyunlarınızın bulunduğu bir klasörü analiz edin."
+
+#, fuzzy
+msgid "progress:range"
+msgstr "Gösterilen oyunlar"
+
+#, fuzzy
+msgid "progress:last"
+msgstr "Son {count}"
+
+#, fuzzy
+msgid "progress:all"
+msgstr "Tümü"
+
+#, fuzzy
+msgid "progress:my-names"
+msgstr "Adlarınız"
+
+#, fuzzy
+msgid "progress:my-names:hint"
+msgstr "Oynarken kullandığınız adlar, virgülle ayrılmış"
+
+#, fuzzy
+msgid "progress:add-name"
+msgstr "Bu benim"
+
+#, fuzzy
+msgid "progress:names-first"
+msgstr "Oyunlarınızı görmek için oynarken kullandığınız adları girin."
+
+#, fuzzy
+msgid "progress:no-games-of-mine"
+msgstr "Analiz edilen oyunların hiçbiri bu adlarla oynanmamış."
+
+#, fuzzy
+msgid "progress:games"
+msgstr "Oyunlar"
+
+#, fuzzy
+msgid "progress:wins-losses"
+msgstr "{wins} galibiyet · {losses} mağlubiyet"
+
+#, fuzzy
+msgid "progress:accuracy"
+msgstr "İsabet"
+
+#, fuzzy
+msgid "progress:loss-per-move"
+msgstr "Hamle başına kaybedilen puan"
+
+#, fuzzy
+msgid "progress:blunders"
+msgstr "Oyun başına büyük hata"
+
+#, fuzzy
+msgid "progress:blunders-short"
+msgstr "Büyük hatalar"
+
+#, fuzzy
+msgid "progress:mistakes-per-game"
+msgstr "oyun başına hata"
+
+#, fuzzy
+msgid "progress:moves"
+msgstr "hamle"
+
+#, fuzzy
+msgid "progress:no-change"
+msgstr "değişiklik yok"
+
+#, fuzzy
+msgid "progress:vs-earlier"
+msgstr "önceki oyunlara göre"
+
+#, fuzzy
+msgid "progress:accuracy-chart"
+msgstr "Zaman içinde isabet"
+
+#, fuzzy
+msgid "progress:phase-chart"
+msgstr "Evreye göre hamle başına kaybedilen puan"
+
+#, fuzzy
+msgid "progress:each-game"
+msgstr "her oyun"
+
+#, fuzzy
+msgid "progress:trend"
+msgstr "{count} oyunun ortalaması"
+
+#, fuzzy
+msgid "progress:date"
+msgstr "Tarih"
+
+#, fuzzy
+msgid "progress:opponent"
+msgstr "Rakip"
+
+#, fuzzy
+msgid "progress:result"
+msgstr "Sonuç"
+
+#, fuzzy
+msgid "progress:won"
+msgstr "Kazandı"
+
+#, fuzzy
+msgid "progress:lost"
+msgstr "Kaybetti"
+
+#, fuzzy
+msgid "progress:played-black"
+msgstr "Siyahla oynadınız"
+
+#, fuzzy
+msgid "progress:played-white"
+msgstr "Beyazla oynadınız"
+
+#, fuzzy
+msgid "analysis:human"
+msgstr "İnsan Hamleleri"
+
+#, fuzzy
+msgid "tab:human"
+msgstr "İnsan"
+
+#, fuzzy
+msgid "human:rank"
+msgstr "Karşılaştır"
+
+#, fuzzy
+msgid "human:no-model"
+msgstr "İnsan oyuncularla karşılaştırma için KataGo'nun insansı modeli gerekir: Genel ve Motor Ayarları'ndan indirin."
+
+#, fuzzy
+msgid "human:no-policy"
+msgstr "KataGo insan politikası vermedi: Genel ve Motor Ayarları'nda insansı modeli kontrol edin."
+
+#, fuzzy
+msgid "human:played"
+msgstr "Oynanan hamle"
+
+#, fuzzy
+msgid "human:played-detail"
+msgstr "{lost} puan kaybettirdi; {rank} oyuncuların {share} kadarı bunu oynardı."
+
+#, fuzzy
+msgid "human:typical"
+msgstr "Tipik bir {rank} hatası"
+
+#, fuzzy
+msgid "human:typical:explain"
+msgstr "Birçok {rank} oyuncu da bunu oynardı: daha iyi hamleyi öğrenmeye değer."
+
+#, fuzzy
+msgid "human:rare"
+msgstr "{rank} için nadir bir büyük hata"
+
+#, fuzzy
+msgid "human:rare:explain"
+msgstr "Az sayıda {rank} oyuncu bunu oynardı: büyük olasılıkla bir anlayış eksikliği değil, bir dalgınlık."
+
+#, fuzzy
+msgid "human:mistake"
+msgstr "Bir hata"
+
+#, fuzzy
+msgid "human:mistake:explain"
+msgstr "Bazı {rank} oyuncular bunu oynardı."
+
+#, fuzzy
+msgid "human:find"
+msgstr "Az sayıda {rank} oyuncunun bulduğu bir hamle"
+
+#, fuzzy
+msgid "human:find:explain"
+msgstr "KataGo buna katılıyor, ama az sayıda {rank} oyuncu bunu görürdü."
+
+#, fuzzy
+msgid "human:fine"
+msgstr "İyi"
+
+#, fuzzy
+msgid "human:fine:explain"
+msgstr "Gerçek bir kayıp yok."
+
+#, fuzzy
+msgid "human:next"
+msgstr "Sonraki hamle: {rank} oyuncular ve KataGo"
+
+#, fuzzy
+msgid "human:move"
+msgstr "Hamle"
+
+#, fuzzy
+msgid "human:share"
+msgstr "{rank} oyuncular"
+
+#, fuzzy
+msgid "human:best"
+msgstr "en iyi"
+
+#, fuzzy
+msgid "human:katago-pick"
+msgstr "KataGo'nun seçimi"
+
+#, fuzzy
+msgid "deck:title"
+msgstr "Hata destesi"
+
+#, fuzzy
+msgid "deck:review-due"
+msgstr "Hata destesini tekrar et"
+
+#, fuzzy
+msgid "deck:hidden"
+msgstr "Hamlenizi oynayana kadar gizli"
+
+#, fuzzy
+msgid "deck:tab"
+msgstr "Hata, hamle {move}"
+
+#, fuzzy
+msgid "deck:added"
+msgstr "Hata destesine eklendi: {count}"
+
+#, fuzzy
+msgid "deck:none-due"
+msgstr "Şu an tekrar edilecek bir şey yok"
+
+#, fuzzy
+msgid "deck:review"
+msgstr "Şimdi {count} tekrar et"
+
+#, fuzzy
+msgid "deck:summary"
+msgstr "Pozisyon: {cards} · şimdi tekrar edilecek: {due}"
+
+#, fuzzy
+msgid "deck:empty"
+msgstr "Henüz pozisyon yok. Aşağıdan analiz edilmiş bir oyunun hatalarını ekleyin ya da \"Oyunları analiz et\" sizinkileri eklesin."
+
+#, fuzzy
+msgid "deck:settings"
+msgstr "Ayarlar"
+
+#, fuzzy
+msgid "deck:min-loss"
+msgstr "Bir hata en az şu kadar kaybettirir (puan)"
+
+#, fuzzy
+msgid "deck:pass-loss"
+msgstr "Bir hamle en fazla şu kadar kaybettirirse geçer (puan)"
+
+#, fuzzy
+msgid "deck:per-game"
+msgstr "Oyuncu ve oyun başına en fazla bu kadar"
+
+#, fuzzy
+msgid "deck:from-game"
+msgstr "Bu oyundan"
+
+#, fuzzy
+msgid "deck:not-analyzed"
+msgstr "Önce oyunu analiz edin: yalnızca KataGo'nun analiz ettiği hamlelere bakılır."
+
+#, fuzzy
+msgid "deck:found"
+msgstr "Hatalar: {count}"
+
+#, fuzzy
+msgid "deck:add"
+msgstr "Ekle"
+
+#, fuzzy
+msgid "deck:game"
+msgstr "Oyun"
+
+#, fuzzy
+msgid "deck:move"
+msgstr "Oynanan hamle"
+
+#, fuzzy
+msgid "deck:lost"
+msgstr "Kayıp"
+
+#, fuzzy
+msgid "deck:next-review-short"
+msgstr "Sonraki tekrar"
+
+#, fuzzy
+msgid "deck:tries"
+msgstr "Çözüldü"
+
+#, fuzzy
+msgid "deck:move-at"
+msgstr "{move} (hamle {number})"
+
+#, fuzzy
+msgid "deck:practice"
+msgstr "Alıştırma"
+
+#, fuzzy
+msgid "deck:remove"
+msgstr "Desteden çıkar"
+
+#, fuzzy
+msgid "deck:new"
+msgstr "Yeni"
+
+#, fuzzy
+msgid "deck:due-now"
+msgstr "Şimdi"
+
+#, fuzzy
+msgid "deck:in-minutes"
+msgstr "{count} dk sonra"
+
+#, fuzzy
+msgid "deck:in-hours"
+msgstr "{count} sa sonra"
+
+#, fuzzy
+msgid "deck:in-days"
+msgstr "{count} gün sonra"
+
+#, fuzzy
+msgid "deck:source"
+msgstr "{game}, hamle {move}"
+
+#, fuzzy
+msgid "deck:gave-up"
+msgstr "Cevap gösterildi: bu pozisyon yakında geri gelecek."
+
+#, fuzzy
+msgid "deck:best"
+msgstr "{move}: KataGo'nun en iyi hamlesi kadar iyi"
+
+#, fuzzy
+msgid "deck:passed"
+msgstr "{move} yalnızca {lost} puan kaybettiriyor: geçti"
+
+#, fuzzy
+msgid "deck:missed"
+msgstr "{move} {lost} puan kaybettiriyor: tam değil"
+
+#, fuzzy
+msgid "deck:answer"
+msgstr "Oyunda {played} {lost} puan kaybettirdi; KataGo'nun en iyisi {best}."
+
+#, fuzzy
+msgid "deck:next-review"
+msgstr "Sonraki tekrar: {when}."
+
+#, fuzzy
+msgid "deck:find-B"
+msgstr "Sıra Siyahta: oyundakinden daha iyi bir hamle bulun"
+
+#, fuzzy
+msgid "deck:find-W"
+msgstr "Sıra Beyazda: oyundakinden daha iyi bir hamle bulun"
+
+#, fuzzy
+msgid "deck:checking"
+msgstr "{move}: KataGo hamlenizi kontrol ediyor…"
+
+#, fuzzy
+msgid "deck:count"
+msgstr "{index} / {total}"
+
+#, fuzzy
+msgid "deck:give-up"
+msgstr "Cevabı göster"
+
+#, fuzzy
+msgid "deck:to-position"
+msgstr "Pozisyona dön"
+
+#, fuzzy
+msgid "deck:next"
+msgstr "Sonraki pozisyon ({count} kaldı)"
+
+#, fuzzy
+msgid "deck:finish"
+msgstr "Bitir"
+
+#, fuzzy
+msgid "batch:deck"
+msgstr "Hatalarımı hata destesine ekle"
+
+#, fuzzy
+msgid "batch:deck:hint"
+msgstr "Oynadığınız tarafın en büyük hataları, destenin ayarlarına göre."
+
+#, fuzzy
+msgid "batch:deck:names"
+msgstr "Oynarken kullandığınız adlar gerekir: bunları İlerleme'de girin."
+
+#, fuzzy
+msgid "touch:confirm"
+msgstr "Dokunmatik ekranlarda oynamak için iki kez dokun"
+
+#, fuzzy
+msgid "touch:confirm:hint"
+msgstr "İlk dokunuş taşı ya da en iyi hamlelerden birinin varyasyonunu gösterir; noktaya yeniden dokunmak hamleyi oynar."
+
+#, fuzzy
+msgid "touch:tap-again"
+msgstr "Oynamak için yeniden dokunun"
+
+#, fuzzy
+msgid "engine:browser"
+msgstr "Tarayıcıda Katraineo bir KataGo sunucusuna ihtiyaç duyar: Genel ve Motor Ayarları'nda, Uzak motor bölümüne ws:// veya wss:// adresini girin."
+
+#, fuzzy
+msgid "deck:correct"
+msgstr "{move} doğru"
+
+#, fuzzy
+msgid "deck:wrong"
+msgstr "{move} cevap değil"
+
+#, fuzzy
+msgid "deck:history"
+msgstr "Tekrar geçmişi"
+
+#, fuzzy
+msgid "deck:import-failed"
+msgstr "Problemler içe aktarılamıyor: {error}"
+
+#, fuzzy
+msgid "deck:import-file"
+msgstr "Problem dosyası içe aktar…"
+
+#, fuzzy
+msgid "deck:import-folder"
+msgstr "Problem klasörü içe aktar…"
+
+#, fuzzy
+msgid "deck:import-unreadable"
+msgstr "Okunamadı: {files}"
+
+#, fuzzy
+msgid "deck:imported"
+msgstr "Hata destesine eklenen problemler: {count} (bulunan {problems} problemden)"
+
+#, fuzzy
+msgid "deck:new-per-day"
+msgstr "Günlük yeni pozisyon"
+
+#, fuzzy
+msgid "deck:open-game"
+msgstr "Oyunu aç"
+
+#, fuzzy
+msgid "deck:or"
+msgstr " veya "
+
+#, fuzzy
+msgid "deck:position"
+msgstr "Pozisyon"
+
+#, fuzzy
+msgid "deck:problem"
+msgstr "Problem"
+
+#, fuzzy
+msgid "deck:problem-answer"
+msgstr "Cevap: {moves}."
+
+#, fuzzy
+msgid "deck:problem-best"
+msgstr "KataGo'nun en iyisi {best}."
+
+#, fuzzy
+msgid "deck:problem-tab"
+msgstr "Problem: {name}"
+
+#, fuzzy
+msgid "deck:problem-B"
+msgstr "Siyah oynar"
+
+#, fuzzy
+msgid "deck:problem-W"
+msgstr "Beyaz oynar"
+
+#, fuzzy
+msgid "deck:problems"
+msgstr "Problemler"
+
+#, fuzzy
+msgid "deck:problems:hint"
+msgstr "SGF problemleri: dosya başına bir tane ya da tek dosyada bir koleksiyon. Bir deneme, kaydın doğru olarak işaretlediği varyasyonlara (RIGHT, Correct, +) göre, hiçbiri işaretli değilse KataGo tarafından değerlendirilir."
+
+#, fuzzy
+msgid "progress:view"
+msgstr "Görünüm"
+
+#, fuzzy
+msgid "progress:games-view"
+msgstr "Oyunlar"
+
+#, fuzzy
+msgid "progress:deck-not-tried"
+msgstr "Henüz hiçbir pozisyon denenmedi. Nasıl gittiğini burada izlemek için hata destesini tekrar edin."
+
+#, fuzzy
+msgid "progress:tries"
+msgstr "Denemeler, son {count} gün"
+
+#, fuzzy
+msgid "progress:solved"
+msgstr "Çözülen: {count}"
+
+#, fuzzy
+msgid "progress:solve-rate"
+msgstr "Çözme oranı, son {count} gün"
+
+#, fuzzy
+msgid "progress:vs-before"
+msgstr "önceki {count} güne göre"
+
+#, fuzzy
+msgid "progress:to-review"
+msgstr "Şimdi tekrar edilecek"
+
+#, fuzzy
+msgid "progress:new-left"
+msgstr "Bugün kalan yeni: {count}"
+
+#, fuzzy
+msgid "progress:positions"
+msgstr "Pozisyonlar"
+
+#, fuzzy
+msgid "progress:not-tried"
+msgstr "Henüz denenmedi: {count}"
+
+#, fuzzy
+msgid "progress:tries-chart"
+msgstr "Günlük denemeler, son {count} gün"
+
+#, fuzzy
+msgid "progress:solved-legend"
+msgstr "Çözülen"
+
+#, fuzzy
+msgid "progress:missed-legend"
+msgstr "Kaçırılan"
+
+#, fuzzy
+msgid "progress:tries-legend"
+msgstr "Denemeler"
+
+#, fuzzy
+msgid "progress:solve-rate-chart"
+msgstr "Haftalık çözme oranı, son {count} hafta"
+
+#, fuzzy
+msgid "progress:solve-rate-legend"
+msgstr "Çözülen oranı"
+
+#, fuzzy
+msgid "progress:week-of"
+msgstr "{day} haftası"
+
+#, fuzzy
+msgid "progress:most-missed"
+msgstr "En sık kaçırılan"
+
+#, fuzzy
+msgid "progress:last-try"
+msgstr "Son deneme"
+
+#, fuzzy
+msgid "progress:deck-empty"
+msgstr "Hata destesinde henüz pozisyon yok: analiz edilmiş oyunlarınızın hatalarını ekleyin ya da problem içe aktarın."
+
+#, fuzzy
+msgid "batch:ranks"
+msgstr "Her oyunun oynandığı seviyeyi tahmin et"
+
+#, fuzzy
+msgid "batch:ranks:hint"
+msgstr "İnsansı modelle, analizden sonra: her pozisyon ve sorulan her seviye için bir hızlı sorgu."
+
+#, fuzzy
+msgid "batch:ranks:no-model"
+msgstr "KataGo'nun insansı modeli gerekir: Genel ve Motor Ayarları'ndan indirin."
+
+#, fuzzy
+msgid "batch:current-ranks"
+msgstr "{name} için seviye tahmini: {total} sorgunun {done} tanesi"
+
+#, fuzzy
+msgid "batch:source"
+msgstr "Oyunların kaynağı"
+
+#, fuzzy
+msgid "batch:source-folder"
+msgstr "Bir klasör"
+
+#, fuzzy
+msgid "batch:source-ogs"
+msgstr "OGS hesapları"
+
+#, fuzzy
+msgid "batch:ogs-names"
+msgstr "OGS kullanıcı adları"
+
+#, fuzzy
+msgid "batch:ogs-names:hint"
+msgstr "Virgülle ayrılmış. Bunların kütüphanede henüz olmayan bitmiş oyunları online-go.com'dan indirilip analiz edilir ve adlar İlerleme'deki adlarınıza eklenir."
+
+#, fuzzy
+msgid "batch:ogs-recent"
+msgstr "Bakılacak en yeni oyunlar"
+
+#, fuzzy
+msgid "batch:ogs-recent:hint"
+msgstr "Her hesap için. OGS'ye saniyede en fazla bir kez sorulur, bu yüzden uzun bir liste biraz zaman alır."
+
+#, fuzzy
+msgid "batch:ogs-missing"
+msgstr "OGS'de {names} adlı bir hesap yok."
+
+#, fuzzy
+msgid "batch:ogs-looking"
+msgstr "OGS'de aranıyor…"
+
+#, fuzzy
+msgid "batch:listing"
+msgstr "OGS'de {name} için yeni oyunlar aranıyor…"
+
+#, fuzzy
+msgid "batch:ogs-none"
+msgstr "OGS'de yeni oyun yok."
+
+#, fuzzy
+msgid "progress:rank"
+msgstr "Oynadığı seviye"
+
+#, fuzzy
+msgid "progress:rank-chart"
+msgstr "İnsansı modele göre oynanan seviye"
+
+#, fuzzy
+msgid "progress:rank-short"
+msgstr "Seviye"
+
+#, fuzzy
+msgid "progress:rank-unit"
+msgstr " seviye"
+
+#, fuzzy
+msgid "rank:title"
+msgstr "Oynadığı seviye"
+
+#, fuzzy
+msgid "rank:explain"
+msgstr "Her oyuncunun bu oyunu hangi seviyede oynadığını tahmin eder: KataGo'nun insansı modeline göre hamlelerinin her seviyedeki oyuncular için ne kadar olası olduğu."
+
+#, fuzzy
+msgid "rank:estimate"
+msgstr "Tahmin et"
+
+#, fuzzy
+msgid "rank:again"
+msgstr "Yeniden tahmin et"
+
+#, fuzzy
+msgid "rank:failed"
+msgstr "Seviye tahmin edilemiyor: {error}"
+
+#, fuzzy
+msgid "rank:player"
+msgstr "Oyuncu"
+
+#, fuzzy
+msgid "rank:progress"
+msgstr "{total} sorgunun {done} tanesi"
+
+#, fuzzy
+msgid "rank:range"
+msgstr "Muhtemelen {range}, {moves} hamleye göre"
+
+#, fuzzy
+msgid "rank:too-few"
+msgstr "Söylemek için çok az hamle"
+
+#, fuzzy
+msgid "rank:whole-game"
+msgstr "Oyun"
+
+#, fuzzy
+msgid "dialog:failed"
+msgstr "Bu pencere açılamadı: {error}"

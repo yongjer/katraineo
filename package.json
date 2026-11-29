@@ -12,6 +12,7 @@
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "i18n:missing": "node scripts/i18n-missing.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "fetch:resources": "node scripts/fetch-resources.mjs",

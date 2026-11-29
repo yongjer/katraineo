@@ -130,6 +130,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      # what the UI languages still lack (it never fails): new text goes into en.po and tw.po first
+      - run: npm run i18n:missing
       # the web version (connects to a KataGo server over a WebSocket; see "Web version" in README.md)
       - run: npm run build:web
       - uses: actions/upload-artifact@v5
