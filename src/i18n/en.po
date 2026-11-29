@@ -1607,3 +1607,180 @@ msgstr "Open"
 
 msgid "watch:failed"
 msgstr "Cannot watch {folder}: {error}"
+
+msgid "gametab:games"
+msgstr "Open games"
+
+msgid "gametab:new-game"
+msgstr "New game"
+
+msgid "gametab:new"
+msgstr "New tab"
+
+msgid "gametab:close"
+msgstr "Close tab"
+
+msgid "gametab:next"
+msgstr "Next tab"
+
+msgid "gametab:previous"
+msgstr "Previous tab"
+
+msgid "gametab:unsaved"
+msgstr "Unsaved changes"
+
+msgid "batch:title"
+msgstr "Analyze a folder of games"
+
+msgid "batch:folder"
+msgstr "Folder"
+
+msgid "batch:folder:hint"
+msgstr "Game records (SGF, GIB, NGF) in it are analyzed one after another, behind the game you are looking at, and added to your progress."
+
+msgid "batch:choose"
+msgstr "Choose a folder…"
+
+msgid "batch:chosen"
+msgstr "{count} game records"
+
+msgid "batch:recursive"
+msgstr "Include subfolders"
+
+msgid "batch:visits"
+msgstr "Visits per move"
+
+msgid "batch:visits:hint"
+msgstr "More visits find more mistakes but take longer."
+
+msgid "batch:skip"
+msgstr "Skip games already analyzed"
+
+msgid "batch:output"
+msgstr "Save analyzed games to"
+
+msgid "batch:output:hint"
+msgstr "Each game is saved there with its analysis, so that opening it needs no analysis. The original files are not changed."
+
+msgid "batch:output:none"
+msgstr "Do not save"
+
+msgid "batch:start"
+msgstr "Analyze"
+
+msgid "batch:cancel"
+msgstr "Stop"
+
+msgid "batch:background"
+msgstr "Continue in the background"
+
+msgid "batch:progress"
+msgstr "{done} of {total} games done"
+
+msgid "batch:current"
+msgstr "Analyzing {name}: {done} of {total} positions"
+
+msgid "batch:counts"
+msgstr "{analyzed} analyzed, {skipped} skipped, {failed} failed"
+
+msgid "batch:finished"
+msgstr "Folder analysis finished: {analyzed} analyzed, {skipped} skipped, {failed} failed"
+
+msgid "batch:failed"
+msgstr "Cannot analyze the folder: {error}"
+
+msgid "batch:no-engine"
+msgstr "KataGo is not running"
+
+msgid "progress:title"
+msgstr "Progress"
+
+msgid "progress:empty"
+msgstr "No games analyzed yet. Analyze a folder of your games to follow your progress here."
+
+msgid "progress:range"
+msgstr "Games shown"
+
+msgid "progress:last"
+msgstr "Last {count}"
+
+msgid "progress:all"
+msgstr "All"
+
+msgid "progress:my-names"
+msgstr "Your names"
+
+msgid "progress:my-names:hint"
+msgstr "The names you play under, separated by commas"
+
+msgid "progress:add-name"
+msgstr "This is me"
+
+msgid "progress:names-first"
+msgstr "Enter the names you play under to see your games."
+
+msgid "progress:no-games-of-mine"
+msgstr "None of the analyzed games was played under these names."
+
+msgid "progress:games"
+msgstr "Games"
+
+msgid "progress:wins-losses"
+msgstr "{wins} won · {losses} lost"
+
+msgid "progress:accuracy"
+msgstr "Accuracy"
+
+msgid "progress:loss-per-move"
+msgstr "Points lost per move"
+
+msgid "progress:blunders"
+msgstr "Blunders per game"
+
+msgid "progress:blunders-short"
+msgstr "Blunders"
+
+msgid "progress:mistakes-per-game"
+msgstr "mistakes per game"
+
+msgid "progress:moves"
+msgstr "moves"
+
+msgid "progress:no-change"
+msgstr "no change"
+
+msgid "progress:vs-earlier"
+msgstr "vs earlier games"
+
+msgid "progress:accuracy-chart"
+msgstr "Accuracy over time"
+
+msgid "progress:phase-chart"
+msgstr "Points lost per move by phase"
+
+msgid "progress:each-game"
+msgstr "each game"
+
+msgid "progress:trend"
+msgstr "average of {count} games"
+
+msgid "progress:date"
+msgstr "Date"
+
+msgid "progress:opponent"
+msgstr "Opponent"
+
+msgid "progress:result"
+msgstr "Result"
+
+msgid "progress:won"
+msgstr "Won"
+
+msgid "progress:lost"
+msgstr "Lost"
+
+msgid "progress:played-black"
+msgstr "You played Black"
+
+msgid "progress:played-white"
+msgstr "You played White"

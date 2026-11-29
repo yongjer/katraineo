@@ -20,6 +20,7 @@ import { Dialogs } from "./Dialogs";
 import { Graph } from "./Graph";
 import { MoveTree } from "./MoveTree";
 import { SetupToolbar } from "./SetupToolbar";
+import { TabBar } from "./TabBar";
 import { handleKeyDown, useShortcutLabels } from "./shortcuts";
 import { useAppearance } from "./theme";
 import { TimerPanel } from "./Timer";
@@ -75,6 +76,7 @@ export function App() {
   return (
     <div className={`app focus-${focusMode}`} key={lang}>
       {focusMode < 2 && <TopBar />}
+      {focusMode < 2 && <TabBar />}
       <main className="main">
         <section className="board-area">
           <SetupToolbar />

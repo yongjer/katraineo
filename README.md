@@ -22,8 +22,9 @@ Set up Katraineo (https://github.com/yongjer/katraineo) for my OS and architectu
 * **Fast, native desktop experience** — Built with [Tauri v2](https://v2.tauri.app/) (Rust), React, and TypeScript with crisp SVG board rendering, native file dialogs, OS file associations (`.sgf`, `.gib`, `.ngf`), single-instance file handoff, remembered window layout, and a *Recent Files* menu.
 * **Ready out of the box — local, remote, or CPU** — Bundles KataGo (`Metal` on Apple Silicon, `OpenCL` on Windows/Linux) with the `b10c384h6nbt` transformer model, connects to remote WebSocket KataGo servers with automatic reconnect & query resumption, supports custom SSH commands, and offers a one-click CPU (Eigen) fallback download on Windows and Linux.
 * **Built-in model manager & signed auto-updates** — Download human-like, medium/large transformer (`b10c512`, `b11c768`), and latest/strongest distributed models right inside the app (with progress and cancellation), and stay up to date via signed in-app updates.
-* **Safe editing workflow** — Protects unsaved games, notes, and branches before replacing or closing, automatically saves recovery snapshots on disk, and writes files atomically with full charset detection.
+* **Safe editing workflow** — Protects unsaved games, notes, and branches before a tab or the window is closed, automatically saves recovery snapshots of every open game on disk, and writes files atomically with full charset detection.
 * **Focused Go training & deep analysis** — Instant point-loss feedback dots, teaching mode with automatic mistake undo, calibrated & human-like AI opponents, performance reports by game phase, tsumego frames, region-of-interest search, and insert mode.
+* **Many games at once** — Each open game has a tab of its own and keeps being analyzed in the background. *Analyze a folder of games* analyzes a whole folder of game records (Fox, Tygem, OGS downloads, your own SGFs) behind the game you are looking at, and *Progress* follows your accuracy and the points you lose in the opening, midgame and endgame over all of them.
 * **Agent & automation friendly** — Ships with a UI-free TypeScript core (`src/core/`), a local browser engine bridge (`scripts/engine-bridge.mjs`), single-instance CLI file opening, WebDriver E2E harness, and semantic ARIA roles for AI coding and browser/desktop agents.
 * **Broad format & language support** — Reads and writes `.sgf` (including saved `KT` analysis caches), `.gib`, and `.ngf` files, imports games via drag-and-drop, the clipboard, or a link (OGS games and reviews open straight from their page's address), offers new records in a watched folder (Fox, Tygem) with one click, and ships with 11 UI languages.
 
@@ -178,6 +179,9 @@ Deep analysis & study actions (*Analysis Options*):
 | <kbd>Ctrl</kbd> + <kbd>v</kbd> | Import an SGF from the clipboard, or the game behind a link on it: an SGF file, or a game or review on OGS (`online-go.com/game/…`) |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>v</kbd> | Open a game from a link (OGS game or review, or an SGF file) |
 | <kbd>Ctrl</kbd> + <kbd>c</kbd> | Copy the current game as SGF to the clipboard |
+| <kbd>Ctrl</kbd> + <kbd>t</kbd> | New game in a new tab (with the settings of the last one) |
+| <kbd>Ctrl</kbd> + <kbd>w</kbd> / middle-click a tab | Close the tab (asks first when the game has unsaved changes) |
+| <kbd>Ctrl</kbd> + <kbd>Tab</kbd> / <kbd>Ctrl</kbd> + <kbd>PageDown</kbd> | Next tab (<kbd>Shift</kbd> or <kbd>PageUp</kbd>: previous tab) |
 
 On macOS, <kbd>Cmd</kbd> works wherever this table lists <kbd>Ctrl</kbd>.
 

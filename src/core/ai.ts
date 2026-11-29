@@ -702,6 +702,7 @@ export async function generateAiMove(game: Game, mode: string, settings: AiSetti
     if (e instanceof AnalysisDiscardedError) return null;
     throw e;
   }
+  if (!game.active) return null; // its tab was left or closed while the AI thought
   const played = game.play(move, { expectedNode: strategy.cn });
   if (played) played.aiThoughts = thoughts;
   return played;

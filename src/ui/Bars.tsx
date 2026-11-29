@@ -104,6 +104,9 @@ export function TopBar() {
             />
             <MenuItem label={t("menu:katago-log")} onClick={() => openDialog("log")} />
             <hr />
+            <MenuItem label={t("batch:title")} shortcut={key("batch")} onClick={() => openDialog("batch")} />
+            <MenuItem label={t("progress:title")} shortcut={key("progress")} onClick={() => openDialog("progress")} />
+            <hr />
             <MenuItem label={t("shortcuts:focus")} shortcut={key("focus")} onClick={cycleFocusMode} />
             <MenuItem label={t("menu:shortcuts")} shortcut={key("shortcuts")} onClick={() => openDialog("shortcuts")} />
             {platform.isDesktop && (

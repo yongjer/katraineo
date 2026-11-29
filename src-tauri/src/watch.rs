@@ -1,5 +1,6 @@
-//! Watching a folder for new game records, such as the folder where Fox or Tygem saves finished games. The UI hears
-//! of each new or changed record once it has stopped changing (`watched-game-file`), and offers to open it.
+//! Folders of game records: listing them (for analyzing a folder of games at once), and watching a folder for new
+//! ones, such as the folder where Fox or Tygem saves finished games. The UI hears of each new or changed record once
+//! it has stopped changing (`watched-game-file`), and offers to open it.
 //!
 //! The folder is scanned every two seconds rather than watched with OS notifications: that works the same on every
 //! platform and for network folders, and a record is only announced once two scans in a row found it the same,
@@ -16,8 +17,10 @@ use tauri::{AppHandle, Emitter, State};
 use crate::files::is_game_record_path;
 
 const POLL: Duration = Duration::from_secs(2);
-/// Subfolders are scanned this deep (some programs save games in a folder per month or per day).
+/// Subfolders are watched this deep (some programs save games in a folder per month or per day).
 const MAX_DEPTH: usize = 3;
+/// Subfolders are listed this deep.
+const MAX_LIST_DEPTH: usize = 8;
 /// A scan stops after this many records: a folder that large is not one games are saved to.
 const MAX_FILES: usize = 50_000;
 
@@ -26,12 +29,16 @@ pub type Snapshot = HashMap<PathBuf, (u64, SystemTime)>;
 
 /// The game records in `dir` and its subfolders (not hidden ones), up to `MAX_DEPTH` deep.
 pub fn scan(dir: &Path) -> Snapshot {
+    scan_to_depth(dir, MAX_DEPTH)
+}
+
+fn scan_to_depth(dir: &Path, max_depth: usize) -> Snapshot {
     let mut found = Snapshot::new();
-    scan_into(dir, 0, &mut found);
+    scan_into(dir, 0, max_depth, &mut found);
     found
 }
 
-fn scan_into(dir: &Path, depth: usize, found: &mut Snapshot) {
+fn scan_into(dir: &Path, depth: usize, max_depth: usize, found: &mut Snapshot) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     for entry in entries.flatten() {
         if found.len() >= MAX_FILES {
@@ -41,8 +48,8 @@ fn scan_into(dir: &Path, depth: usize, found: &mut Snapshot) {
         let Ok(meta) = entry.metadata() else { continue };
         let hidden = entry.file_name().to_string_lossy().starts_with('.');
         if meta.is_dir() {
-            if depth < MAX_DEPTH && !hidden {
-                scan_into(&path, depth + 1, found);
+            if depth < max_depth && !hidden {
+                scan_into(&path, depth + 1, max_depth, found);
             }
         } else if meta.is_file() && !hidden && is_game_record_path(&path.to_string_lossy()) {
             found.insert(path, (meta.len(), meta.modified().unwrap_or(SystemTime::UNIX_EPOCH)));
@@ -85,6 +92,21 @@ impl Tracker {
         finished.sort();
         finished
     }
+}
+
+/// The game records in a folder, and in its subfolders when `recursive`, sorted by path.
+#[tauri::command]
+pub fn list_game_files(path: String, recursive: bool) -> Result<Vec<String>, String> {
+    let dir = PathBuf::from(path.trim());
+    if !dir.is_dir() {
+        return Err(format!("{path} is not a folder"));
+    }
+    let mut files: Vec<String> = scan_to_depth(&dir, if recursive { MAX_LIST_DEPTH } else { 0 })
+        .into_keys()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    files.sort();
+    Ok(files)
 }
 
 /// Counts the watches started: a watch ends once a newer one has started (or watching has been turned off).
@@ -168,6 +190,16 @@ mod tests {
             scan(&dir).keys().map(|p| p.strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/")).collect();
         names.sort();
         assert_eq!(names, ["2026/11/game.GIB", "a/b/c/deep.ngf", "top.sgf"]);
+        let listed = |recursive| -> Vec<String> {
+            list_game_files(dir.to_string_lossy().into_owned(), recursive)
+                .unwrap()
+                .iter()
+                .map(|p| Path::new(p).strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/"))
+                .collect()
+        };
+        assert_eq!(listed(false), ["top.sgf"]);
+        assert_eq!(listed(true), ["2026/11/game.GIB", "a/b/c/d/too-deep.sgf", "a/b/c/deep.ngf", "top.sgf"]);
+        assert!(list_game_files(dir.join("top.sgf").to_string_lossy().into_owned(), true).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

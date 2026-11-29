@@ -10,9 +10,11 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generateAiMove } from "../src/core/ai";
+import { analyzeMainLine, mainLine } from "../src/core/batch";
 import { AI_STRATEGIES_AVAILABLE, AI_STRATEGIES_HUMAN_MODEL } from "../src/core/constants";
 import { KataGoEngine, type EngineSettings, type EngineTransport } from "../src/core/engine";
 import { Game } from "../src/core/game";
+import { libraryEntry } from "../src/core/library";
 import { Move } from "../src/core/move";
 import { parseSgf, writeSgf } from "../src/core/sgf";
 import defaultConfig from "../src/state/defaults.json";
@@ -183,6 +185,49 @@ describe.skipIf(!enabled)("KataGo end-to-end", () => {
     }
     const original = game.root.candidateMoves[0];
     expect(reloaded.root.candidateMoves[0].move).toBe(original.move);
+  });
+
+  it("analyzes a game record in the background, behind the game being looked at", async () => {
+    const record = new Game(host, null, {
+      moveTree: parseSgf("(;GM[1]SZ[9]KM[7]PB[A]PW[B]RE[B+R];B[ee];W[cc];B[gc];W[cg];B[gg];W[eg];B[ef];W[ce];B[dd])"),
+    });
+    engine.focusGame(); // the game being looked at: its queries come first
+    const node = game.currentNode;
+    node.clearAnalysis();
+    game.analyze(node, { visits: 50 });
+    let doneFirst: "game" | "record" | null = null;
+    const watching = until(() => {
+      doneFirst ??= node.analysisComplete
+        ? "game"
+        : mainLine(record.root).every((n) => n.analysisComplete)
+          ? "record"
+          : null;
+      return doneFirst !== null;
+    });
+    await analyzeMainLine(engine, record.root, { visits: 30 });
+    await watching;
+    expect(doneFirst).toBe("game");
+    const entry = libraryEntry(record.root, TRAINER.eval_thresholds, {
+      id: "r",
+      path: null,
+      name: "r.sgf",
+      hash: "",
+      visits: 30,
+    });
+    expect(entry.moves).toBe(9);
+    expect(entry.winner).toBe("B");
+    expect(entry.stats.B.game!.moves).toBe(5);
+    expect(entry.stats.W.game!.moves).toBe(4);
+    expect(entry.stats.B.game!.accuracy).toBeGreaterThan(0);
+  }, 120_000);
+
+  it("forgets the queries of a closed game", async () => {
+    const closed = new Game(host, engine, {
+      moveTree: parseSgf("(;GM[1]SZ[9]KM[7];B[ee];W[cc];B[gc];W[cg])"),
+    });
+    expect(engine.pendingNodes().size).toBeGreaterThan(0);
+    engine.forgetGame(closed.root);
+    expect([...engine.pendingNodes()].some((n) => n.root === closed.root)).toBe(false);
   });
 
   it("ignores results after a new game", async () => {

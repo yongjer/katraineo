@@ -32,14 +32,13 @@ export async function init() {
   if (isUnreadableConfig(saved)) await keepUnreadableConfig();
   set({ config, ready: true, lang: config.general.lang });
   const autosave = await platform.loadAutosave?.().catch(() => null);
-  await startEngine();
-  newGame(undefined, { fromConfig: true, keepAutosave: Boolean(autosave?.trim()) });
   const pendingPath = await platform.takePendingOpenFile?.().catch(() => null);
-  if (pendingPath) {
-    await openGamePath(pendingPath);
-  } else if (autosave?.trim()) {
-    set({ recoverySgf: autosave, dialog: "recovery" });
-  }
+  // the autosave stays as it is while recovering it is on offer
+  if (!pendingPath && autosave?.trim()) set({ recoverySgf: autosave });
+  await startEngine();
+  newGame(undefined, { fromConfig: true });
+  if (pendingPath) await openGamePath(pendingPath);
+  else if (autosave?.trim()) set({ dialog: "recovery" });
   void platform.appVersion().then((currentVersion) => setUpdate({ currentVersion }));
   if (config.general.check_for_updates) void checkForUpdates(false);
   void syncFolderWatch();

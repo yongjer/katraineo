@@ -24,6 +24,8 @@ src/core/        Game logic with no UI or Tauri dependencies
   tsumego.ts       tsumego frame
   models.ts        downloadable KataGo models
   onlineGames.ts   links to game records: OGS game and review pages to their SGF downloads
+  batch.ts         analyzing the main line of a game record without showing it, behind everything else
+  library.ts       the library of analyzed games: statistics by player and phase, the user's games, trends
   i18n.ts          gettext lookup + Python-style format strings
 src/state/       the app's state and controller logic, the user config (defaults.json holds the defaults) and the
                  platform layer (Tauri or browser)
@@ -39,6 +41,8 @@ src/state/       the app's state and controller logic, the user config (defaults
   timer.ts         the game clock
   updates.ts       updates of the app
   watch.ts         the watched folder: new game records offered for opening
+  tabs.ts          the open games, each in a tab; the active one is the store's game
+  library.ts       analyzing a folder of games, and the library of analyzed games (library.json)
   lifecycle.ts     starting the app
   store.ts         gathers all of the above: the UI and the tests import from here
 src/ui/          React components (SVG board, move tree, graph, panels); src/ui/dialogs has the dialogs
@@ -46,7 +50,8 @@ src/i18n/        translations (gettext .po files, one per language)
 src/assets/      sounds
 src-tauri/       Rust backend: runs KataGo (local process, custom command, or a WebSocket to a remote engine)
                  and streams its output as events; reads/writes files with encoding detection; stores the
-                 config; downloads models; scans a watched folder for new game records (watch.rs)
+                 config and the app's data (library.json); downloads models; lists folders of game records and
+                 scans a watched folder for new ones (watch.rs)
 resources/       bundled KataGo binaries (Windows, Linux; macOS is built by scripts/build-katago-macos.sh),
                  the default model and the KataGo config
 tests-ts/        unit tests (vitest), golden data generated from the Python implementation, test games

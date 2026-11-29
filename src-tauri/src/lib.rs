@@ -58,6 +58,8 @@ pub fn run() {
             files::save_autosave,
             files::load_autosave,
             files::clear_autosave,
+            files::load_data,
+            files::save_data,
             files::fetch_text,
             files::take_pending_open_file,
             models::list_models,
@@ -68,6 +70,7 @@ pub fn run() {
             updates::update_check,
             updates::update_install,
             watch::watch_game_folder,
+            watch::list_game_files,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Katraineo");

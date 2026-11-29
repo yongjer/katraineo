@@ -2,7 +2,9 @@
 
 import { useStore } from "../state/store";
 import { AiSettingsDialog } from "./dialogs/AiSettingsDialog";
+import { BatchDialog } from "./dialogs/BatchDialog";
 import { NewGameDialog } from "./dialogs/NewGameDialog";
+import { ProgressDialog } from "./dialogs/ProgressDialog";
 import { ReportDialog } from "./dialogs/ReportDialog";
 import { RecoveryDialog, UnsavedDialog, UpdateDialog } from "./dialogs/SessionDialogs";
 import { SettingsDialog } from "./dialogs/SettingsDialog";
@@ -24,5 +26,7 @@ export function Dialogs() {
   if (dialog === "update") return <UpdateDialog />;
   if (dialog === "shortcuts") return <ShortcutsDialog />;
   if (dialog === "importurl") return <ImportUrlDialog />;
+  if (dialog === "batch") return <BatchDialog />;
+  if (dialog === "progress") return <ProgressDialog />;
   return null;
 }

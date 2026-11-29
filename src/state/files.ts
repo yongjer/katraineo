@@ -16,18 +16,18 @@ import type { GameNode } from "../core/gameNode";
 import { t, tf } from "../core/i18n";
 import { gameRecordLink, type GameRecordLink } from "../core/onlineGames";
 import { parseGameFile, parseSgf, writeSgf } from "../core/sgf";
-import { get, log, refresh, set, setStatus } from "./appState";
+import { get, log, set, setStatus } from "./appState";
 import { recordRecentFile, rememberPlayerTypes, restorePlayerTypes, updateConfig } from "./configState";
-import { clearStatus, getEngine, host } from "./engineState";
+import { getEngine, host } from "./engineState";
 import { platform } from "./platform";
-import { resetTimer } from "./timer";
+import { anyUnsaved, currentTabs, resolveAllUnsaved, showGame, stashActiveTab, switchTab, tabWithFile } from "./tabs";
 import { openDialog } from "./uiState";
 
 // ---------------------------------------------------------------- dirty tracking, autosave & unsaved guard
 let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingUnsavedAction: (() => void | Promise<void>) | null = null;
 
-function syncWindowTitle(game = get().game, dirty = get().dirty) {
+export function syncWindowTitle(game = get().game, dirty = get().dirty) {
   const file = game?.sgfFilename ? (game.sgfFilename.split(/[\\/]/).pop() ?? null) : null;
   const title = `${dirty ? "• " : ""}${file ? `${file} — ` : ""}Katraineo`;
   if (typeof document !== "undefined") document.title = title;
@@ -41,27 +41,50 @@ function clearAutosaveTimer() {
   }
 }
 
-function clearAutosaveNow() {
+/** A game in an autosave: its SGF, and the file and name it had. */
+export interface AutosavedGame {
+  sgf: string;
+  path: string | null;
+  title: string | null;
+}
+
+/** The games of an autosave: a list of them, or (from before tabs) one SGF. */
+export function readAutosave(text: string): AutosavedGame[] {
+  const trimmed = text.trim();
+  if (trimmed.startsWith("{")) {
+    try {
+      const saved = JSON.parse(trimmed) as { games?: AutosavedGame[] };
+      if (Array.isArray(saved.games)) return saved.games.filter((g) => typeof g?.sgf === "string");
+    } catch {
+      /* not a list of games after all */
+    }
+  }
+  return trimmed ? [{ sgf: text, path: null, title: null }] : [];
+}
+
+/** Write the games with unsaved changes to the autosave, or remove it when there are none. */
+export async function syncAutosave() {
   clearAutosaveTimer();
-  return platform.clearAutosave?.().catch(() => {}) ?? Promise.resolve();
+  if (get().recoverySgf !== null) return; // the autosave of the last session is still on offer
+  const games: AutosavedGame[] = currentTabs()
+    .filter((tab) => tab.dirty)
+    .map(({ game }) => ({ sgf: writeSgf(game.root), path: game.sgfFilename, title: game.title }));
+  try {
+    if (games.length) await platform.saveAutosave?.(JSON.stringify({ katraineo: "autosave", games }));
+    else await platform.clearAutosave?.();
+  } catch (e) {
+    log(`Autosave failed: ${e}`, "debug");
+  }
 }
 
 function scheduleAutosave() {
   clearAutosaveTimer();
-  autosaveTimer = setTimeout(() => {
-    autosaveTimer = null;
-    const { game, dirty } = get();
-    if (!game || !dirty) return;
-    void platform.saveAutosave?.(writeSgf(game.root))?.catch((e) => log(`Autosave failed: ${e}`, "debug"));
-  }, 1500);
+  autosaveTimer = setTimeout(() => void syncAutosave(), 1500);
 }
 
 /** Flush any pending debounced autosave immediately (e.g. for tests). */
 export async function flushAutosave() {
-  clearAutosaveTimer();
-  const { game, dirty } = get();
-  if (!game || !dirty) return;
-  await platform.saveAutosave?.(writeSgf(game.root))?.catch((e) => log(`Autosave failed: ${e}`, "debug"));
+  await syncAutosave();
 }
 
 /** The game has changed since it was last saved or loaded. */
@@ -92,7 +115,7 @@ export async function resolveUnsaved(choice: "save" | "discard" | "cancel") {
     if (!saved) return;
   } else {
     set({ dirty: false });
-    await clearAutosaveNow();
+    await syncAutosave();
     syncWindowTitle(get().game, false);
   }
   pendingUnsavedAction = null;
@@ -100,45 +123,51 @@ export async function resolveUnsaved(choice: "save" | "discard" | "cancel") {
   if (action) await action();
 }
 
+/** Open the games of the last session's autosave, each in a tab, with their changes still unsaved. */
 export function recoverAutosave() {
-  const sgf = get().recoverySgf;
+  const text = get().recoverySgf;
   set({ recoverySgf: null, dialog: null });
-  if (!sgf) return;
-  loadGameFromString(sgf, "autosave.sgf", null);
-  markDirty();
+  if (!text) return;
+  for (const saved of readAutosave(text)) {
+    loadGameFromString(saved.sgf, saved.path ?? "autosave.sgf", saved.path);
+    const game = get().game;
+    if (game && !game.sgfFilename) game.title = saved.title;
+    markDirty();
+  }
+  void syncAutosave();
 }
 
 export function discardAutosave() {
   set({ recoverySgf: null, dialog: null });
-  void clearAutosaveNow();
+  void syncAutosave();
 }
 
-/** Called when the OS requests closing the main window; returns true to defer closing while confirming unsaved edits. */
+/**
+ * Called when the OS requests closing the main window; returns true to defer closing while asking about the unsaved
+ * changes of each game.
+ */
 export function requestWindowClose(): boolean {
-  if (!get().dirty) {
-    void clearAutosaveNow();
+  if (!anyUnsaved()) {
+    void syncAutosave();
     return false;
   }
-  guardUnsaved(async () => {
-    await clearAutosaveNow();
+  resolveAllUnsaved(async () => {
+    clearAutosaveTimer();
+    await platform.clearAutosave?.().catch(() => {});
     await platform.closeWindow?.();
   });
   return true;
 }
 
 // ---------------------------------------------------------------- new games & loading
-function startGame(game: Game, mode: UiMode, opts: { keepAutosave?: boolean } = {}) {
-  const old = get().game;
-  if (old) old.active = false;
-  resetTimer();
-  set({ game, mode, pondering: false, dirty: false, setupTool: null });
-  if (!opts.keepAutosave) void clearAutosaveNow();
-  syncWindowTitle(game, false);
-  clearStatus();
-  refresh();
+/** Show a new or opened game: in a tab of its own, unless the active tab has nothing in it yet (see tabs.ts). */
+function startGame(game: Game, mode: UiMode, opts: { newTab?: boolean } = {}) {
+  showGame(game, mode, opts);
+  void syncAutosave();
 }
 
-export function newGame(settings?: NewGameSettings, opts: { fromConfig?: boolean; keepAutosave?: boolean } = {}) {
+export function newGame(settings?: NewGameSettings, opts: { fromConfig?: boolean; newTab?: boolean } = {}) {
+  stashActiveTab();
   restorePlayerTypes();
   const cfg = get().config;
   const s: NewGameSettings = settings ?? {
@@ -156,20 +185,26 @@ export function newGame(settings?: NewGameSettings, opts: { fromConfig?: boolean
     });
   }
   const engine = getEngine();
-  engine?.onNewGame();
-  startGame(new Game(host, engine, { newGame: s, analyzeFast: true }), MODE_PLAY, { keepAutosave: opts.keepAutosave });
+  engine?.focusGame();
+  startGame(new Game(host, engine, { newGame: s, analyzeFast: true }), MODE_PLAY, { newTab: opts.newTab });
 }
 
+/** A new game: in a tab of its own, so nothing is at risk. */
 export function requestNewGame(settings?: NewGameSettings) {
-  guardUnsaved(() => newGame(settings));
+  newGame(settings);
 }
 
+/** Open a game file, or show its tab if it is open already. */
 export function requestOpenGamePath(path: string) {
-  guardUnsaved(() => openGamePath(path));
+  const open = tabWithFile(path);
+  if (open) switchTab(open.id);
+  else void openGamePath(path);
 }
 
 export function requestFileDrop(file: { contents: string; name: string; path: string | null }) {
-  guardUnsaved(() => loadGameFromString(file.contents, file.name, file.path));
+  const open = file.path ? tabWithFile(file.path) : undefined;
+  if (open) switchTab(open.id);
+  else loadGameFromString(file.contents, file.name, file.path);
 }
 
 /** Loaded games (from files, the clipboard or links) are reviewed by humans, until the next new game. */
@@ -184,8 +219,9 @@ function reviewWithHumans() {
 export function loadGameFromString(contents: string, filename: string, path: string | null) {
   try {
     const tree = parseGameFile(contents, filename);
+    stashActiveTab();
     const engine = getEngine();
-    engine?.onNewGame();
+    engine?.focusGame();
     const cfg = get().config;
     const game = new Game(host, engine, {
       moveTree: tree,
@@ -212,14 +248,12 @@ export async function openGamePath(path: string) {
 }
 
 export async function loadGame() {
-  guardUnsaved(async () => {
-    try {
-      const file = await platform.openGameFile();
-      if (file) loadGameFromString(file.contents, file.name, file.path);
-    } catch (e) {
-      setStatus(tf("Failed to load SGF", { error: String(e) }), "error");
-    }
-  });
+  try {
+    const file = await platform.openGameFile();
+    if (file) requestFileDrop(file);
+  } catch (e) {
+    setStatus(tf("Failed to load SGF", { error: String(e) }), "error");
+  }
 }
 
 // ---------------------------------------------------------------- saving
@@ -250,7 +284,7 @@ export async function saveGame(saveAs = false): Promise<boolean> {
       game.sgfFilename = platform.isDesktop ? path : null;
       if (platform.isDesktop) recordRecentFile(path);
       set({ dirty: false });
-      await clearAutosaveNow();
+      await syncAutosave();
       syncWindowTitle(game, false);
       setStatus(tf("sgf written", { file_name: path }), "info");
       return true;
@@ -326,14 +360,14 @@ function importSgf(text: string, name: string | null) {
     setStatus(tf("Failed to import from clipboard", { error: String(e), contents: text.slice(0, 50) }), "error");
     return;
   }
-  guardUnsaved(() => {
-    const engine = getEngine();
-    engine?.onNewGame();
-    const game = new Game(host, engine, { moveTree: tree, analyzeFast: true });
-    game.redo(9999);
-    reviewWithHumans();
-    startGame(game, MODE_ANALYZE);
-    if (name) setStatus(tf("import:done", { name }), "info");
-    log(name ? `Imported ${name}.` : "Imported game from clipboard.", "info");
-  });
+  stashActiveTab();
+  const engine = getEngine();
+  engine?.focusGame();
+  const game = new Game(host, engine, { moveTree: tree, analyzeFast: true });
+  game.title = name;
+  game.redo(9999);
+  reviewWithHumans();
+  startGame(game, MODE_ANALYZE);
+  if (name) setStatus(tf("import:done", { name }), "info");
+  log(name ? `Imported ${name}.` : "Imported game from clipboard.", "info");
 }
