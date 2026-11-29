@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { generateDistManifests, sha256Hex } from "../scripts/dist-manifests.mjs";
+import { generateDistManifests, macosRelease, minimumMacos, sha256Hex } from "../scripts/dist-manifests.mjs";
 
 describe("distribution manifests (Homebrew Cask & Scoop)", () => {
   it("generates Homebrew Cask and Scoop manifest with matching SHA-256 digests", () => {
@@ -26,6 +26,9 @@ describe("distribution manifests (Homebrew Cask & Scoop)", () => {
       expect(cask).toContain(`sha256 "${sha256Hex(armBytes)}"`);
       expect(cask).toContain("Katraineo_#{version}_aarch64.dmg");
       expect(cask).toContain("depends_on arch: :arm64");
+      // the app's own minimum (minimumSystemVersion), so that Homebrew does not install an app that cannot start
+      expect(minimumMacos()).toBe("15.0");
+      expect(cask).toContain('depends_on macos: ">= :sequoia"');
       expect(cask).not.toMatch(/intel|x64/);
       expect(cask).toContain("--no-quarantine");
       expect(cask).toContain('app "Katraineo.app"');
@@ -40,6 +43,16 @@ describe("distribution manifests (Homebrew Cask & Scoop)", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("names macOS releases as Homebrew does", () => {
+    expect([macosRelease("14.0"), macosRelease("15"), macosRelease("15.4"), macosRelease("26.0")]).toEqual([
+      "sonoma",
+      "sequoia",
+      "sequoia",
+      "tahoe",
+    ]);
+    expect(() => macosRelease("10.15")).toThrow(/MACOS_RELEASES/);
   });
 
   it("fails clearly when required installers are missing", () => {
