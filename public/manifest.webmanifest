@@ -1,0 +1,14 @@
+{
+  "name": "Katraineo",
+  "short_name": "Katraineo",
+  "description": "Go/Baduk/Weiqi playing and teaching app with KataGo",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#24303e",
+  "theme_color": "#2e4158",
+  "icons": [
+    { "src": "icon-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

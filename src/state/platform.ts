@@ -1,6 +1,8 @@
-// Everything that differs between the Tauri desktop app and a plain browser (used for UI development).
+// Everything that differs between the Tauri desktop app and a plain browser: the web version (npm run build:web), which
+// connects to a KataGo server over a WebSocket, and UI development (with scripts/engine-bridge.mjs).
 
 import { resolveEngineBackend, type EngineSettings, type EngineTransport } from "../core/engine";
+import { t } from "../core/i18n";
 import packageJson from "../../package.json";
 
 export interface OpenedFile {
@@ -88,6 +90,8 @@ export interface Platform {
   /** Save to `path`, or ask where to save when path is null. Returns the path written, or null if cancelled. */
   saveTextFile(contents: string, suggestedName: string, path: string | null): Promise<string | null>;
   loadConfig(): Promise<string | null>;
+  /** The address of a KataGo server given in the page's own address (?engine=wss://…), for the web version. */
+  linkedEngine?(): string | null;
   /** Move a saved config that could not be read aside, so that saving does not replace it. Resolves to where it is now. */
   keepUnreadableConfig(): Promise<string>;
   /** Tell the user something they must not miss, in a dialog. */
@@ -397,10 +401,7 @@ class HttpBridgeTransport implements EngineTransport {
   }
 
   async start(settings: EngineSettings) {
-    if (!this.base)
-      throw new Error(
-        "No KataGo available in the browser. Run the desktop app, or start scripts/engine-bridge.mjs and open the URL it prints",
-      );
+    if (!this.base) throw new Error(t("engine:browser"));
     this.source?.close();
     const res = await fetch(this.url("/start"), { method: "POST", body: JSON.stringify(settings) });
     if (!res.ok) throw new Error(await res.text());
@@ -593,6 +594,10 @@ const browserPlatform: Platform = {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return suggestedName;
+  },
+  linkedEngine() {
+    const url = new URLSearchParams(window.location.search).get("engine")?.trim() ?? "";
+    return /^wss?:\/\/\S+$/i.test(url) ? url : null;
   },
   async loadConfig() {
     try {

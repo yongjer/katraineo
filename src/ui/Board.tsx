@@ -59,6 +59,10 @@ export function Board() {
   const teachingStatus = useStore((s) => s.status?.level === "teaching");
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<Coords | null>(null);
+  // touch screens: the point tapped once, to be played by a second tap (general.touch_confirm)
+  const pointerType = useRef("mouse");
+  const [pending, setPending] = useState<{ node: GameNode; coords: Coords } | null>(null);
+  const touchConfirm = useStore((s) => s.config.general.touch_confirm);
   const selecting = useStore((s) => s.selectingRegion);
   const setupTool = useStore((s) => s.setupTool);
   const showCoords = useStore((s) => s.showCoords);
@@ -470,6 +474,7 @@ export function Board() {
       ? setupTool
       : null
     : nextPlayer;
+  const tapped = pending?.node === cn && !stoneGrid[pending.coords[1]][pending.coords[0]] ? pending.coords : null;
   const ghost = !pv && hover && ghostPlayer && (canPlay || setupTool) && !stoneGrid[hover[1]][hover[0]] ? hover : null;
 
   const toBoard = (e: React.MouseEvent): Coords | null => {
@@ -495,6 +500,9 @@ export function Board() {
         viewBox={`-1.1 -1.1 ${sx + 1.2} ${sy + 1.2}`}
         preserveAspectRatio="xMidYMid meet"
         className={`board ${selecting ? "selecting" : ""} ${setupTool ? "editing" : ""}`}
+        onPointerDown={(e) => {
+          pointerType.current = e.pointerType;
+        }}
         onMouseDown={(e) => {
           // WebKit may send no click after the drag that selects a region: then this one is a new click to keep
           justSelected.current = false;
@@ -533,7 +541,17 @@ export function Board() {
           if (setupTool) {
             if (c) editAt(c);
           } else if (moves) addPvToTree(moves);
-          else if (c && canPlay && !stoneGrid[c[1]][c[0]]) playAt(c);
+          else if (c && canPlay && !stoneGrid[c[1]][c[0]]) {
+            // a first tap only shows the stone, or the variation of a top move, there
+            const confirmed = pending?.node === cn && pending.coords[0] === c[0] && pending.coords[1] === c[1];
+            if (pointerType.current === "touch" && touchConfirm && !confirmed) {
+              setPending({ node: cn, coords: c });
+              setHover(c);
+              return;
+            }
+            setPending(null);
+            playAt(c);
+          } else setPending(null);
         }}
         onContextMenu={(e) => {
           const c = toBoard(e);
@@ -556,6 +574,7 @@ export function Board() {
         {ghost && ghostPlayer && (
           <Stone x={ghost[0]} y={py(ghost[1])} player={ghostPlayer} opacity={THEME.ghostAlpha} shell={shell} />
         )}
+        {tapped && <circle cx={tapped[0]} cy={py(tapped[1])} r={STONE_R + 0.05} className="touch-pending" />}
         {box && (
           <rect
             x={Math.min(box[0], box[1]) - 0.5}
@@ -584,6 +603,12 @@ export function Board() {
             ))}
           </span>
           <span className="pv-badge-hint">{t("pv:hint-add")}</span>
+          {tapped && <span className="touch-hint">{t("touch:tap-again")}</span>}
+        </div>
+      )}
+      {tapped && !(pv && previewLength > 1) && (
+        <div className="pv-badge">
+          <span className="touch-hint">{t("touch:tap-again")}</span>
         </div>
       )}
       {boardMenu && (

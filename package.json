@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:web": "tsc -b && vite build --base ./ --outDir dist-web",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "oxlint",

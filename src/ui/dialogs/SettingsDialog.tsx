@@ -135,6 +135,13 @@ export function SettingsDialog() {
           onChange={(ev) => edit((c) => void (c.general.load_fast_analysis = ev.target.checked))}
         />
       </Field>
+      <Field label={t("touch:confirm")} hint={t("touch:confirm:hint")}>
+        <input
+          type="checkbox"
+          checked={draft.general.touch_confirm}
+          onChange={(ev) => edit((c) => void (c.general.touch_confirm = ev.target.checked))}
+        />
+      </Field>
       {platform.isDesktop && (
         <Field label={t("check for updates")}>
           <input

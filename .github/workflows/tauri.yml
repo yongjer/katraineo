@@ -130,6 +130,12 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      # the web version (connects to a KataGo server over a WebSocket; see "Web version" in README.md)
+      - run: npm run build:web
+      - uses: actions/upload-artifact@v5
+        with:
+          name: katraineo-web
+          path: dist-web
       - name: Install Tauri system dependencies
         run: |
           sudo apt-get update

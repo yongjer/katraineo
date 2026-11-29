@@ -28,6 +28,9 @@ export async function init() {
   initialized = true;
   const saved = await platform.loadConfig().catch(() => null);
   const config = parseSavedConfig(saved);
+  // the web version, opened with the address of a KataGo server to use
+  const linked = platform.linkedEngine?.();
+  if (linked) Object.assign(config.engine, { backend: "remote", remote_url: linked });
   await setLanguage(config.general.lang).catch(() => {});
   if (isUnreadableConfig(saved)) await keepUnreadableConfig();
   set({ config, ready: true, lang: config.general.lang });
