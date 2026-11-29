@@ -1715,3 +1715,69 @@ msgstr "你執黑"
 
 msgid "progress:played-white"
 msgstr "你執白"
+
+msgid "analysis:human"
+msgstr "人類棋手"
+
+msgid "tab:human"
+msgstr "人類"
+
+msgid "human:rank"
+msgstr "對照棋力"
+
+msgid "human:no-model"
+msgstr "與人類棋手對照需要 KataGo 的類人模型：請在「一般與引擎設定」中下載。"
+
+msgid "human:no-policy"
+msgstr "KataGo 沒有給出人類棋手的選點：請檢查「一般與引擎設定」中的類人模型。"
+
+msgid "human:played"
+msgstr "實戰這手"
+
+msgid "human:played-detail"
+msgstr "損失 {lost} 目；{share} 的 {rank} 棋手會這樣下。"
+
+msgid "human:typical"
+msgstr "{rank} 的典型失誤"
+
+msgid "human:typical:explain"
+msgstr "很多 {rank} 棋手也會這樣下：值得學會更好的下法。"
+
+msgid "human:rare"
+msgstr "{rank} 少見的大失誤"
+
+msgid "human:rare:explain"
+msgstr "很少 {rank} 棋手會這樣下：多半是一時疏忽，而不是觀念不足。"
+
+msgid "human:mistake"
+msgstr "失誤"
+
+msgid "human:mistake:explain"
+msgstr "有些 {rank} 棋手會這樣下。"
+
+msgid "human:find"
+msgstr "{rank} 棋手少見的好棋"
+
+msgid "human:find:explain"
+msgstr "KataGo 認同這手，但很少 {rank} 棋手看得到。"
+
+msgid "human:fine"
+msgstr "沒問題"
+
+msgid "human:fine:explain"
+msgstr "沒有實質損失。"
+
+msgid "human:next"
+msgstr "下一手：{rank} 棋手 vs KataGo"
+
+msgid "human:move"
+msgstr "著手"
+
+msgid "human:share"
+msgstr "{rank} 棋手"
+
+msgid "human:best"
+msgstr "最佳"
+
+msgid "human:katago-pick"
+msgstr "KataGo 的選擇"

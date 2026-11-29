@@ -120,6 +120,8 @@ export class GameNode {
   endState: string | null = null;
   analysisFromSgf: string[] | null = null;
   analysisVisitsRequested = 0;
+  /** What players would play here, by humanSLProfile (src/state/human.ts); null when the engine gave none. */
+  humanPolicies = new Map<string, number[] | null>();
   /** Collapsed branches: [node shown as direct child, first real child on the way there]. */
   shortcutsTo: [GameNode, GameNode][] = [];
   shortcutFrom: GameNode | null = null;

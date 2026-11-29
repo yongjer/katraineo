@@ -13,6 +13,7 @@ import {
   type Player,
 } from "../core/constants";
 import { GameNode, type CandidateMove, type Markup } from "../core/gameNode";
+import { humanProfile, topHumanMoves } from "../core/humanReview";
 import { t, tf } from "../core/i18n";
 import { Move, type Coords } from "../core/move";
 import { formatVisits, varToGrid } from "../core/utils";
@@ -69,6 +70,7 @@ export function Board() {
 
   const toggles = config.ui[mode];
   const trainer = config.trainer;
+  const humanRank = config.ui.human_rank;
   const theme = trainer.theme;
 
   const content = useMemo(() => {
@@ -309,6 +311,27 @@ export function Board() {
       layers.push(<g key="hints">{items}</g>);
     }
 
+    // ---------------------------------------------------- human moves: what players of the rank would play
+    const humanPolicy = toggles.human && !endResult ? cn.humanPolicies.get(humanProfile(humanRank)) : null;
+    if (humanPolicy) {
+      const moves = topHumanMoves(humanPolicy, cn);
+      const most = moves[0]?.share || 1;
+      const items: ReactNode[] = [];
+      for (const { move, share } of moves) {
+        if (!move.coords) continue;
+        const [x, y] = [px(move.coords[0]), py(move.coords[1])];
+        items.push(
+          <g key={`hu${move.gtp()}`} className="human-move">
+            <circle cx={x} cy={y} r={STONE_R * 0.9} className="human-ring" strokeWidth={0.04 + (0.07 * share) / most} />
+            <text x={x + STONE_R * 0.78} y={y - STONE_R * 0.78} className="human-share">
+              {Math.round(share * 100)}
+            </text>
+          </g>,
+        );
+      }
+      layers.push(<g key="human">{items}</g>);
+    }
+
     // ---------------------------------------------------- next moves (children)
     if (toggles.show_children) {
       const items: ReactNode[] = [];
@@ -374,7 +397,18 @@ export function Board() {
 
     return { layers, hintTargets, sx, sy, py, stoneGrid, endResult, nextPlayer };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the game changes in place: tick counts its changes
-  }, [game, tick, toggles, trainer, theme, config.ui.players, config.trainer.show_move_numbers, teachingStatus, shell]);
+  }, [
+    game,
+    tick,
+    toggles,
+    trainer,
+    theme,
+    config.ui.players,
+    config.trainer.show_move_numbers,
+    teachingStatus,
+    shell,
+    humanRank,
+  ]);
 
   // hover: PV preview over a hint / next move, otherwise a ghost stone
   // (while editing the position: the stone the tool puts down)

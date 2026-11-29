@@ -8,6 +8,7 @@ import { sounds } from "../ui/sounds";
 import { get, log, refresh, set, setStatus, setUpdateLogic } from "./appState";
 import { getEngine } from "./engineState";
 import { markDirty } from "./files";
+import { updateHumanComparison } from "./human";
 
 const mistakeSoundPlayed = new WeakSet<GameNode>();
 
@@ -61,6 +62,7 @@ function updateState() {
     if (pondering) game.analyzeExtra("ponder");
     else engine.stopPondering();
   }
+  updateHumanComparison();
 }
 setUpdateLogic(updateState);
 

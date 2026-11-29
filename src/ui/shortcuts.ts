@@ -215,6 +215,7 @@ export const ACTIONS: ShortcutAction[] = [
   { id: "hints", label: "analysis:topmoves", group: "view", defaults: ["E"], run: toggle("hints") },
   { id: "policy", label: "analysis:policy", group: "view", defaults: ["R"], run: toggle("policy") },
   { id: "ownership", label: "analysis:territory", group: "view", defaults: ["T"], run: toggle("ownership") },
+  { id: "human", label: "analysis:human", group: "view", defaults: ["Y"], run: toggle("human") },
   {
     id: "move-numbers",
     label: "show move numbers",

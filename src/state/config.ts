@@ -11,6 +11,8 @@ export interface AnalysisToggles {
   hints: boolean;
   policy: boolean;
   ownership: boolean;
+  /** what players of `ui.human_rank` would play (KataGo's human-like model) */
+  human: boolean;
 }
 
 export interface PlayerSetup {
@@ -64,6 +66,8 @@ export interface AppConfig {
     graph: { score: boolean; winrate: boolean };
     players: { B: PlayerSetup; W: PlayerSetup };
     appearance: AppearanceSettings;
+    /** the rank to compare moves with, e.g. "5k" (src/core/humanReview.ts) */
+    human_rank: string;
   };
   /** keyboard shortcuts that differ from the defaults: action id → key combinations (src/ui/shortcuts.ts) */
   shortcuts: Record<string, string[]>;
@@ -79,14 +83,15 @@ export function defaultConfig(): AppConfig {
     ai: p.ai,
     general: p.general,
     ui: {
-      play: p.ui_state.play.analysis_controls,
-      analyze: p.ui_state.analyze.analysis_controls,
+      play: { ...p.ui_state.play.analysis_controls, human: false },
+      analyze: { ...p.ui_state.analyze.analysis_controls, human: false },
       graph: { score: true, winrate: true },
       players: {
         B: { type: "player:human", strategy: "ai:p:rank", subtype: "game:normal" },
         W: { type: "player:ai", strategy: "ai:p:rank", subtype: "game:normal" },
       },
       appearance: { theme: "dark", board: "classic", stones: "classic" },
+      human_rank: "5k",
     },
     shortcuts: {},
   };

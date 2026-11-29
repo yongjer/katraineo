@@ -15,6 +15,7 @@
 //   watch.ts        watching a folder for new game records
 //   tabs.ts         the open games, each in a tab
 //   library.ts      analyzing a folder of games, and the library of analyzed games
+//   human.ts        comparing moves with what players of a rank would play
 //   updates.ts      updates of the app
 //   lifecycle.ts    starting the app
 
@@ -102,6 +103,7 @@ export { aiMoveNow } from "./trainer";
 export { resetTimer, tickTimer, toggleTimerPaused, updateTimerSettings } from "./timer";
 export { checkForUpdates, installUpdate } from "./updates";
 export { dismissWatchedFile, openWatchedFile } from "./watch";
+export { hasHumanModel, humanPolicy, setHumanRank, setInfoTab } from "./human";
 export {
   cancelBatch,
   clearBatch,

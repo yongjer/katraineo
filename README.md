@@ -24,6 +24,7 @@ Set up Katraineo (https://github.com/yongjer/katraineo) for my OS and architectu
 * **Built-in model manager & signed auto-updates** — Download human-like, medium/large transformer (`b10c512`, `b11c768`), and latest/strongest distributed models right inside the app (with progress and cancellation), and stay up to date via signed in-app updates.
 * **Safe editing workflow** — Protects unsaved games, notes, and branches before a tab or the window is closed, automatically saves recovery snapshots of every open game on disk, and writes files atomically with full charset detection.
 * **Focused Go training & deep analysis** — Instant point-loss feedback dots, teaching mode with automatic mistake undo, calibrated & human-like AI opponents, performance reports by game phase, tsumego frames, region-of-interest search, and insert mode.
+* **Compare with human players** — With KataGo's human-like model, see what players of your rank (20k to 9d) would play next to what KataGo finds best, on the board and in the *Human* tab, and learn whether a mistake is one most players of the rank make or a rare blunder.
 * **Many games at once** — Each open game has a tab of its own and keeps being analyzed in the background. *Analyze a folder of games* analyzes a whole folder of game records (Fox, Tygem, OGS downloads, your own SGFs) behind the game you are looking at, and *Progress* follows your accuracy and the points you lose in the opening, midgame and endgame over all of them.
 * **Agent & automation friendly** — Ships with a UI-free TypeScript core (`src/core/`), a local browser engine bridge (`scripts/engine-bridge.mjs`), single-instance CLI file opening, WebDriver E2E harness, and semantic ARIA roles for AI coding and browser/desktop agents.
 * **Broad format & language support** — Reads and writes `.sgf` (including saved `KT` analysis caches), `.gib`, and `.ngf` files, imports games via drag-and-drop, the clipboard, or a link (OGS games and reviews open straight from their page's address), offers new records in a watched folder (Fox, Tygem) with one click, and ships with 11 UI languages.
@@ -130,6 +131,7 @@ Top-bar board overlays:
 | <kbd>e</kbd> | Top moves | KataGo's top candidates coloured by point loss. Hover any candidate to preview its principal variation (PV). |
 | <kbd>r</kbd> | Policy moves | Raw policy-network intuition without search reading. |
 | <kbd>t</kbd> | Expected territory | Expected ownership map for each intersection. |
+| <kbd>y</kbd> | Human moves | What players of the rank chosen in the *Human* tab would play, in percent (needs the human-like model). |
 
 Deep analysis & study actions (*Analysis Options*):
 
