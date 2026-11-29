@@ -1630,7 +1630,7 @@ msgid "gametab:unsaved"
 msgstr "Unsaved changes"
 
 msgid "batch:title"
-msgstr "Analyze a folder of games"
+msgstr "Analyze games"
 
 msgid "batch:folder"
 msgstr "Folder"
@@ -1684,7 +1684,7 @@ msgid "batch:counts"
 msgstr "{analyzed} analyzed, {skipped} skipped, {failed} failed"
 
 msgid "batch:finished"
-msgstr "Folder analysis finished: {analyzed} analyzed, {skipped} skipped, {failed} failed"
+msgstr "Analysis finished: {analyzed} analyzed, {skipped} skipped, {failed} failed"
 
 msgid "batch:failed"
 msgstr "Cannot analyze the folder: {error}"
@@ -1876,7 +1876,7 @@ msgid "deck:summary"
 msgstr "Positions: {cards} · to review now: {due}"
 
 msgid "deck:empty"
-msgstr "No positions yet. Add the mistakes of an analyzed game below, or let Analyze a folder of games add yours."
+msgstr "No positions yet. Add the mistakes of an analyzed game below, or let Analyze games add yours."
 
 msgid "deck:settings"
 msgstr "Settings"
@@ -2141,6 +2141,39 @@ msgstr "Needs KataGo's human-like model: download it under General & Engine Sett
 
 msgid "batch:current-ranks"
 msgstr "Estimating the rank of {name}: {done} of {total} queries"
+
+msgid "batch:source"
+msgstr "Games from"
+
+msgid "batch:source-folder"
+msgstr "A folder"
+
+msgid "batch:source-ogs"
+msgstr "OGS accounts"
+
+msgid "batch:ogs-names"
+msgstr "OGS usernames"
+
+msgid "batch:ogs-names:hint"
+msgstr "Separated by commas. Their finished games that are not in the library yet are downloaded from online-go.com and analyzed, and the names are added to yours in Progress."
+
+msgid "batch:ogs-recent"
+msgstr "Newest games to look at"
+
+msgid "batch:ogs-recent:hint"
+msgstr "Of each account. OGS is asked at most once a second, so a long list takes a while."
+
+msgid "batch:ogs-missing"
+msgstr "OGS has no account named {names}."
+
+msgid "batch:ogs-looking"
+msgstr "Looking up on OGS…"
+
+msgid "batch:listing"
+msgstr "Looking for new games of {name} on OGS…"
+
+msgid "batch:ogs-none"
+msgstr "No new games on OGS."
 
 msgid "progress:rank"
 msgstr "Played like"

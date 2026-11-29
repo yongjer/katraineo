@@ -111,6 +111,7 @@ export {
   loadLibrary,
   openLibraryGame,
   setMyNames,
+  setOgsAccounts,
   startBatch,
 } from "./library";
 export {

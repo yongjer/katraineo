@@ -17,12 +17,13 @@ import {
   type Library,
   type LibraryEntry,
 } from "../core/library";
+import { findOgsAccount, newOgsGames, OgsClient, ogsGameLink, ogsSgfUrl, type OgsAccount } from "../core/ogs";
 import { gameRanks, requestHumanPolicies } from "../core/rankEstimate";
 import { parseGameFile } from "../core/sgf";
 import { get, log, set, setStatus, type BatchProgress } from "./appState";
 import { addMistakes } from "./deck";
 import { getEngine, host } from "./engineState";
-import { requestOpenGamePath } from "./files";
+import { importUrl, requestOpenGamePath } from "./files";
 import { hasHumanModel } from "./human";
 import { platform, type OpenedFile } from "./platform";
 
@@ -30,6 +31,9 @@ const LIBRARY_FILE = "library.json";
 
 let loading: Promise<Library> | null = null;
 let controller: AbortController | null = null;
+/** one for all requests to OGS, so that they keep to its rate limit together */
+let ogs: OgsClient | null = null;
+const ogsClient = () => (ogs ??= new OgsClient((url) => platform.fetchText(url)));
 
 /** The library, loaded on first use. */
 export function loadLibrary(): Promise<Library> {
@@ -75,17 +79,77 @@ export function forgetLibraryGame(id: string) {
 }
 
 export function openLibraryGame(entry: LibraryEntry) {
-  if (!entry.path) return;
+  if (!entry.path && !entry.link) return;
   set({ dialog: null });
-  requestOpenGamePath(entry.path);
+  if (entry.path) requestOpenGamePath(entry.path);
+  else void importUrl(entry.link!);
 }
 
-/** A game record to analyze: from a folder on disk, or chosen in a browser. */
+/**
+ * Remember whose games to import from OGS (the usernames, looked up on OGS when new), and add the names to the user's.
+ * Resolves to the usernames OGS has no account of (nothing is changed then), or rejects when OGS cannot be reached.
+ */
+export async function setOgsAccounts(usernames: string[]): Promise<string[]> {
+  const library = await loadLibrary();
+  const accounts: OgsAccount[] = [];
+  const missing: string[] = [];
+  for (const name of usernames) {
+    const known = library.ogsAccounts.find((a) => a.username.toLowerCase() === name.toLowerCase());
+    const account = known ?? (await findOgsAccount(ogsClient(), name));
+    if (account) accounts.push(account);
+    else missing.push(name);
+  }
+  if (missing.length) return missing;
+  await changeLibrary((l) => ({
+    ...l,
+    ogsAccounts: accounts,
+    myNames: [...l.myNames, ...accounts.map((a) => a.username).filter((n) => !l.myNames.includes(n))],
+  }));
+  return [];
+}
+
+/** A game record to analyze: from a folder on disk, chosen in a browser, or on OGS. */
 interface Source {
   id: string;
   path: string | null;
+  link?: string;
   name: string;
   read(): Promise<string>;
+}
+
+/** Whether a game of the library needs no analysis again with `settings` (when they leave out those analyzed). */
+function upToDate(known: LibraryEntry, settings: BatchSettings): boolean {
+  return known.visits >= settings.visits && (!(settings.estimateRank && hasHumanModel()) || !!known.ranks);
+}
+
+/**
+ * The games of the OGS accounts to analyze, the newest of each account first: those not in the library (as an OGS game
+ * does not change, it is not downloaded again to tell).
+ */
+async function ogsSources(settings: BatchSettings, signal: AbortSignal): Promise<Source[]> {
+  const library = get().library!;
+  const known = new Map(library.games.map((g) => [g.id, g]));
+  const analyzed = (id: number) => {
+    const entry = known.get(ogsGameLink(id));
+    return settings.skipAnalyzed && !!entry && upToDate(entry, settings);
+  };
+  const sources: Source[] = [];
+  for (const account of library.ogsAccounts) {
+    progress({ current: account.username, stage: "listing" });
+    const games = await newOgsGames(ogsClient(), account, settings.ogsRecent, analyzed, signal);
+    for (const game of games) {
+      const link = ogsGameLink(game.id);
+      if (sources.some((s) => s.id === link)) continue; // a game between two of the accounts
+      sources.push({
+        id: link,
+        path: null,
+        link,
+        name: `${game.black} – ${game.white} (OGS ${game.id})`,
+        read: () => ogsClient().text(ogsSgfUrl(game.id), signal),
+      });
+    }
+  }
+  return sources;
 }
 
 const baseName = (path: string) => path.split(/[\\/]/).pop() ?? path;
@@ -107,33 +171,20 @@ function progress(change: Partial<BatchProgress>) {
 }
 
 /**
- * Analyze the game records of the settings' folder (or those chosen in a browser, `picked`), adding each to the
- * library. Runs until all are done or cancelBatch.
+ * Analyze the game records of the settings' folder (or those chosen in a browser, `picked`), or the new games of the
+ * OGS accounts, adding each to the library. Runs until all are done or cancelBatch.
  */
 export async function startBatch(settings: BatchSettings, picked: OpenedFile[] | null = null) {
   if (get().batch?.running) return;
   const engine = getEngine();
   if (!engine?.isAlive) return setStatus(t("batch:no-engine"), "error");
   await changeLibrary((l) => ({ ...l, batch: settings }));
-  let sources: Source[];
-  try {
-    sources = picked
-      ? picked.map((f) => ({ id: f.name, path: null, name: baseName(f.name), read: async () => f.contents }))
-      : (await platform.listGameFiles(settings.folder, settings.recursive)).map((path) => ({
-          id: path,
-          path,
-          name: baseName(path),
-          read: async () => (await platform.readGameFile(path)).contents,
-        }));
-  } catch (e) {
-    return setStatus(tf("batch:failed", { error: String(e) }), "error");
-  }
   const run = new AbortController();
   controller = run;
   set({
     batch: {
       running: true,
-      total: sources.length,
+      total: 0,
       done: 0,
       analyzed: 0,
       skipped: 0,
@@ -142,6 +193,26 @@ export async function startBatch(settings: BatchSettings, picked: OpenedFile[] |
       positions: [0, 0],
     },
   });
+  let sources: Source[];
+  try {
+    sources =
+      settings.source === "ogs"
+        ? await ogsSources(settings, run.signal)
+        : picked
+          ? picked.map((f) => ({ id: f.name, path: null, name: baseName(f.name), read: async () => f.contents }))
+          : (await platform.listGameFiles(settings.folder, settings.recursive)).map((path) => ({
+              id: path,
+              path,
+              name: baseName(path),
+              read: async () => (await platform.readGameFile(path)).contents,
+            }));
+  } catch (e) {
+    if (controller === run) controller = null;
+    set({ batch: null });
+    if (e instanceof BatchCancelled) return;
+    return setStatus(tf("batch:failed", { error: e instanceof Error ? e.message : String(e) }), "error");
+  }
+  progress({ total: sources.length, current: null, stage: undefined });
   for (const [i, source] of sources.entries()) {
     if (run.signal.aborted) break;
     progress({ current: source.name, positions: [0, 0], stage: "analysis" });
@@ -158,6 +229,7 @@ export async function startBatch(settings: BatchSettings, picked: OpenedFile[] |
   if (controller === run) controller = null;
   const batch = get().batch!;
   progress({ running: false, current: null });
+  if (settings.source === "ogs" && !sources.length) return setStatus(t("batch:ogs-none"), "info");
   setStatus(
     tf("batch:finished", { analyzed: batch.analyzed, skipped: batch.skipped, failed: batch.failed.length }),
     batch.failed.length ? "error" : "info",
@@ -172,14 +244,7 @@ async function analyzeSource(source: Source, settings: BatchSettings, signal: Ab
   const hash = hashText(contents);
   const known = get().library?.games.find((g) => g.id === source.id);
   const ranks = settings.estimateRank && hasHumanModel();
-  if (
-    settings.skipAnalyzed &&
-    known &&
-    known.hash === hash &&
-    known.visits >= settings.visits &&
-    (!ranks || known.ranks)
-  )
-    return false;
+  if (settings.skipAnalyzed && known?.hash === hash && upToDate(known, settings)) return false;
   // a game without the engine, so that only the moves of the main line are analyzed (and those with their
   // analysis saved in the record are not); it places handicap stones the record leaves out
   const game = new Game(host, null, { moveTree: parseGameFile(contents, source.name), sgfFilename: source.path });
@@ -199,8 +264,8 @@ async function analyzeSource(source: Source, settings: BatchSettings, signal: Ab
   }
   const config = get().config;
   const entry = libraryEntry(game.root, config.trainer.eval_thresholds, { ...source, hash, visits: settings.visits });
-  const estimated = ranks ? gameRanks(game.root) : null;
-  if (estimated && (estimated.B.game || estimated.W.game)) entry.ranks = estimated;
+  // also when the game is too short to tell, so that it is not analyzed again for it
+  if (ranks) entry.ranks = gameRanks(game.root);
   await changeLibrary((l) => ({ ...l, games: [...l.games.filter((g) => g.id !== entry.id), entry] }));
   const mine = myColor(entry, get().library!.myNames);
   if (settings.addToDeck && mine) await addMistakes(game.root, mine, source);

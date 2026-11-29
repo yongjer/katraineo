@@ -1,8 +1,10 @@
-// Analyzing a folder of games (src/state/library.ts): the folder and how deep to analyze, then how far it got.
+// Analyzing many games (src/state/library.ts): a folder of them or the new games of OGS accounts, and how deep to
+// analyze, then how far it got.
 
 import { useEffect, useState } from "react";
 import { t, tf } from "../../core/i18n";
 import type { BatchSettings } from "../../core/library";
+import { ogsUsernames } from "../../core/ogs";
 import { platform, type OpenedFile } from "../../state/platform";
 import {
   cancelBatch,
@@ -10,6 +12,7 @@ import {
   hasHumanModel,
   loadLibrary,
   openDialog,
+  setOgsAccounts,
   startBatch,
   useStore,
 } from "../../state/store";
@@ -22,6 +25,11 @@ export function BatchDialog() {
   const [changes, setChanges] = useState<Partial<BatchSettings>>({});
   const settings: BatchSettings | null = library ? { ...library.batch, ...changes } : null;
   const [picked, setPicked] = useState<OpenedFile[] | null>(null);
+  // the OGS usernames as typed (null: those of the library)
+  const [ogsText, setOgsText] = useState<string | null>(null);
+  const ogsNames = ogsText ?? library?.ogsAccounts.map((a) => a.username).join(", ") ?? "";
+  const [lookingUp, setLookingUp] = useState(false);
+  const [ogsError, setOgsError] = useState<string | null>(null);
   useEffect(() => {
     void loadLibrary();
   }, []);
@@ -35,6 +43,7 @@ export function BatchDialog() {
 
   if (batch?.running) {
     const [done, total] = batch.positions;
+    const listing = batch.stage === "listing";
     return (
       <Modal
         title={t("batch:title")}
@@ -50,9 +59,17 @@ export function BatchDialog() {
           </div>
         }
       >
-        <p>{tf("batch:progress", { done: batch.done, total: batch.total })}</p>
-        <progress className="batch-progress" value={batch.done} max={Math.max(1, batch.total)} />
-        {batch.current && (
+        <p>
+          {listing
+            ? tf("batch:listing", { name: batch.current ?? "" })
+            : tf("batch:progress", { done: batch.done, total: batch.total })}
+        </p>
+        {listing ? (
+          <progress className="batch-progress" />
+        ) : (
+          <progress className="batch-progress" value={batch.done} max={Math.max(1, batch.total)} />
+        )}
+        {batch.current && !listing && (
           <p className="dialog-note">
             {tf(batch.stage === "ranks" ? "batch:current-ranks" : "batch:current", {
               name: batch.current,
@@ -66,10 +83,26 @@ export function BatchDialog() {
     );
   }
 
-  const ready = !!settings && (platform.isDesktop ? !!settings.folder.trim() : !!picked?.length);
-  const start = () => {
+  const ogs = settings?.source === "ogs";
+  const ready =
+    !!settings &&
+    !lookingUp &&
+    (ogs ? ogsUsernames(ogsNames).length > 0 : platform.isDesktop ? !!settings.folder.trim() : !!picked?.length);
+  const start = async () => {
     if (!settings || !ready) return;
-    void startBatch(settings, platform.isDesktop ? null : picked);
+    if (!ogs) return void startBatch(settings, platform.isDesktop ? null : picked);
+    setOgsError(null);
+    setLookingUp(true);
+    try {
+      const missing = await setOgsAccounts(ogsUsernames(ogsNames));
+      if (missing.length) return setOgsError(tf("batch:ogs-missing", { names: missing.join(", ") }));
+    } catch (e) {
+      return setOgsError(tf("batch:failed", { error: e instanceof Error ? e.message : String(e) }));
+    } finally {
+      setLookingUp(false);
+    }
+    setOgsText(null);
+    void startBatch(settings);
   };
   return (
     <Modal
@@ -82,8 +115,8 @@ export function BatchDialog() {
               {t("progress:title")}
             </button>
           ) : null}
-          <button className="primary" disabled={!ready} onClick={start}>
-            {t("batch:start")}
+          <button className="primary" disabled={!ready} onClick={() => void start()}>
+            {t(lookingUp ? "batch:ogs-looking" : "batch:start")}
           </button>
         </div>
       }
@@ -100,10 +133,52 @@ export function BatchDialog() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            start();
+            void start();
           }}
         >
-          {platform.isDesktop ? (
+          <div className="tabs batch-sources" role="radiogroup" aria-label={t("batch:source")}>
+            {(["folder", "ogs"] as const).map((source) => (
+              <button
+                type="button"
+                key={source}
+                role="radio"
+                aria-checked={settings.source === source}
+                className={settings.source === source ? "active" : ""}
+                onClick={() => edit({ source })}
+              >
+                {t(source === "folder" ? "batch:source-folder" : "batch:source-ogs")}
+              </button>
+            ))}
+          </div>
+          {ogs ? (
+            <>
+              <Field label={t("batch:ogs-names")} hint={t("batch:ogs-names:hint")}>
+                <input
+                  value={ogsNames}
+                  onChange={(e) => {
+                    setOgsText(e.target.value);
+                    setOgsError(null);
+                  }}
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+              </Field>
+              <Field label={t("batch:ogs-recent")} hint={t("batch:ogs-recent:hint")}>
+                <NumberInput
+                  min={1}
+                  max={500}
+                  step={10}
+                  value={settings.ogsRecent}
+                  onValue={(v) => edit({ ogsRecent: Math.min(500, Math.max(1, Math.round(v))) })}
+                />
+              </Field>
+              {ogsError && (
+                <p className="batch-error" role="alert">
+                  {ogsError}
+                </p>
+              )}
+            </>
+          ) : platform.isDesktop ? (
             <>
               <Field label={t("batch:folder")} hint={t("batch:folder:hint")}>
                 <span className="input-with-browse">
@@ -165,7 +240,7 @@ export function BatchDialog() {
               onChange={(e) => edit({ estimateRank: e.target.checked })}
             />
           </Field>
-          {platform.isDesktop && (
+          {platform.isDesktop && !ogs && (
             <Field label={t("batch:output")} hint={t("batch:output:hint")}>
               <span className="input-with-browse">
                 <input

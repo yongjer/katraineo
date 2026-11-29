@@ -24,11 +24,14 @@ src/core/        Game logic with no UI or Tauri dependencies
   tsumego.ts       tsumego frame
   models.ts        downloadable KataGo models
   onlineGames.ts   links to game records: OGS game and review pages to their SGF downloads
+  ogs.ts           OGS accounts: finding one by username, listing its new finished games, downloading their SGF,
+                   at most once a second and backing off when OGS answers 429
   batch.ts         analyzing the main line of a game record without showing it, behind everything else
   library.ts       the library of analyzed games: statistics by player and phase, the user's games, trends
   deck.ts          the mistake deck: positions where a player lost many points, and when to review each (SM-2)
   humanReview.ts   what players of a rank would play (KataGo's human-like model) next to KataGo's evaluation,
                    and whether a mistake is typical of the rank or a rare blunder
+  rankEstimate.ts  the rank a game was played at: the likelihood of its moves under the human policies of 20k to 9d
   i18n.ts          gettext lookup + Python-style format strings
 src/state/       the app's state and controller logic, the user config (defaults.json holds the defaults) and the
                  platform layer (Tauri or browser)
@@ -45,10 +48,12 @@ src/state/       the app's state and controller logic, the user config (defaults
   updates.ts       updates of the app
   watch.ts         the watched folder: new game records offered for opening
   tabs.ts          the open games, each in a tab; the active one is the store's game
-  library.ts       analyzing a folder of games, and the library of analyzed games (library.json)
+  library.ts       analyzing a folder of games or the new games of OGS accounts, and the library of analyzed games
+                   (library.json)
   deck.ts          the mistake deck (deck.json): adding mistakes, reviewing positions and judging the moves played
   quiz.ts          which open games are positions of the deck, with KataGo's hints hidden until answered
   human.ts         asking KataGo for the human policy of the positions on screen, at the rank to compare with
+  rank.ts          estimating the rank the game on screen was played at
   lifecycle.ts     starting the app
   store.ts         gathers all of the above: the UI and the tests import from here
 src/ui/          React components (SVG board, move tree, graph, panels); src/ui/dialogs has the dialogs

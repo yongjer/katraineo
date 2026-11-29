@@ -449,6 +449,7 @@ function opponentLabel(g: MyGame): string {
 
 function GamesTable({ games }: { games: MyGame[] }) {
   const newest = [...games].reverse();
+  const ranks = games.some((g) => g.rank);
   return (
     <div className="progress-table-wrap">
       <table className="progress-table">
@@ -460,7 +461,7 @@ function GamesTable({ games }: { games: MyGame[] }) {
             <th className="num">{t("progress:accuracy")}</th>
             <th className="num">{t("progress:loss-per-move")}</th>
             <th className="num">{t("progress:blunders-short")}</th>
-            <th className="num">{t("progress:rank-short")}</th>
+            {ranks && <th className="num">{t("progress:rank-short")}</th>}
             <th />
           </tr>
         </thead>
@@ -480,11 +481,13 @@ function GamesTable({ games }: { games: MyGame[] }) {
               <td className="num">{fmt(g.stats.game?.accuracy ?? null)}</td>
               <td className="num">{fmt(g.stats.game?.meanLoss ?? null, 2)}</td>
               <td className="num">{g.stats.game?.blunders ?? "–"}</td>
-              <td className="num" title={g.rank ? rankText(g.rank).title : undefined}>
-                {g.rank ? rankLabel(g.rank.rank) : "–"}
-              </td>
+              {ranks && (
+                <td className="num" title={g.rank ? rankText(g.rank).title : undefined}>
+                  {g.rank ? rankLabel(g.rank.rank) : "–"}
+                </td>
+              )}
               <td>
-                {g.entry.path && platform.isDesktop && (
+                {((g.entry.path && platform.isDesktop) || g.entry.link) && (
                   <button className="text-button small" onClick={() => openLibraryGame(g.entry)}>
                     {t("watch:open")}
                   </button>
