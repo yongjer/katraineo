@@ -660,7 +660,9 @@ async function main() {
   if (server.pageUrls.length) {
     lines.push("On a tablet or phone on this network, open:");
     for (const url of server.pageUrls) lines.push(`  ${url}`);
-    lines.push("Or, in Katraineo elsewhere, set General & Engine Settings → Remote engine to:");
+    lines.push(
+      "Or, in the Katraineo app (on a phone, tablet or computer), set General & Engine Settings → Remote engine to:",
+    );
   } else lines.push("In Katraineo on another device, set General & Engine Settings → Remote engine to:");
   for (const url of server.engineUrls.length ? server.engineUrls : [server.localEngineUrl]) lines.push(`  ${url}`);
   if (!server.web) lines.push("(No web version to serve: build it with `npm run build:web`, or give --web.)");

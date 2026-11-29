@@ -215,22 +215,25 @@ export function SettingsDialog() {
       </Field>
 
       <h3>{t("engine settings")}</h3>
-      <div className="backend-tabs">
-        <div className="tabs" role="tablist">
-          {ENGINE_BACKENDS.map((b) => (
-            <button
-              key={b}
-              role="tab"
-              aria-selected={backend === b}
-              className={backend === b ? "active" : ""}
-              onClick={() => edit((c) => void (c.engine.backend = b))}
-            >
-              {t(`engine:tab:${b}`)}
-            </button>
-          ))}
+      {/* a phone or tablet only connects to a KataGo server */}
+      {!platform.isMobile && (
+        <div className="backend-tabs">
+          <div className="tabs" role="tablist">
+            {ENGINE_BACKENDS.map((b) => (
+              <button
+                key={b}
+                role="tab"
+                aria-selected={backend === b}
+                className={backend === b ? "active" : ""}
+                onClick={() => edit((c) => void (c.engine.backend = b))}
+              >
+                {t(`engine:tab:${b}`)}
+              </button>
+            ))}
+          </div>
+          <span className="backend-note">{t("engine:backend:note")}</span>
         </div>
-        <span className="backend-note">{t("engine:backend:note")}</span>
-      </div>
+      )}
       {backend === "local" && (
         <>
           {platform.isDesktop && !IS_MAC && (
@@ -311,12 +314,20 @@ export function SettingsDialog() {
         </>
       )}
       {backend === "remote" && (
-        <Field label={t("engine:remote_url")} hint={t("engine:remote_url:hint")}>
+        <Field
+          label={t("engine:remote_url")}
+          hint={t(platform.isMobile ? "engine:remote_url:mobile" : "engine:remote_url:hint")}
+        >
           <input
             value={e.remote_url ?? ""}
             placeholder="wss://"
             onChange={(ev) => edit((c) => void (c.engine.remote_url = ev.target.value))}
             spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            inputMode="url"
+            // where a phone or tablet starts, until it knows a KataGo server
+            autoFocus={platform.isMobile && !(e.remote_url ?? "").trim()}
           />
         </Field>
       )}
@@ -436,7 +447,9 @@ export function SettingsDialog() {
         />
       </Field>
       <p className="muted">
-        {platform.isDesktop ? t("config file path") + " config.json" : "Settings are stored in this browser."}
+        {platform.isDesktop
+          ? t("config file path") + " config.json"
+          : t(platform.isMobile ? "settings:stored:app" : "settings:stored:browser")}
       </p>
     </Modal>
   );

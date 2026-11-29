@@ -34,7 +34,7 @@ src/core/        Game logic with no UI or Tauri dependencies
   rankEstimate.ts  the rank a game was played at: the likelihood of its moves under the human policies of 20k to 9d
   i18n.ts          gettext lookup + Python-style format strings
 src/state/       the app's state and controller logic, the user config (defaults.json holds the defaults) and the
-                 platform layer (Tauri or browser)
+                 platform layer (the Tauri desktop app, the Tauri app for phones and tablets, or a browser)
   appState.ts      the zustand store and its types, logging, the status bar, refresh()
   engineState.ts   starting and restarting KataGo
   configState.ts   changing and saving the config, player types, recent files
@@ -59,7 +59,8 @@ src/state/       the app's state and controller logic, the user config (defaults
 src/ui/          React components (SVG board, move tree, graph, panels); src/ui/dialogs has the dialogs
 src/i18n/        translations (gettext .po files, one per language)
 src/assets/      sounds
-src-tauri/       Rust backend: runs KataGo (local process, custom command, or a WebSocket to a remote engine)
+src-tauri/       Rust backend: runs KataGo (local process, custom command, or a WebSocket to a remote engine, the only
+                 one on phones and tablets)
                  and streams its output as events; reads/writes files with encoding detection; stores the
                  config and the app's data (library.json, deck.json); downloads models; lists folders of game records and
                  scans a watched folder for new ones (watch.rs)
@@ -211,6 +212,55 @@ macOS can file a "disk writes" report for `katago-osx` in `/Library/Logs/Diagnos
 memory dirtied". That comes from Apple's MPSGraph compiling the model for Metal into temporary `payload-*.bin` files, and
 it is not what reaches the disk: measured with `proc_pid_rusage`, a few GB of logical writes came with 0-32 MB of real ones.
 The files do not stay behind.
+
+## Phones and tablets
+
+The same frontend is also an Android and iOS app ([Tauri mobile](https://v2.tauri.app/develop/#developing-your-mobile-application)).
+`src/state/platform.ts` tells it from the desktop app by the webview's user agent: an iPad says it is a Mac, but no Mac
+has a touch screen. A phone or tablet cannot run KataGo, so the app only uses a remote engine, such as
+`scripts/katago-ws-server.mjs` on the user's computer. The settings show only that engine and open on the first start.
+The connection is made from Rust (tokio-tungstenite), so the app may connect to `ws://` on the local network.
+
+The Rust code that only the desktop needs is behind `#[cfg(desktop)]`:
+- running KataGo, and its models;
+- the updater (the app stores update mobile apps);
+- single instance and the window state;
+- watching and listing folders.
+
+`tauri.android.conf.json` and `tauri.ios.conf.json` leave out the bundled KataGo files, the file associations and the
+updater's settings.
+
+A mobile app gets no file paths:
+- *Open* uses the page's own file input, which shows the system's file picker. The page reads the file, and
+  `decode_game_data` decodes it as the desktop app decodes files: the bytes are the request body, the name is in a
+  header.
+- *Save* uses the share sheet where the webview has one (iOS). Elsewhere it uses the system's save dialog, and
+  `write_document` writes to the `content://` (Android) or security-scoped (iOS) file it returns, with tauri-plugin-fs.
+- The config, the autosave and the app's data are in the app's own data folder, as on the desktop.
+
+The `mobile` CI job generates the Android and Xcode projects (`src-tauri/gen` is not committed). It builds a debug APK
+for arm64 phones and the x86_64 emulator (artifact `katraineo-android-debug`) and an iOS build for the simulator.
+
+To build locally, you need Java 17, the Android SDK and NDK (with `ANDROID_HOME` and `NDK_HOME` set) and the Rust
+targets:
+
+```sh
+rustup target add aarch64-linux-android x86_64-linux-android
+npx tauri android init
+npx tauri android dev                    # on a connected device or a running emulator
+npx tauri android build --debug --apk
+```
+
+iOS needs a Mac with Xcode: run `npx tauri ios init`, then `npx tauri ios dev`.
+
+Without the Android toolchain, `CC_x86_64_linux_android=gcc cargo clippy --target x86_64-linux-android` (in
+`src-tauri/`) checks the Rust code for Android on an x86_64 Linux. gcc only has to compile ring's C code, and nothing is
+linked.
+
+Not done yet:
+- opening a game record that another app shares (*Open with*);
+- Android's share sheet;
+- releases in the app stores.
 
 ## Test builds
 

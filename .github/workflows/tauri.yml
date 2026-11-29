@@ -44,6 +44,7 @@ jobs:
       sign: ${{ steps.release.outputs.sign }}
       version: ${{ steps.release.outputs.version }}
       platforms: ${{ steps.platforms.outputs.platforms }}
+      mobile: ${{ steps.platforms.outputs.mobile }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -75,6 +76,11 @@ jobs:
           if [ "$macos" = true ]; then platforms+=", \"$MACOS_RUNNER\""; fi
           platforms+="]"
           echo "platforms=$platforms" | tee -a "$GITHUB_OUTPUT"
+          # the app for phones and tablets (the mobile job): iOS on the same terms as macOS
+          mobile='["android"'
+          if [ "$macos" = true ]; then mobile+=', "ios"'; fi
+          mobile+="]"
+          echo "mobile=$mobile" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -423,6 +429,53 @@ jobs:
           name: e2e-${{ matrix.platform }}
           path: e2e-output
           if-no-files-found: ignore
+
+  # The app for phones and tablets (see "Phones and tablets" in DEVELOPMENT.md): an Android debug APK, and an iOS build
+  # for the simulator, which show that it builds. The Android and Xcode projects are generated from tauri.conf.json here
+  # (src-tauri/gen is not committed). Neither is released yet.
+  mobile:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(needs.test.outputs.mobile) }}
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-15' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'ios' && 'aarch64-apple-ios-sim' || 'aarch64-linux-android,x86_64-linux-android' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.platform }}
+      - run: npm ci
+      # the runner's Android SDK and NDK, with Java 17 for Gradle
+      - uses: actions/setup-java@v5
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build the Android app
+        if: matrix.platform == 'android'
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx tauri android init --ci
+          npx tauri android build --ci --debug --apk --target aarch64 x86_64
+      - uses: actions/upload-artifact@v5
+        if: matrix.platform == 'android'
+        with:
+          name: katraineo-android-debug
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+      - name: Build the iOS app for the simulator
+        if: matrix.platform == 'ios'
+        run: |
+          npx tauri ios init --ci
+          npx tauri ios build --ci --debug --target aarch64-sim
 
   # Every push to main publishes its web version on GitHub Pages (https://yongjer.github.io/katraineo/), once the
   # repository's Settings → Pages → Source is "GitHub Actions".

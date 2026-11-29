@@ -1,5 +1,6 @@
-// Everything that differs between the Tauri desktop app and a plain browser: the web version (npm run build:web), which
-// connects to a KataGo server over a WebSocket, and UI development (with scripts/engine-bridge.mjs).
+// Everything that differs between the Tauri desktop app, the Tauri app for phones and tablets (Android, iOS), and a
+// plain browser: the web version (npm run build:web), which connects to a KataGo server over a WebSocket, and UI
+// development (with scripts/engine-bridge.mjs).
 
 import { resolveEngineBackend, type EngineSettings, type EngineTransport } from "../core/engine";
 import { t } from "../core/i18n";
@@ -41,6 +42,11 @@ export interface UpdateProgress {
 
 export interface Platform {
   isDesktop: boolean;
+  /**
+   * The app for phones and tablets, which cannot run KataGo and uses a KataGo server on another computer
+   * (scripts/katago-ws-server.mjs) only. Like a browser, it has no file paths: files come from the system's file picker.
+   */
+  isMobile: boolean;
   /** Model files on disk (bundled, downloaded, ~/.katrain, and next to `extraPaths`). */
   listModels(extraPaths: string[]): Promise<ModelFile[]>;
   /** Resolve a katagotraining.org endpoint to a model URL. */
@@ -120,6 +126,11 @@ type Handlers = Parameters<EngineTransport["setHandlers"]>[0];
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
+/** Whether a webview runs on a phone or tablet: an iPad says it is a Mac, but no Mac has a touch screen. */
+export function isMobileDevice(userAgent: string, maxTouchPoints: number): boolean {
+  return /Android|iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+}
+
 // ---------------------------------------------------------------- Tauri
 class TauriTransport implements EngineTransport {
   private handlers: Handlers | null = null;
@@ -188,6 +199,7 @@ const GAME_FILTERS = [{ name: "Go game records", extensions: ["sgf", "gib", "ngf
 
 const tauriPlatform: Platform = {
   isDesktop: true,
+  isMobile: false,
   async listModels(extraPaths) {
     const { invoke } = await import("@tauri-apps/api/core");
     return invoke<ModelFile[]>("list_models", { extraPaths });
@@ -475,6 +487,7 @@ class WebSocketTransport implements EngineTransport {
 
 const browserPlatform: Platform = {
   isDesktop: false,
+  isMobile: false,
   async listModels() {
     return [];
   },
@@ -667,4 +680,105 @@ const browserPlatform: Platform = {
   },
 };
 
-export const platform: Platform = isTauri ? tauriPlatform : browserPlatform;
+// ---------------------------------------------------------------- Phones and tablets
+/**
+ * Let the user choose files in the system's file picker, as the page's own file input. No `accept` list: the Android
+ * webview turns the extensions it knows no MIME type for (.sgf, .gib, .ngf) into none, and fails.
+ */
+function pickDocuments(multiple: boolean): Promise<File[] | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = multiple;
+    input.onchange = () => resolve([...(input.files ?? [])]);
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}
+
+/** Read a picked game record, with the encoding detection of the desktop app (GIB files, for one, are not UTF-8). */
+async function readDocument(file: File): Promise<OpenedFile> {
+  const { invoke } = await import("@tauri-apps/api/core");
+  const contents = await invoke<string>("decode_game_data", new Uint8Array(await file.arrayBuffer()), {
+    headers: { "x-file-name": encodeURIComponent(file.name) },
+  });
+  return { name: file.name, path: null, contents };
+}
+
+const isGameRecord = (name: string) => /\.(sgf|gib|ngf)$/i.test(name);
+
+const mobilePlatform: Platform = {
+  ...tauriPlatform,
+  isDesktop: false,
+  isMobile: true,
+  // KataGo, its models and the app's updates (from the app store) are not this app's business
+  listModels: browserPlatform.listModels,
+  resolveModelEndpoint: browserPlatform.resolveModelEndpoint,
+  downloadModel: browserPlatform.downloadModel,
+  cancelModelDownload: browserPlatform.cancelModelDownload,
+  onDownloadProgress: browserPlatform.onDownloadProgress,
+  downloadEigenKatago: browserPlatform.downloadEigenKatago,
+  onKatagoDownloadProgress: browserPlatform.onKatagoDownloadProgress,
+  checkForUpdate: browserPlatform.checkForUpdate,
+  installUpdate: browserPlatform.installUpdate,
+  // no paths and no folders
+  pickFile: browserPlatform.pickFile,
+  pickFolder: browserPlatform.pickFolder,
+  watchGameFolder: browserPlatform.watchGameFolder,
+  onWatchedGameFile: browserPlatform.onWatchedGameFile,
+  listGameFiles: browserPlatform.listGameFiles,
+  readGameFile: browserPlatform.readGameFile,
+  takePendingOpenFile: browserPlatform.takePendingOpenFile,
+  onOpenGameFile: browserPlatform.onOpenGameFile,
+  async onFileDrop() {
+    return () => {};
+  },
+  async pickGameFiles() {
+    // the system picker chooses files, not folders
+    const files = await pickDocuments(true);
+    return files && Promise.all(files.filter((f) => isGameRecord(f.name)).map(readDocument));
+  },
+  async openGameFile() {
+    const [file] = (await pickDocuments(false)) ?? [];
+    return file ? readDocument(file) : null;
+  },
+  /**
+   * The share sheet where there is one (iOS: AirDrop, messages, Save to Files), otherwise the system's save dialog
+   * (Android: a folder on the device, Google Drive, …).
+   */
+  async saveTextFile(contents, suggestedName) {
+    const file = new File([contents], suggestedName, { type: "application/x-go-sgf" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return suggestedName;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return null;
+        // sharing is not allowed here after all: save instead
+      }
+    }
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const { invoke } = await import("@tauri-apps/api/core");
+    // a MIME type, which Android's save dialog takes (it knows no extension .sgf)
+    const uri = await save({
+      defaultPath: suggestedName,
+      filters: [{ name: "SGF", extensions: ["application/x-go-sgf"] }],
+    });
+    if (!uri) return null;
+    await invoke("write_document", { uri, contents });
+    return suggestedName;
+  },
+  async setWindowTitle(title) {
+    document.title = title;
+  },
+  // the system ends an app in the background without asking; the autosave keeps the game
+  async onCloseRequested() {
+    return () => {};
+  },
+};
+
+export const platform: Platform = !isTauri
+  ? browserPlatform
+  : isMobileDevice(navigator.userAgent, navigator.maxTouchPoints)
+    ? mobilePlatform
+    : tauriPlatform;

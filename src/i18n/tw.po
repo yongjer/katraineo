@@ -2204,3 +2204,13 @@ msgstr "全局"
 
 msgid "dialog:failed"
 msgstr "無法開啟這個視窗：{error}"
+
+#. the remote engine address, in the app for phones and tablets
+msgid "engine:remote_url:mobile"
+msgstr "在電腦上執行 katago-ws-server.mjs 時印出的位址，例如 ws://192.168.1.20:8766/?token=…。把它傳到這台裝置再貼到這裡：手機和平板無法自己執行 KataGo。"
+
+msgid "settings:stored:browser"
+msgstr "設定保存在這個瀏覽器中。"
+
+msgid "settings:stored:app"
+msgstr "設定保存在這個 App 自己的儲存空間中。"
