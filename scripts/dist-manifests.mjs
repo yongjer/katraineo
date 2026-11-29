@@ -14,11 +14,30 @@ export function sha256Hex(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+/** Homebrew's names of the macOS releases, by major version. */
+const MACOS_RELEASES = { 11: "big_sur", 12: "monterey", 13: "ventura", 14: "sonoma", 15: "sequoia", 26: "tahoe" };
+
+/** Homebrew's name of the macOS release of a version such as "15.0" (for `depends_on macos:`). */
+export function macosRelease(version) {
+  const release = MACOS_RELEASES[Number.parseInt(version, 10)];
+  if (!release) throw new Error(`No Homebrew name for macOS ${version}: add it to MACOS_RELEASES`);
+  return release;
+}
+
+/** The app's minimum macOS, from the Tauri config. */
+export function minimumMacos() {
+  const conf = JSON.parse(readFileSync(new URL("../src-tauri/tauri.macos.conf.json", import.meta.url), "utf8"));
+  const version = conf.bundle?.macOS?.minimumSystemVersion;
+  if (!version) throw new Error("tauri.macos.conf.json sets no bundle.macOS.minimumSystemVersion");
+  return version;
+}
+
 /**
- * Render a Homebrew Cask formula for the Apple Silicon DMG (Intel Macs are no longer built).
- * @param {{ version: string, repo: string, arm64Sha256: string }} opts
+ * Render a Homebrew Cask formula for the Apple Silicon DMG (Intel Macs are no longer built), which Homebrew refuses
+ * to install on a macOS older than `minMacos` (e.g. "15.0"), as the app would not start there.
+ * @param {{ version: string, repo: string, arm64Sha256: string, minMacos: string }} opts
  */
-export function buildHomebrewCask({ version, repo, arm64Sha256 }) {
+export function buildHomebrewCask({ version, repo, arm64Sha256, minMacos }) {
   return `cask "katraineo" do
   version "${version}"
   sha256 "${arm64Sha256}"
@@ -34,6 +53,7 @@ export function buildHomebrewCask({ version, repo, arm64Sha256 }) {
   end
 
   depends_on arch: :arm64
+  depends_on macos: ">= :${macosRelease(minMacos)}"
 
   app "Katraineo.app"
 
@@ -109,7 +129,7 @@ export function generateDistManifests({ releaseDir, version, repo, outDir }) {
   mkdirSync(outDir, { recursive: true });
   const caskPath = join(outDir, "katraineo.rb");
   const scoopPath = join(outDir, "katraineo.json");
-  writeFileSync(caskPath, buildHomebrewCask({ version, repo, arm64Sha256 }));
+  writeFileSync(caskPath, buildHomebrewCask({ version, repo, arm64Sha256, minMacos: minimumMacos() }));
   writeFileSync(scoopPath, buildScoopManifest({ version, repo, setupName: winSetup, setupSha256 }));
   return { caskPath, scoopPath };
 }
