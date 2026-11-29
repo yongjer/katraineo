@@ -2273,3 +2273,13 @@ msgstr "Game"
 
 msgid "dialog:failed"
 msgstr "Could not open this window: {error}"
+
+#. the remote engine address, in the app for phones and tablets
+msgid "engine:remote_url:mobile"
+msgstr "The address that katago-ws-server.mjs prints on your computer, like ws://192.168.1.20:8766/?token=…. Copy it to this device and paste it here: a phone or tablet cannot run KataGo itself."
+
+msgid "settings:stored:browser"
+msgstr "Settings are stored in this browser."
+
+msgid "settings:stored:app"
+msgstr "Settings are stored in this app's own storage."

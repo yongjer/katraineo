@@ -1,13 +1,17 @@
 //! Owns the KataGo analysis engine: a local process, or a WebSocket connection to a remote KataGo analysis
 //! engine. The frontend (src/core/engine.ts) does all query bookkeeping, including reconnecting to a remote
 //! engine; this module only spawns the process or opens the socket, forwards query lines, and streams the
-//! response lines back as events.
+//! response lines back as events. Phones and tablets only connect to a remote engine.
 
+#[cfg(desktop)]
 use std::io::{BufRead, BufReader, Write};
+#[cfg(desktop)]
 use std::path::{Path, PathBuf};
+#[cfg(desktop)]
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
+#[cfg(desktop)]
 use std::thread;
 use std::time::Duration;
 
@@ -17,6 +21,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::Message;
 
+#[cfg(desktop)]
 use crate::{appimage, paths};
 
 #[derive(Default)]
@@ -26,13 +31,21 @@ pub struct EngineState {
 }
 
 enum Running {
-    Process { child: Child, stdin: ChildStdin },
-    Remote { sender: mpsc::UnboundedSender<String>, reader: tauri::async_runtime::JoinHandle<()> },
+    #[cfg(desktop)]
+    Process {
+        child: Child,
+        stdin: ChildStdin,
+    },
+    Remote {
+        sender: mpsc::UnboundedSender<String>,
+        reader: tauri::async_runtime::JoinHandle<()>,
+    },
 }
 
 /// Subset of the `engine` config section the backend needs to build the command line.
 #[derive(Debug, Deserialize)]
 #[serde(default)]
+#[cfg_attr(mobile, allow(dead_code))]
 pub struct EngineLaunch {
     pub backend: String,
     pub katago: String,
@@ -97,6 +110,7 @@ pub fn resolve_backend(launch: &EngineLaunch) -> &'static str {
 
 /// Default KataGo executable for this platform: the bundled one (on macOS built by scripts/build-katago-macos.sh),
 /// or on macOS without it, one on PATH or in Homebrew's folders.
+#[cfg(desktop)]
 fn default_katago(app: &AppHandle) -> Result<PathBuf, String> {
     if cfg!(target_os = "windows") {
         return Ok(paths::resolve_resource(app, "katrain/KataGo/katago.exe"));
@@ -120,6 +134,7 @@ fn default_katago(app: &AppHandle) -> Result<PathBuf, String> {
     })
 }
 
+#[cfg(desktop)]
 fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<(Command, Vec<String>), String> {
     let data_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&data_dir).map_err(|e| format!("Could not create {}: {e}", data_dir.display()))?;
@@ -189,12 +204,14 @@ fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<(Command, Vec
     Ok((cmd, display))
 }
 
+#[cfg(desktop)]
 fn path_str(p: &Path) -> String {
     p.to_string_lossy().into_owned()
 }
 
 fn kill(running: &mut Option<Running>) {
     match running.take() {
+        #[cfg(desktop)]
         Some(Running::Process { mut child, .. }) => {
             let _ = child.kill();
             let _ = child.wait();
@@ -222,6 +239,19 @@ pub async fn engine_start(app: AppHandle, settings: EngineLaunch) -> Result<Star
         // Connecting cannot hold the lock; start_remote checks that no other start or stop came in meanwhile.
         return start_remote(app.clone(), generation, settings.remote_url.trim().to_string()).await;
     }
+    #[cfg(mobile)]
+    return Err(MOBILE_LOCAL.into());
+    #[cfg(desktop)]
+    start_local(&app, &settings)
+}
+
+/// What starting a local or custom engine on a phone or tablet says.
+#[cfg(mobile)]
+const MOBILE_LOCAL: &str = "KataGo cannot run on this device: set the address of a KataGo server (remote engine)";
+
+#[cfg(desktop)]
+fn start_local(app: &AppHandle, settings: &EngineLaunch) -> Result<StartResult, String> {
+    let state = app.state::<EngineState>();
     // A local engine is started in one critical section, from stopping the old engine to storing the new one: with
     // a gap in between, two starts at once could each spawn a process, and the second would replace the first
     // without stopping it, leaving a KataGo running that nothing owns.
@@ -229,7 +259,7 @@ pub async fn engine_start(app: AppHandle, settings: EngineLaunch) -> Result<Star
     kill(&mut guard);
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
 
-    let (mut cmd, display) = build_command(&app, &settings)?;
+    let (mut cmd, display) = build_command(app, settings)?;
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(target_os = "windows")]
     {
@@ -356,6 +386,7 @@ async fn start_remote(app: AppHandle, generation: u64, url: String) -> Result<St
 pub fn engine_send(state: State<'_, EngineState>, line: String) -> Result<(), String> {
     let mut guard = state.running.lock().map_err(|e| e.to_string())?;
     match guard.as_mut().ok_or("KataGo is not running")? {
+        #[cfg(desktop)]
         Running::Process { stdin, .. } => stdin
             .write_all(line.as_bytes())
             .and_then(|_| stdin.write_all(b"\n"))

@@ -31,6 +31,8 @@ export async function init() {
   // the web version, opened with the address of a KataGo server to use
   const linked = platform.linkedEngine?.();
   if (linked) Object.assign(config.engine, { backend: "remote", remote_url: linked });
+  // a phone or tablet cannot run KataGo, only connect to a KataGo server
+  if (platform.isMobile) config.engine.backend = "remote";
   await setLanguage(config.general.lang).catch(() => {});
   if (isUnreadableConfig(saved)) await keepUnreadableConfig();
   set({ config, ready: true, lang: config.general.lang });
@@ -42,6 +44,8 @@ export async function init() {
   newGame(undefined, { fromConfig: true });
   if (pendingPath) await openGamePath(pendingPath);
   else if (autosave?.trim()) set({ dialog: "recovery" });
+  // which server, on a phone or tablet's first start
+  else if (platform.isMobile && !config.engine.remote_url?.trim()) set({ dialog: "settings" });
   void platform.appVersion().then((currentVersion) => setUpdate({ currentVersion }));
   if (config.general.check_for_updates) void checkForUpdates(false);
   void syncFolderWatch();

@@ -19,6 +19,7 @@ impl PendingOpenFile {
         Self(Mutex::new(initial))
     }
 
+    #[cfg(desktop)]
     pub fn set(&self, path: String) {
         if let Ok(mut guard) = self.0.lock() {
             *guard = Some(path);
@@ -96,6 +97,54 @@ fn charset_property(bytes: &[u8]) -> Option<String> {
 pub fn read_game_file(path: String) -> Result<String, String> {
     let bytes = std::fs::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
     Ok(decode_game_bytes(&bytes, &path))
+}
+
+/// Decode a game record that the page read itself, as the file picker of a phone or tablet hands it the file and no
+/// path: the request body holds the file's bytes, the `x-file-name` header its name (percent-encoded).
+#[tauri::command]
+pub fn decode_game_data(request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("decode_game_data takes the file's bytes".into());
+    };
+    let name = request.headers().get("x-file-name").and_then(|v| v.to_str().ok()).map(percent_decode);
+    Ok(decode_game_bytes(bytes, &name.unwrap_or_default()))
+}
+
+/// Undo encodeURIComponent (an HTTP header holds ASCII only).
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = bytes.get(i + 1..i + 3).and_then(|h| std::str::from_utf8(h).ok());
+        match (bytes[i], hex.and_then(|h| u8::from_str_radix(h, 16).ok())) {
+            (b'%', Some(byte)) => {
+                out.push(byte);
+                i += 3;
+            }
+            (b, _) => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Write a file chosen in the system save dialog of a phone or tablet: a content:// URI on Android, a file URL that
+/// must be opened as a security-scoped resource on iOS.
+#[cfg(mobile)]
+#[tauri::command]
+pub fn write_document(app: AppHandle, uri: String, contents: String) -> Result<(), String> {
+    use tauri_plugin_fs::{FilePath, FsExt, OpenOptions};
+    let path = match uri.parse::<FilePath>() {
+        Ok(path) => path,
+        Err(never) => match never {},
+    };
+    let mut options = OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    let mut file = app.fs().open(path, options).map_err(|e| format!("Could not open {uri}: {e}"))?;
+    file.write_all(contents.as_bytes()).and_then(|_| file.sync_all()).map_err(|e| format!("Could not write {uri}: {e}"))
 }
 
 #[tauri::command]
@@ -348,6 +397,35 @@ mod tests {
         assert!(decode_game_bytes(&sjis, "a.sgf").contains("井山裕太"));
     }
 
+    #[test]
+    fn decodes_a_picked_file_from_its_bytes_and_name() {
+        let app = tauri::test::mock_builder()
+            .invoke_handler(tauri::generate_handler![decode_game_data])
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default()).build().unwrap();
+        let decode = |body: tauri::ipc::InvokeBody, name: &str| {
+            let mut headers = tauri::http::HeaderMap::new();
+            headers.insert("x-file-name", name.parse().unwrap());
+            let request = tauri::webview::InvokeRequest {
+                cmd: "decode_game_data".into(),
+                callback: tauri::ipc::CallbackFn(0),
+                error: tauri::ipc::CallbackFn(1),
+                url: "tauri://localhost".parse().unwrap(),
+                body,
+                headers,
+                invoke_key: tauri::test::INVOKE_KEY.to_string(),
+            };
+            tauri::test::get_ipc_response(&webview, request).map(|b| b.deserialize::<String>().unwrap())
+        };
+        let (euc_kr, _, _) = encoding_rs::EUC_KR.encode("(;CA[EUC-KR]PB[이세돌])");
+        let raw = || tauri::ipc::InvokeBody::Raw(euc_kr.to_vec());
+        assert_eq!(decode(raw(), "game.sgf").unwrap(), "(;CA[EUC-KR]PB[이세돌])");
+        // 대국.gib, as the page sends it: a GIB file is UTF-8 whatever it says
+        assert!(decode(raw(), "%EB%8C%80%EA%B5%AD.gib").unwrap().contains('\u{FFFD}'));
+        assert!(decode(tauri::ipc::InvokeBody::Json(serde_json::json!({})), "game.sgf").is_err());
+    }
+
     /// Answer one HTTP request on a local port with `respond`, after reading the request; returns the URL.
     fn serve_once(respond: impl FnOnce(std::net::TcpStream) + Send + 'static) -> String {
         use std::io::Read;
@@ -497,6 +575,14 @@ mod tests {
         assert_eq!(names(&dir), ["config.broken-2.json", "config.broken.json"]);
         assert_eq!(fs::read_to_string(dir.join("config.broken.json")).unwrap(), "{ broken");
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn decodes_percent_encoded_file_names() {
+        assert_eq!(percent_decode("%E5%B0%8D%E5%B1%80%20%231.gib"), "對局 #1.gib");
+        assert_eq!(percent_decode("plain.sgf"), "plain.sgf");
+        assert_eq!(percent_decode("100%.sgf"), "100%.sgf");
+        assert_eq!(percent_decode("%zz%4"), "%zz%4");
     }
 
     #[test]

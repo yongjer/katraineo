@@ -1,14 +1,24 @@
+// Phones and tablets (Android, iOS) connect to KataGo on another computer and are updated by their app store, so
+// running KataGo, its models, the app's own updates and watching folders are for the desktop only.
+#[cfg(desktop)]
 mod appimage;
 mod engine;
 mod files;
+#[cfg(desktop)]
 mod models;
+#[cfg(desktop)]
 mod paths;
+#[cfg(desktop)]
 mod updates;
+#[cfg(desktop)]
 mod watch;
 
-use tauri::{AppHandle, Emitter, Manager, RunEvent};
+use tauri::RunEvent;
+#[cfg(desktop)]
+use tauri::{AppHandle, Emitter, Manager};
 
 /// Store a game record path passed from the OS (double-click, CLI arg, or second instance) and notify the UI.
+#[cfg(desktop)]
 fn queue_open_file(app: &AppHandle, path: String) {
     app.state::<files::PendingOpenFile>().set(path.clone());
     if let Some(window) = app.get_webview_window("main") {
@@ -24,28 +34,32 @@ pub fn run() {
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
-        .plugin(tauri_plugin_updater::Builder::new().build());
+        .manage(engine::EngineState::default())
+        .manage(files::PendingOpenFile::new(initial_file));
 
     #[cfg(desktop)]
     {
-        builder = builder.plugin(tauri_plugin_window_state::Builder::default().build()).plugin(
-            tauri_plugin_single_instance::init(|app, argv, _cwd| {
+        builder = builder
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .plugin(tauri_plugin_window_state::Builder::default().build())
+            .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
                 if let Some(path) = files::first_game_file_arg(argv.into_iter().skip(1)) {
                     queue_open_file(app, path);
                 } else if let Some(window) = app.get_webview_window("main") {
                     let _ = window.unminimize();
                     let _ = window.set_focus();
                 }
-            }),
-        );
+            }))
+            .manage(models::Downloads::default())
+            .manage(updates::PendingUpdate::default())
+            .manage(watch::FolderWatch::default());
+    }
+    #[cfg(mobile)]
+    {
+        builder = builder.plugin(tauri_plugin_fs::init());
     }
 
     let app = builder
-        .manage(engine::EngineState::default())
-        .manage(models::Downloads::default())
-        .manage(updates::PendingUpdate::default())
-        .manage(files::PendingOpenFile::new(initial_file))
-        .manage(watch::FolderWatch::default())
         .invoke_handler(tauri::generate_handler![
             engine::engine_start,
             engine::engine_send,
@@ -62,14 +76,26 @@ pub fn run() {
             files::save_data,
             files::fetch_text,
             files::take_pending_open_file,
+            files::decode_game_data,
+            #[cfg(mobile)]
+            files::write_document,
+            #[cfg(desktop)]
             models::list_models,
+            #[cfg(desktop)]
             models::resolve_model_endpoint,
+            #[cfg(desktop)]
             models::download_model,
+            #[cfg(desktop)]
             models::cancel_model_download,
+            #[cfg(desktop)]
             models::download_eigen_katago,
+            #[cfg(desktop)]
             updates::update_check,
+            #[cfg(desktop)]
             updates::update_install,
+            #[cfg(desktop)]
             watch::watch_game_folder,
+            #[cfg(desktop)]
             watch::list_game_files,
         ])
         .build(tauri::generate_context!())
