@@ -2288,8 +2288,88 @@ button.primary.small {
 
 .deck-settings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.deck-history-link {
+  margin-right: auto;
+}
+
+.deck-hint {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.deck-import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.deck-table .deck-preview {
+  width: 56px;
+  padding: 3px 4px 3px 6px;
+  line-height: 0;
+}
+
+.progress-views {
+  align-self: flex-start;
+}
+
+/* the small boards of the mistake deck (src/ui/PositionPreview.tsx) */
+.position-preview {
+  display: block;
+}
+
+.preview-board {
+  fill: var(--board);
+}
+
+.preview-grid {
+  fill: none;
+  stroke: var(--board-line);
+  stroke-width: 0.5px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+}
+
+.preview-black {
+  fill: #111;
+}
+
+.preview-white {
+  fill: #f4f4f4;
+  stroke: #444;
+  stroke-width: 0.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.preview-last {
+  fill: none;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.preview-last-B {
+  stroke: #f4f4f4;
+}
+
+.preview-last-W {
+  stroke: #111;
+}
+
+.chart g.hover .bar {
+  filter: brightness(1.15);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .deck-from-game {

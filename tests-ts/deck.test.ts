@@ -2,22 +2,33 @@ import { describe, expect, it } from "vitest";
 import { mainLine } from "../src/core/batch";
 import {
   addCards,
+  answerQuality,
   cardOf,
   DAY,
   dueCards,
   emptyDeck,
   findMistakes,
   MIN_EASE,
+  mostMissed,
+  newLeftToday,
   positionSgf,
+  problemAnswers,
+  problemCard,
+  problemCards,
+  problemStart,
   quality,
   readDeck,
   RELEARN_DELAY,
+  reviewsByDay,
   schedule,
+  solveRateByWeek,
+  startOfDay,
   writeDeck,
   type DeckCard,
+  type Review,
 } from "../src/core/deck";
 import { hashText } from "../src/core/library";
-import { parseSgf } from "../src/core/sgf";
+import { parseSgf, parseSgfCollection } from "../src/core/sgf";
 import { golden, sgf } from "./fakeEngine";
 
 /** The golden game, with its analysis. */
@@ -114,6 +125,13 @@ describe("the mistake deck", () => {
     const damaged = readDeck(JSON.stringify({ settings: { minLoss: "big", perGame: 4 }, cards: [{ id: 1 }, null] }));
     expect(damaged.settings).toEqual({ ...emptyDeck().settings, perGame: 4 });
     expect(damaged.cards).toEqual([]);
+    // a deck saved before there was a daily limit gets the default one
+    expect(readDeck(JSON.stringify({ settings: { minLoss: 4 } })).settings.newPerDay).toBe(10);
+    const problem = problemCard(parseSgf(PROBLEM), { name: "p.sgf", path: null }, 0)!;
+    expect(readDeck(writeDeck({ ...deck, cards: [problem] })).cards).toEqual([problem]);
+    expect(readDeck(writeDeck({ ...deck, cards: [{ ...problem, answers: "D4" as never }] })).cards[0].answers).toEqual(
+      [],
+    );
   });
 
   it("brings positions back sooner and sooner when missed, later and later when solved (SM-2)", () => {
@@ -149,5 +167,124 @@ describe("the mistake deck", () => {
       cards: [card("a", 30), card("b", 10), card("c", 99), card("d", 20), card("e", 50, false)],
     };
     expect(dueCards(deck, 30).map((c) => c.id)).toEqual(["b", "d", "a", "e"]); // a new card at once
+  });
+
+  it("brings up at most so many new positions a day", () => {
+    const now = new Date(2026, 10, 29, 15).getTime();
+    const today = startOfDay(now);
+    expect(new Date(today).getHours()).toBe(0);
+    const tried = (id: string, firstTry: number) =>
+      ({ id, due: now + DAY, reviews: [{ at: firstTry, passed: true }] }) as DeckCard;
+    const fresh = (id: string, added: number) => ({ id, due: added, reviews: [] as Review[] }) as DeckCard;
+    const deck = {
+      ...emptyDeck(),
+      settings: { ...emptyDeck().settings, newPerDay: 3 },
+      cards: [tried("old", today - DAY), tried("t1", today + 1000), fresh("n3", 30), fresh("n1", 10), fresh("n2", 20)],
+    };
+    expect(newLeftToday(deck, now)).toBe(2); // one position was tried for the first time today
+    expect(dueCards(deck, now).map((c) => c.id)).toEqual(["n1", "n2"]); // the oldest first
+    expect(dueCards(deck, now + DAY).map((c) => c.id)).toEqual(["old", "t1", "n1", "n2", "n3"]); // a new day
+    deck.cards.push(tried("t2", today + 2000), tried("t3", today + 3000));
+    expect(newLeftToday(deck, now)).toBe(0);
+    expect(dueCards(deck, now)).toEqual([]);
+  });
+});
+
+/** A problem in the style of goproblems.com: Black to live, with a right line and wrong ones. */
+const PROBLEM =
+  "(;GM[1]FF[4]SZ[9]AB[ba][bb][cb][db]AW[ab][ac][bc][cc][dc][ec][eb]C[Black to live.]PL[B]" +
+  "(;B[ea];W[fa]C[RIGHT])(;B[ca];W[ea]C[Black dies.])(;B[fa];W[ea]C[Wrong]))";
+
+describe("problem collections", () => {
+  it("reads every problem of a collection", () => {
+    const text = `${PROBLEM}\n(;GM[1]SZ[9]AB[ee]PL[W];W[ef]C[Correct])\n(;GM[1]SZ[9];B[ee])`;
+    const roots = parseSgfCollection(text);
+    expect(roots).toHaveLength(3);
+    expect(roots[1].getProperty("PL")).toBe("W");
+    expect(parseSgf(text).note).toBe("Black to live."); // a game is the first tree
+    expect(() => parseSgfCollection("no games here")).toThrow();
+
+    const cards = problemCards(text, { name: "life.sgf", path: "/p/life.sgf" }, 5);
+    expect(cards.map((c) => c.source.name)).toEqual(["life.sgf #1", "life.sgf #2"]); // the third has no stones
+    expect(cards.map((c) => c.answers)).toEqual([["E9"], ["E4"]]);
+    expect(cards.map((c) => c.player)).toEqual(["B", "W"]);
+    expect(cards[0]).toMatchObject({ played: "", pointsLost: 0, best: "E9", due: 5, reviews: [] });
+    expect(problemCards(PROBLEM, { name: "one.sgf", path: null }, 0)[0].source.name).toBe("one.sgf");
+  });
+
+  it("keeps the problem's question, without its solution, with the player to play", () => {
+    const card = problemCard(parseSgf(PROBLEM), { name: "p", path: null }, 0)!;
+    const copy = parseSgf(card.sgf);
+    expect(copy.children).toEqual([]);
+    expect(copy.note).toBe("Black to live.");
+    expect(copy.nextPlayer).toBe("B");
+    expect(card.id).toBe(hashText(card.sgf));
+    // no PL: the player of the first move, here White, though the board has only black stones
+    const white = problemCard(parseSgf("(;SZ[9]AB[ee][ef];W[fe]C[RIGHT])"), { name: "p", path: null }, 0)!;
+    expect(white.player).toBe("W");
+    expect(parseSgf(white.sgf).nextPlayer).toBe("W");
+    // the stones may be set up in a node after the root
+    const later = parseSgf("(;SZ[9]GN[x];AB[ee]AW[ef](;B[fe]C[+])(;B[df]))");
+    expect(problemStart(later)).toBe(later.children[0]);
+    expect(problemCard(later, { name: "p", path: null }, 0)).toMatchObject({ answers: ["F5"], moveNumber: 1 });
+  });
+
+  it("finds the answers the record marks, or leaves the judging to KataGo", () => {
+    const answers = (sgf: string) => problemAnswers(problemStart(parseSgf(sgf)));
+    expect(answers(PROBLEM)).toEqual(["E9"]);
+    // several right first moves, marked deeper in their lines, or by TE
+    expect(answers("(;SZ[9]AB[ee](;B[fe];W[ff];B[gf]C[Correct!])(;B[de]TE[1])(;B[ed]C[Wrong]))")).toEqual(["F5", "D5"]);
+    // "incorrect" is not "correct"; only wrong lines marked: the other first moves are right
+    expect(answers("(;SZ[9]AB[ee](;B[fe]C[Incorrect])(;B[de]))")).toEqual(["D5"]);
+    expect(answers("(;SZ[9]AB[ee](;B[fe]BM[1])(;B[de]C[-]))")).toEqual([]);
+    // the only line given is the solution; several unmarked lines tell nothing
+    expect(answers("(;SZ[9]AB[ee];B[fe];W[ff])")).toEqual(["F5"]);
+    expect(answers("(;SZ[9]AB[ee](;B[fe])(;B[de]))")).toEqual([]);
+    expect(answers("(;SZ[9]AB[ee]C[正解は？](;B[fe]C[正解])(;B[de]C[失敗]))")).toEqual(["F5"]);
+  });
+
+  it("judges a try at a problem by its answers", () => {
+    expect([answerQuality("E9", true), answerQuality("C9", false), answerQuality(null, false)]).toEqual([5, 1, 0]);
+  });
+});
+
+describe("the review history", () => {
+  const now = new Date(2026, 10, 29, 15).getTime();
+  const at = (daysAgo: number, passed: boolean): Review => {
+    const d = new Date(now);
+    d.setDate(d.getDate() - daysAgo);
+    return { at: d.getTime(), move: "D4", pointsLost: 0, passed };
+  };
+  const card = (id: string, reviews: Review[]) => ({ id, reviews }) as DeckCard;
+  const deck = {
+    ...emptyDeck(),
+    cards: [
+      card("a", [at(0, true), at(0, false), at(2, true)]),
+      card("b", [at(1, false), at(8, false), at(40, true)]),
+      card("c", [at(3, false)]),
+      card("d", []),
+    ],
+  };
+
+  it("counts the tries of each day, and how many were solved", () => {
+    const days = reviewsByDay(deck, now, 10);
+    expect(days).toHaveLength(10);
+    expect(days.at(-1)).toEqual({ day: "2026-11-29", solved: 1, missed: 1 });
+    expect(days.at(-2)).toEqual({ day: "2026-11-28", solved: 0, missed: 1 });
+    expect(days[0].day).toBe("2026-11-20");
+    expect(days.reduce((s, d) => s + d.solved + d.missed, 0)).toBe(6); // the tries 40 days ago are left out
+  });
+
+  it("gives the solve rate of each week", () => {
+    const weeks = solveRateByWeek(deck, now, 3);
+    expect(weeks.map((w) => w.start)).toEqual(["2026-11-09", "2026-11-16", "2026-11-23"]);
+    expect(weeks.map((w) => w.tries)).toEqual([0, 1, 5]);
+    expect(weeks[0].rate).toBeNull();
+    expect(weeks[2].rate).toBeCloseTo(2 / 5);
+  });
+
+  it("lists the positions missed most often", () => {
+    expect(mostMissed(deck).map((c) => c.id)).toEqual(["b", "a", "c"]); // a's miss is newer than c's
+    expect(mostMissed(deck, 1).map((c) => c.id)).toEqual(["b"]);
   });
 });

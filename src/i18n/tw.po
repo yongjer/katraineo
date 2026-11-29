@@ -1937,3 +1937,126 @@ msgstr "再點一次落子"
 
 msgid "engine:browser"
 msgstr "在瀏覽器中，Katraineo 需要連到 KataGo 伺服器：請在「一般和引擎設定」的「遠端引擎」中輸入它的 ws:// 或 wss:// 位址。"
+
+msgid "deck:correct"
+msgstr "{move} 正確"
+
+msgid "deck:wrong"
+msgstr "{move} 不是正解"
+
+msgid "deck:history"
+msgstr "複習紀錄"
+
+msgid "deck:import-failed"
+msgstr "無法匯入題目：{error}"
+
+msgid "deck:import-file"
+msgstr "匯入題目檔案…"
+
+msgid "deck:import-folder"
+msgstr "匯入題目資料夾…"
+
+msgid "deck:import-unreadable"
+msgstr "無法讀取：{files}"
+
+msgid "deck:imported"
+msgstr "已加入錯題庫的題目：{count} 題（共找到 {problems} 題）"
+
+msgid "deck:new-per-day"
+msgstr "每天最多幾題新題"
+
+msgid "deck:open-game"
+msgstr "開啟這盤棋"
+
+msgid "deck:or"
+msgstr " 或 "
+
+msgid "deck:position"
+msgstr "局面"
+
+msgid "deck:problem"
+msgstr "題目"
+
+msgid "deck:problem-answer"
+msgstr "正解：{moves}。"
+
+msgid "deck:problem-best"
+msgstr "KataGo 的最佳著手是 {best}。"
+
+msgid "deck:problem-tab"
+msgstr "題目：{name}"
+
+msgid "deck:problem-B"
+msgstr "黑先"
+
+msgid "deck:problem-W"
+msgstr "白先"
+
+msgid "deck:problems"
+msgstr "題目"
+
+msgid "deck:problems:hint"
+msgstr "SGF 題目，可以一個檔案一題，也可以一個檔案收錄多題。作答以棋譜標為正解的變化判定（RIGHT、Correct、+），沒有標示時由 KataGo 判定。"
+
+msgid "progress:view"
+msgstr "檢視"
+
+msgid "progress:games-view"
+msgstr "棋局"
+
+msgid "progress:deck-not-tried"
+msgstr "還沒有做過任何題目。複習錯題庫後，就能在這裡看到作答的紀錄。"
+
+msgid "progress:tries"
+msgstr "作答次數（近 {count} 天）"
+
+msgid "progress:solved"
+msgstr "答對 {count} 次"
+
+msgid "progress:solve-rate"
+msgstr "答對率（近 {count} 天）"
+
+msgid "progress:vs-before"
+msgstr "相較於之前 {count} 天"
+
+msgid "progress:to-review"
+msgstr "現在要複習"
+
+msgid "progress:new-left"
+msgstr "今天還有 {count} 題新題"
+
+msgid "progress:positions"
+msgstr "題數"
+
+msgid "progress:not-tried"
+msgstr "還沒做過：{count} 題"
+
+msgid "progress:tries-chart"
+msgstr "每天的作答次數（近 {count} 天）"
+
+msgid "progress:solved-legend"
+msgstr "答對"
+
+msgid "progress:missed-legend"
+msgstr "答錯"
+
+msgid "progress:tries-legend"
+msgstr "作答次數"
+
+msgid "progress:solve-rate-chart"
+msgstr "每週答對率（近 {count} 週）"
+
+msgid "progress:solve-rate-legend"
+msgstr "答對率"
+
+msgid "progress:week-of"
+msgstr "{day} 起的一週"
+
+msgid "progress:most-missed"
+msgstr "最常答錯的題目"
+
+msgid "progress:last-try"
+msgstr "上次作答"
+
+msgid "progress:deck-empty"
+msgstr "錯題庫裡還沒有題目：可以加入已分析棋局中的失誤，或匯入題目。"

@@ -1,28 +1,61 @@
 // Following one's progress over the analyzed games of the library (src/state/library.ts): the games played under the
-// user's names, how accurately they were played over time, and in which phase of the game the points went.
+// user's names, how accurately they were played over time, and in which phase of the game the points went; and the
+// mistake deck's history (DeckHistory.tsx).
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { t, tf } from "../../core/i18n";
 import { frequentNames, meanOf, myGames, rollingMean, type MyGame, type Phase } from "../../core/library";
 import { platform } from "../../state/platform";
 import { loadLibrary, openDialog, openLibraryGame, setMyNames, useStore } from "../../state/store";
+import { barPath, Delta, fmt, Tile, ticks, useWidth } from "../charts";
 import { Modal } from "./common";
+import { DeckHistory } from "./DeckHistory";
 
 /** The games the dashboard covers: the last 20, the last 50, or all. */
 const RANGES = [20, 50, 0] as const;
 /** The trend line is the mean of this many games up to each. */
 const TREND_WINDOW = 10;
 
+type View = "games" | "deck";
+/** The view shown when Progress opens: the last one. */
+let lastView: View = "games";
+
+/** Open Progress on one of its views. */
+export function openProgress(view: View) {
+  lastView = view;
+  openDialog("progress");
+}
+
 export function ProgressDialog() {
+  const [view, setView] = useState<View>(lastView);
+  const show = (v: View) => {
+    lastView = v;
+    setView(v);
+  };
+  const close = () => openDialog(null);
+  return (
+    <Modal title={t("progress:title")} onClose={close} wide>
+      <div className="progress-dialog">
+        <div className="tabs progress-views" role="radiogroup" aria-label={t("progress:view")}>
+          {(["games", "deck"] as const).map((v) => (
+            <button
+              key={v}
+              role="radio"
+              aria-checked={view === v}
+              className={view === v ? "active" : ""}
+              onClick={() => show(v)}
+            >
+              {t(v === "games" ? "progress:games-view" : "deck:title")}
+            </button>
+          ))}
+        </div>
+        {view === "games" ? <GamesView /> : <DeckHistory />}
+      </div>
+    </Modal>
+  );
+}
+
+function GamesView() {
   const library = useStore((s) => s.library);
   const [range, setRange] = useState<(typeof RANGES)[number]>(50);
   useEffect(() => {
@@ -31,9 +64,8 @@ export function ProgressDialog() {
   const all = useMemo(() => (library ? myGames(library) : []), [library]);
   const shown = range ? all.slice(-range) : all;
   const earlier = range ? all.slice(0, -range) : [];
-  const close = () => openDialog(null);
   return (
-    <Modal title={t("progress:title")} onClose={close} wide>
+    <>
       {!library ? null : !library.games.length ? (
         <div className="progress-empty">
           <p>{t("progress:empty")}</p>
@@ -42,7 +74,7 @@ export function ProgressDialog() {
           </button>
         </div>
       ) : (
-        <div className="progress-dialog">
+        <>
           <div className="progress-filters">
             <MyNames />
             <div className="tabs" role="radiogroup" aria-label={t("progress:range")}>
@@ -82,9 +114,9 @@ export function ProgressDialog() {
               <GamesTable games={shown} />
             </>
           )}
-        </div>
+        </>
       )}
-    </Modal>
+    </>
   );
 }
 
@@ -131,8 +163,6 @@ function MyNames() {
 }
 
 // ---------------------------------------------------------------- stat tiles
-const fmt = (v: number | null, digits = 1) => (v === null ? "–" : v.toFixed(digits));
-
 function StatTiles({ games, earlier }: { games: MyGame[]; earlier: MyGame[] }) {
   const wins = games.filter((g) => g.won === true).length;
   const losses = games.filter((g) => g.won === false).length;
@@ -155,63 +185,7 @@ function StatTiles({ games, earlier }: { games: MyGame[]; earlier: MyGame[] }) {
   );
 }
 
-function Tile({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
-  return (
-    <div className="stat-tile">
-      <div className="stat-label">{label}</div>
-      <div className="stat-value">{value}</div>
-      <div className="stat-delta">{children}</div>
-    </div>
-  );
-}
-
-/** The change against the games before the range: an arrow for its direction, colored by whether it is better. */
-function Delta({
-  now,
-  before,
-  upIsGood = false,
-  digits = 1,
-}: {
-  now: number | null;
-  before: number | null;
-  upIsGood?: boolean;
-  digits?: number;
-}) {
-  if (now === null || before === null) return null;
-  const d = now - before;
-  if (Math.abs(d) < 0.5 * 10 ** -digits) return <span>{t("progress:no-change")}</span>;
-  const better = d > 0 === upIsGood;
-  return (
-    <span className={better ? "delta-better" : "delta-worse"}>
-      {d > 0 ? "▲" : "▼"} {Math.abs(d).toFixed(digits)} {t("progress:vs-earlier")}
-    </span>
-  );
-}
-
 // ---------------------------------------------------------------- charts
-/** The width of an element, following it as it resizes. */
-function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
-  const ref = useRef<T>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    setWidth(el.clientWidth);
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width];
-}
-
-/** Round tick values from lo to hi. */
-function ticks(lo: number, hi: number, count = 4): number[] {
-  const step = [1, 2, 5, 10, 20, 25, 50].find((s) => (hi - lo) / s <= count) ?? 100;
-  const out: number[] = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v);
-  return out;
-}
-
 /** The accuracy of each game (gray dots) and its trend (the blue line: the mean of the last games up to each). */
 function AccuracyChart({ games }: { games: MyGame[] }) {
   const [ref, width] = useWidth<HTMLDivElement>();
@@ -403,14 +377,6 @@ function PhaseChart({ games }: { games: MyGame[] }) {
       )}
     </div>
   );
-}
-
-/** A horizontal bar, square at the baseline (x0) and rounded at its end. */
-function barPath(x0: number, y0: number, w: number, h: number): string {
-  const r = Math.min(4, w / 2, h / 2);
-  return `M${x0},${y0}H${x0 + w - r}Q${x0 + w},${y0} ${x0 + w},${y0 + r}V${y0 + h - r}Q${x0 + w},${y0 + h} ${
-    x0 + w - r
-  },${y0 + h}H${x0}Z`;
 }
 
 // ---------------------------------------------------------------- table

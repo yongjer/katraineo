@@ -73,7 +73,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Updates | download each release by hand | signed in-app updates |
 | Open games | one at a time | tabs, each analyzed in the background |
 | A folder of games | — | *Analyze a folder of games* runs in the background, then *Progress* shows accuracy and points lost by phase across all of them |
-| Training on your own mistakes | teaching mode (retry a bad move) | also the *Mistake deck*: your worst positions become problems on spaced repetition |
+| Training on your own mistakes | teaching mode (retry a bad move) | also the *Mistake deck*: your worst positions, and SGF problem collections, on spaced repetition |
 | KataGo's human-like model | AI opponents | also in review: what players of your rank play, and whether a mistake is typical or a rare blunder |
 | Getting games in | open, drag and drop, SGF on the clipboard | also OGS game and review links, and a watched folder (Fox, Tygem) |
 | SGF markup and setup stones | not drawn, not editable | `TR` `SQ` `CR` `MA` `LB` are drawn; a position editor edits `AB` `AW` `AE` |
@@ -283,7 +283,14 @@ make or a rare blunder.
 The *Mistake deck* turns the positions where you lost the most points into problems: find a better move than in the
 game, with KataGo's hints hidden until KataGo has judged your move. Positions you solve come back after longer and
 longer intervals, and those you miss come back soon (spaced repetition). Add the mistakes of the game on screen from the
-deck, or let *Analyze a folder of games* add those of your own games.
+deck, or let *Analyze a folder of games* add those of your own games. At most so many new positions come up each day
+(10 by default), so that a big folder does not bury the reviews.
+
+The deck takes problems too: import an SGF file of problems (one problem, or a collection in one file) or a folder of
+them. A try is judged by the lines the record marks correct (`RIGHT`, `Correct` or `+` in a comment, or the SGF `TE`
+property), or, when it marks none, by KataGo, on the problem in a tsumego frame. *Progress* shows the deck's history:
+the positions tried each day and how many you solved, the solve rate week by week, and the positions you miss most
+often.
 
 ## <a name="analysis"></a> Analysis Tools
 

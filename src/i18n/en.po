@@ -2006,3 +2006,126 @@ msgstr "Tap again to play"
 
 msgid "engine:browser"
 msgstr "In a browser, Katraineo needs a KataGo server: enter its ws:// or wss:// address under General & Engine Settings, in Remote engine."
+
+msgid "deck:correct"
+msgstr "{move} is correct"
+
+msgid "deck:wrong"
+msgstr "{move} is not the answer"
+
+msgid "deck:history"
+msgstr "Review history"
+
+msgid "deck:import-failed"
+msgstr "Cannot import the problems: {error}"
+
+msgid "deck:import-file"
+msgstr "Import a file of problems…"
+
+msgid "deck:import-folder"
+msgstr "Import a folder of problems…"
+
+msgid "deck:import-unreadable"
+msgstr "Unreadable: {files}"
+
+msgid "deck:imported"
+msgstr "Problems added to the mistake deck: {count} (of {problems} found)"
+
+msgid "deck:new-per-day"
+msgstr "New positions per day"
+
+msgid "deck:open-game"
+msgstr "Open the game"
+
+msgid "deck:or"
+msgstr " or "
+
+msgid "deck:position"
+msgstr "Position"
+
+msgid "deck:problem"
+msgstr "Problem"
+
+msgid "deck:problem-answer"
+msgstr "Answer: {moves}."
+
+msgid "deck:problem-best"
+msgstr "KataGo's best is {best}."
+
+msgid "deck:problem-tab"
+msgstr "Problem: {name}"
+
+msgid "deck:problem-B"
+msgstr "Black to play"
+
+msgid "deck:problem-W"
+msgstr "White to play"
+
+msgid "deck:problems"
+msgstr "Problems"
+
+msgid "deck:problems:hint"
+msgstr "SGF problems, one per file or a collection in one file. A try is judged by the lines the record marks correct (RIGHT, Correct, +), or by KataGo when it marks none."
+
+msgid "progress:view"
+msgstr "View"
+
+msgid "progress:games-view"
+msgstr "Games"
+
+msgid "progress:deck-not-tried"
+msgstr "No position tried yet. Review the mistake deck to follow how it goes here."
+
+msgid "progress:tries"
+msgstr "Tries, last {count} days"
+
+msgid "progress:solved"
+msgstr "Solved: {count}"
+
+msgid "progress:solve-rate"
+msgstr "Solve rate, last {count} days"
+
+msgid "progress:vs-before"
+msgstr "vs the {count} days before"
+
+msgid "progress:to-review"
+msgstr "To review now"
+
+msgid "progress:new-left"
+msgstr "New ones left today: {count}"
+
+msgid "progress:positions"
+msgstr "Positions"
+
+msgid "progress:not-tried"
+msgstr "Not tried yet: {count}"
+
+msgid "progress:tries-chart"
+msgstr "Tries per day, last {count} days"
+
+msgid "progress:solved-legend"
+msgstr "Solved"
+
+msgid "progress:missed-legend"
+msgstr "Missed"
+
+msgid "progress:tries-legend"
+msgstr "Tries"
+
+msgid "progress:solve-rate-chart"
+msgstr "Solve rate by week, last {count} weeks"
+
+msgid "progress:solve-rate-legend"
+msgstr "Share solved"
+
+msgid "progress:week-of"
+msgstr "Week from {day}"
+
+msgid "progress:most-missed"
+msgstr "Missed most often"
+
+msgid "progress:last-try"
+msgstr "Last try"
+
+msgid "progress:deck-empty"
+msgstr "No positions in the mistake deck yet: add the mistakes of your analyzed games, or import problems."
