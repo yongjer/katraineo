@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // End-to-end smoke test of an installed Katraineo on Windows or Linux, through WebDriver: it starts the app with a
-// fresh config, waits for KataGo, plays a move and gets the AI's reply, pastes a game, opens dialogs, and finds a
-// (test) update. CI runs it on the installers it built; see "End-to-end tests" in DEVELOPMENT.md.
+// fresh config, waits for KataGo, plays a move and gets the AI's reply, pastes a game (into a tab of its own), opens
+// dialogs, and finds a (test) update. CI runs it on the installers it built; see "End-to-end tests" in DEVELOPMENT.md.
 //
 // Environment:
 //   KATRAINEO_APP   the app's executable
@@ -127,7 +127,6 @@ async function step(name, fn) {
   }
 }
 const shot = async (name) => writeFileSync(join(out, `${name}.png`), await s.screenshot());
-const bodyText = () => s.execute("return document.body.innerText");
 const infoText = () => s.execute("return document.querySelector('.info-text')?.textContent ?? ''");
 /** The current move under the graph, e.g. "Move 78". */
 const graphMove = () => s.execute("return document.querySelector('.graph-footer span')?.textContent ?? ''");
@@ -190,11 +189,21 @@ try {
       sgf,
     );
     await s.press(Keys.Control, "v");
-    // The previous step played a move, so pasting prompts before discarding the unsaved game.
-    const discardBtn = await s.waitFor(".unsaved-discard", { timeout: 10000 });
-    await discardBtn.click();
-    await until(async () => (await bodyText()).includes("Lee Sedol"), { what: "the game", timeout: 30000 });
+    // The game opens in a tab of its own, next to the game played in the previous step.
+    /** The tabs' titles, the active one starting with "*". */
+    const tabs = () =>
+      s.execute(
+        "return [...document.querySelectorAll('.game-tab')].map((e) => (e.classList.contains('active') ? '*' : '') + e.textContent)",
+      );
+    const showing = (t, count) => t.length === count && t.some((x) => x.startsWith("*") && x.includes("Lee Sedol"));
+    await until(async () => showing(await tabs(), 2), { what: "the game in a second tab", timeout: 30000 });
     const pasted = Date.now();
+    // The game played has a move, so closing its tab prompts before discarding it.
+    await (await s.find(".game-tab:not(.active) .tab-title")).click();
+    await until(async () => !showing(await tabs(), 2), { what: "the game played", timeout: 10000 });
+    await s.press(Keys.Control, "w");
+    await (await s.waitFor(".unsaved-discard", { timeout: 10000 })).click();
+    await until(async () => showing(await tabs(), 1), { what: "the game played closed", timeout: 10000 });
     await s.press(Keys.Control, Keys.Left);
     for (let i = 0; i < 78; i++) await s.press(Keys.Right);
     await until(async () => (await graphMove()) === "Move 78", { what: "move 78", timeout: 20000 });
@@ -247,7 +256,14 @@ try {
     try {
       await closeDialogs();
       await (await s.find('button[aria-label="Menu"]')).click();
-      await (await s.waitForText(".menu-item", "KataGo log", { timeout: 5000 })).click();
+      // by its text in the page: on Linux the item can be below the bottom of the window, where WebDriver sees no text
+      await until(
+        () =>
+          s.execute(
+            "const item = [...document.querySelectorAll('.menu-item')].find((e) => e.textContent.includes('KataGo log')); item?.click(); return !!item",
+          ),
+        { what: "the KataGo log in the menu", timeout: 5000 },
+      );
       await s.waitFor(".modal-body");
       // innerText: one line per message (WebKitWebDriver's element text runs them together)
       writeFileSync(join(out, "katago.log"), await s.execute("return document.querySelector('.modal-body').innerText"));
