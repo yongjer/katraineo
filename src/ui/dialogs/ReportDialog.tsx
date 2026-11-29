@@ -4,8 +4,10 @@ import { useState } from "react";
 import { aiRankEstimation, rankLabel } from "../../core/ai";
 import { PLAYER_AI, type Player } from "../../core/constants";
 import { t } from "../../core/i18n";
+import type { Phase } from "../../core/library";
 import { gameReport, REPORT_FILTERS } from "../../core/report";
-import { openDialog, useStore } from "../../state/store";
+import { openDialog, rankRunOf, useStore } from "../../state/store";
+import { rankText } from "../HumanPanel";
 import { EVAL_COLORS } from "../theme";
 import { Modal } from "./common";
 
@@ -46,6 +48,14 @@ function StatCell({
 
 const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
 
+/** The phase of the rank estimate (src/core/rankEstimate.ts) of each filter. */
+const FILTER_PHASES: Record<string, Phase> = {
+  "Entire Game": "game",
+  Opening: "opening",
+  Midgame: "midgame",
+  Endgame: "endgame",
+};
+
 /** Player performance report (GameReportPopup), for the main branch through the current move. */
 export function ReportDialog() {
   const game = useStore((s) => s.game);
@@ -75,6 +85,7 @@ export function ReportDialog() {
     ["W", "right"],
   ];
   const players = config.ui.players;
+  const ranks = rankRunOf(game)?.result;
   return (
     <Modal title={t("analysis:report")} onClose={close}>
       <div className="tabs report-filters" role="tablist">
@@ -143,6 +154,23 @@ export function ReportDialog() {
               : [cell];
           }),
         )}
+        {ranks &&
+          sides.map(([p, side], i) => {
+            const { text, title } = rankText(ranks[p][FILTER_PHASES[filter]]);
+            const cell = (
+              <div key={`rank${p}`} className={`report-cell report-stat ${side}`} title={title}>
+                <span>{text}</span>
+              </div>
+            );
+            return i === 0
+              ? [
+                  cell,
+                  <div key="rank" className="report-cell report-label" title={t("rank:explain")}>
+                    {t("rank:title")}
+                  </div>,
+                ]
+              : [cell];
+          })}
         <div className="report-cell report-header">{t("header:num moves")}</div>
         <div className="report-cell report-header">{t("stats:pointslost")}</div>
         <div className="report-cell report-header">{t("header:num moves")}</div>

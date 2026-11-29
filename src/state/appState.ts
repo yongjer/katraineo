@@ -56,6 +56,8 @@ export interface BatchProgress {
   /** the record being analyzed, and how many of its positions are */
   current: string | null;
   positions: [number, number];
+  /** what is being done to it: analyzing its positions, or asking the human-like model about them for its rank */
+  stage?: "analysis" | "ranks";
 }
 
 /**

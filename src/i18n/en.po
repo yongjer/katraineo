@@ -2129,3 +2129,57 @@ msgstr "Last try"
 
 msgid "progress:deck-empty"
 msgstr "No positions in the mistake deck yet: add the mistakes of your analyzed games, or import problems."
+
+msgid "batch:ranks"
+msgstr "Estimate the rank each game was played at"
+
+msgid "batch:ranks:hint"
+msgstr "With the human-like model, after the analysis: one quick query per position and rank asked about."
+
+msgid "batch:ranks:no-model"
+msgstr "Needs KataGo's human-like model: download it under General & Engine Settings."
+
+msgid "batch:current-ranks"
+msgstr "Estimating the rank of {name}: {done} of {total} queries"
+
+msgid "progress:rank"
+msgstr "Played like"
+
+msgid "progress:rank-chart"
+msgstr "Rank played at, by the human-like model"
+
+msgid "progress:rank-short"
+msgstr "Rank"
+
+msgid "progress:rank-unit"
+msgstr " ranks"
+
+msgid "rank:title"
+msgstr "Played like"
+
+msgid "rank:explain"
+msgstr "Estimates the rank each player played at in this game: how likely their moves are for players of each rank, by KataGo's human-like model."
+
+msgid "rank:estimate"
+msgstr "Estimate"
+
+msgid "rank:again"
+msgstr "Estimate again"
+
+msgid "rank:failed"
+msgstr "Cannot estimate the rank: {error}"
+
+msgid "rank:player"
+msgstr "Player"
+
+msgid "rank:progress"
+msgstr "{done} of {total} queries"
+
+msgid "rank:range"
+msgstr "Likely {range}, from {moves} moves"
+
+msgid "rank:too-few"
+msgstr "Too few moves to tell"
+
+msgid "rank:whole-game"
+msgstr "Game"

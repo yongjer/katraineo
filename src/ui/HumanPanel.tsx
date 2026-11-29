@@ -1,10 +1,25 @@
 // The Human tab of the info panel: the move played, judged against what players of a rank would play, and what they
-// would play next next to what KataGo makes of it (src/core/humanReview.ts, src/state/human.ts).
+// would play next next to what KataGo makes of it (src/core/humanReview.ts, src/state/human.ts); and the rank the game
+// was played at (src/core/rankEstimate.ts, src/state/rank.ts).
 
+import { rankLabel } from "../core/ai";
+import type { Player } from "../core/constants";
+import type { Game } from "../core/game";
 import { HUMAN_RANKS, judgePlayedMove, topHumanMoves, type Verdict } from "../core/humanReview";
 import { t, tf } from "../core/i18n";
-import type { Player } from "../core/constants";
-import { hasHumanModel, humanPolicy, openDialog, quizHidesAnalysis, setHumanRank, useStore } from "../state/store";
+import type { Phase } from "../core/library";
+import type { GameRanks, RankEstimate } from "../core/rankEstimate";
+import {
+  cancelRankEstimate,
+  estimateRanks,
+  hasHumanModel,
+  humanPolicy,
+  openDialog,
+  quizHidesAnalysis,
+  rankRunOf,
+  setHumanRank,
+  useStore,
+} from "../state/store";
 import { evalColor } from "./theme";
 
 const VERDICTS: Record<Verdict, { label: string; explain: string; tone: "good" | "warn" | "bad" | "plain" }> = {
@@ -153,6 +168,100 @@ export function HumanPanel() {
           <p className="muted">…</p>
         )}
       </section>
+      {game && <GameRank game={game} />}
     </div>
+  );
+}
+
+/** An estimate as a rank, with the likely range and how many moves it rests on in its tooltip. */
+export function rankText(estimate: RankEstimate | undefined): { text: string; title: string } {
+  if (!estimate) return { text: "–", title: t("rank:too-few") };
+  const [low, high] = [rankLabel(estimate.low), rankLabel(estimate.high)];
+  return {
+    text: rankLabel(estimate.rank),
+    title: tf("rank:range", { range: low === high ? low : `${low}–${high}`, moves: estimate.moves }),
+  };
+}
+
+const PHASE_COLUMNS: [Phase, string][] = [
+  ["game", "rank:whole-game"],
+  ["opening", "Opening"],
+  ["midgame", "Midgame"],
+  ["endgame", "Endgame"],
+];
+
+/** The rank each player of the game played at, over the game and in each phase: estimated on request. */
+function GameRank({ game }: { game: Game }) {
+  const run = rankRunOf(game);
+  const [done, total] = run?.progress ?? [0, 0];
+  return (
+    <section className="human-ranks">
+      <h3>{t("rank:title")}</h3>
+      {run?.running ? (
+        <div className="rank-progress">
+          <progress value={done} max={Math.max(1, total)} />
+          <span className="muted">{tf("rank:progress", { done, total: total || "…" })}</span>
+          <button className="text-button small" onClick={cancelRankEstimate}>
+            {t("batch:cancel")}
+          </button>
+        </div>
+      ) : run?.result ? (
+        <>
+          <RankTable ranks={run.result} game={game} />
+          <button className="text-button small" onClick={() => void estimateRanks()}>
+            {t("rank:again")}
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="muted">{t("rank:explain")}</p>
+          <button className="text-button small" onClick={() => void estimateRanks()}>
+            {t("rank:estimate")}
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
+function RankTable({ ranks, game }: { ranks: GameRanks; game: Game }) {
+  return (
+    <table className="human-table rank-table">
+      <thead>
+        <tr>
+          <th>
+            <span className="visually-hidden">{t("rank:player")}</span>
+          </th>
+          {PHASE_COLUMNS.map(([phase, label]) => (
+            <th key={phase} className="num">
+              {t(label)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {(["B", "W"] as const).map((player) => (
+          <tr key={player}>
+            <td className="rank-player">
+              <MoveName
+                player={player}
+                gtp={
+                  game.root.getProperty(player === "B" ? "PB" : "PW", "").trim() ||
+                  t(player === "B" ? "setup:black" : "setup:white")
+                }
+              />
+            </td>
+            {PHASE_COLUMNS.map(([phase]) => {
+              const { text, title } = rankText(ranks[player][phase]);
+              return (
+                <td key={phase} className="num" title={title}>
+                  {text}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
