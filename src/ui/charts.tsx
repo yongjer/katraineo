@@ -70,6 +70,21 @@ export function ticks(lo: number, hi: number, count = 4): number[] {
   return out;
 }
 
+/**
+ * Ticks of a rank axis (by rank value: 1k is 0, 1d is 1, see src/core/rankEstimate.ts): the kyu and dan ranks that are
+ * multiples of a round step, and 1d, where kyu turns to dan, from lo to hi within 20k to 9d.
+ */
+export function rankTicks(lo: number, hi: number, count = 6): number[] {
+  let out: number[] = [];
+  for (const step of [1, 2, 5, 10]) {
+    out = [];
+    for (let v = Math.max(-19, Math.ceil(lo)); v <= Math.min(9, hi); v++)
+      if ((v > 0 ? v : 1 - v) % step === 0 || v === 1) out.push(v);
+    if (out.length <= count) break;
+  }
+  return out;
+}
+
 /** A horizontal bar, square at the baseline (x0) and rounded at its end. */
 export function barPath(x0: number, y0: number, w: number, h: number): string {
   const r = Math.min(4, w / 2, h / 2);

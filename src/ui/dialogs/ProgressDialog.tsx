@@ -3,11 +3,13 @@
 // mistake deck's history (DeckHistory.tsx).
 
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { rankLabel } from "../../core/ai";
 import { t, tf } from "../../core/i18n";
 import { frequentNames, meanOf, myGames, rollingMean, type MyGame, type Phase } from "../../core/library";
 import { platform } from "../../state/platform";
 import { loadLibrary, openDialog, openLibraryGame, setMyNames, useStore } from "../../state/store";
-import { barPath, Delta, fmt, Tile, ticks, useWidth } from "../charts";
+import { barPath, Delta, fmt, rankTicks, Tile, ticks, useWidth } from "../charts";
+import { rankText } from "../HumanPanel";
 import { Modal } from "./common";
 import { DeckHistory } from "./DeckHistory";
 
@@ -111,6 +113,12 @@ function GamesView() {
                   <PhaseChart games={shown} />
                 </figure>
               </div>
+              {shown.some((g) => g.rank) && (
+                <figure className="progress-card">
+                  <figcaption>{t("progress:rank-chart")}</figcaption>
+                  <RankChart games={shown.filter((g) => g.rank)} />
+                </figure>
+              )}
               <GamesTable games={shown} />
             </>
           )}
@@ -163,6 +171,12 @@ function MyNames() {
 }
 
 // ---------------------------------------------------------------- stat tiles
+/** The mean of the ranks the games were played at, of those that have one (see rankValue). */
+function meanRank(games: MyGame[]): number | null {
+  const ranks = games.flatMap((g) => (g.rank ? [g.rank.rank] : []));
+  return ranks.length ? ranks.reduce((s, r) => s + r, 0) / ranks.length : null;
+}
+
 function StatTiles({ games, earlier }: { games: MyGame[]; earlier: MyGame[] }) {
   const wins = games.filter((g) => g.won === true).length;
   const losses = games.filter((g) => g.won === false).length;
@@ -181,21 +195,69 @@ function StatTiles({ games, earlier }: { games: MyGame[]; earlier: MyGame[] }) {
       <Tile label={t("progress:blunders")} value={fmt(blunders(games))}>
         <Delta now={blunders(games)} before={blunders(earlier)} />
       </Tile>
+      {meanRank(games) !== null && (
+        <Tile label={t("progress:rank")} value={rankLabel(meanRank(games)!)}>
+          <Delta now={meanRank(games)} before={meanRank(earlier)} upIsGood unit={t("progress:rank-unit")} />
+        </Tile>
+      )}
     </div>
   );
 }
 
 // ---------------------------------------------------------------- charts
-/** The accuracy of each game (gray dots) and its trend (the blue line: the mean of the last games up to each). */
+/** The accuracy of each game, from 0 to 100. */
 function AccuracyChart({ games }: { games: MyGame[] }) {
+  const values = games.map((g) => g.stats.game!.accuracy);
+  const lo = Math.max(0, Math.floor((Math.min(...values) - 5) / 10) * 10);
+  const hi = Math.min(100, Math.ceil((Math.max(...values) + 5) / 10) * 10);
+  const format = (v: number) => v.toFixed(1);
+  return (
+    <TrendChart games={games} values={values} lo={lo} hi={hi} format={format} label={t("progress:accuracy-chart")} />
+  );
+}
+
+/** The rank each game was played at (src/core/rankEstimate.ts), of the games that have one. */
+function RankChart({ games }: { games: MyGame[] }) {
+  const values = games.map((g) => g.rank!.rank);
+  // a rank of room around the games, past 20k and 9d too, so that no dot sits on the edge
+  const lo = Math.max(-20, Math.floor(Math.min(...values)) - 1);
+  const hi = Math.min(10, Math.ceil(Math.max(...values)) + 1);
+  return (
+    <TrendChart
+      games={games}
+      values={values}
+      lo={lo}
+      hi={hi}
+      tickValues={rankTicks(lo, hi)}
+      format={rankLabel}
+      label={t("progress:rank-chart")}
+    />
+  );
+}
+
+/** A value of each game (gray dots) and its trend (the blue line: the mean of the last games up to each). */
+function TrendChart({
+  games,
+  values,
+  lo,
+  hi,
+  tickValues = ticks(lo, hi),
+  format,
+  label,
+}: {
+  games: MyGame[];
+  values: number[];
+  lo: number;
+  hi: number;
+  tickValues?: number[];
+  format: (v: number) => string;
+  label: string;
+}) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const values = games.map((g) => g.stats.game!.accuracy);
   const trend = rollingMean(values, TREND_WINDOW);
   const height = 220;
   const pad = { left: 36, right: 12, top: 10, bottom: 26 };
-  const lo = Math.max(0, Math.floor((Math.min(...values) - 5) / 10) * 10);
-  const hi = Math.min(100, Math.ceil((Math.max(...values) + 5) / 10) * 10);
   const plotW = Math.max(1, width - pad.left - pad.right);
   const plotH = height - pad.top - pad.bottom;
   const x = (i: number) => pad.left + (games.length === 1 ? plotW / 2 : (i * plotW) / (games.length - 1));
@@ -235,18 +297,18 @@ function AccuracyChart({ games }: { games: MyGame[] }) {
           height={height}
           tabIndex={0}
           role="img"
-          aria-label={t("progress:accuracy-chart")}
+          aria-label={label}
           onPointerMove={(e) => setHover(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
           onPointerLeave={() => setHover(null)}
           onFocus={() => setHover(games.length - 1)}
           onBlur={() => setHover(null)}
           onKeyDown={onKey}
         >
-          {ticks(lo, hi).map((v) => (
+          {tickValues.map((v) => (
             <g key={v}>
               <line className="grid" x1={pad.left} x2={width - pad.right} y1={y(v)} y2={y(v)} />
               <text className="axis" x={pad.left - 6} y={y(v)} textAnchor="end" dominantBaseline="middle">
-                {v}
+                {format(v).replace(/\.0$/, "")}
               </text>
             </g>
           ))}
@@ -283,13 +345,13 @@ function AccuracyChart({ games }: { games: MyGame[] }) {
             <svg width="10" height="10" aria-hidden>
               <circle cx="5" cy="5" r="4" className="mark-context" />
             </svg>
-            <strong>{values[hover].toFixed(1)}</strong> {t("progress:each-game")}
+            <strong>{format(values[hover])}</strong> {t("progress:each-game")}
           </div>
           <div className="tooltip-row">
             <svg width="14" height="10" aria-hidden>
               <line x1="1" x2="13" y1="5" y2="5" className="mark-trend-line" />
             </svg>
-            <strong>{trend[hover].toFixed(1)}</strong> {tf("progress:trend", { count: TREND_WINDOW })}
+            <strong>{format(trend[hover])}</strong> {tf("progress:trend", { count: TREND_WINDOW })}
           </div>
         </div>
       )}
@@ -398,6 +460,7 @@ function GamesTable({ games }: { games: MyGame[] }) {
             <th className="num">{t("progress:accuracy")}</th>
             <th className="num">{t("progress:loss-per-move")}</th>
             <th className="num">{t("progress:blunders-short")}</th>
+            <th className="num">{t("progress:rank-short")}</th>
             <th />
           </tr>
         </thead>
@@ -417,6 +480,9 @@ function GamesTable({ games }: { games: MyGame[] }) {
               <td className="num">{fmt(g.stats.game?.accuracy ?? null)}</td>
               <td className="num">{fmt(g.stats.game?.meanLoss ?? null, 2)}</td>
               <td className="num">{g.stats.game?.blunders ?? "–"}</td>
+              <td className="num" title={g.rank ? rankText(g.rank).title : undefined}>
+                {g.rank ? rankLabel(g.rank.rank) : "–"}
+              </td>
               <td>
                 {g.entry.path && platform.isDesktop && (
                   <button className="text-button small" onClick={() => openLibraryGame(g.entry)}>

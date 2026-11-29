@@ -4,7 +4,7 @@
 // The games are analyzed one after another, with a fixed number of visits, behind everything else KataGo is asked
 // (src/core/batch.ts); the library is saved after each one, so stopping or closing the app loses nothing.
 
-import { analyzeMainLine, BatchCancelled } from "../core/batch";
+import { analyzeMainLine, BatchCancelled, PRIORITY_BATCH } from "../core/batch";
 import { Game } from "../core/game";
 import { t, tf } from "../core/i18n";
 import {
@@ -17,11 +17,13 @@ import {
   type Library,
   type LibraryEntry,
 } from "../core/library";
+import { gameRanks, requestHumanPolicies } from "../core/rankEstimate";
 import { parseGameFile } from "../core/sgf";
 import { get, log, set, setStatus, type BatchProgress } from "./appState";
 import { addMistakes } from "./deck";
 import { getEngine, host } from "./engineState";
 import { requestOpenGamePath } from "./files";
+import { hasHumanModel } from "./human";
 import { platform, type OpenedFile } from "./platform";
 
 const LIBRARY_FILE = "library.json";
@@ -56,8 +58,10 @@ async function saveLibrary(library: Library) {
   }
 }
 
+/** Change the library as it is once loaded, so that changes started together all count. */
 async function changeLibrary(change: (library: Library) => Library) {
-  await saveLibrary(change(await loadLibrary()));
+  await loadLibrary();
+  await saveLibrary(change(get().library!));
 }
 
 export function setMyNames(names: string[]) {
@@ -140,7 +144,7 @@ export async function startBatch(settings: BatchSettings, picked: OpenedFile[] |
   });
   for (const [i, source] of sources.entries()) {
     if (run.signal.aborted) break;
-    progress({ current: source.name, positions: [0, 0] });
+    progress({ current: source.name, positions: [0, 0], stage: "analysis" });
     try {
       if (await analyzeSource(source, settings, run.signal)) progress({ analyzed: get().batch!.analyzed + 1 });
       else progress({ skipped: get().batch!.skipped + 1 });
@@ -167,7 +171,15 @@ async function analyzeSource(source: Source, settings: BatchSettings, signal: Ab
   const contents = await source.read();
   const hash = hashText(contents);
   const known = get().library?.games.find((g) => g.id === source.id);
-  if (settings.skipAnalyzed && known && known.hash === hash && known.visits >= settings.visits) return false;
+  const ranks = settings.estimateRank && hasHumanModel();
+  if (
+    settings.skipAnalyzed &&
+    known &&
+    known.hash === hash &&
+    known.visits >= settings.visits &&
+    (!ranks || known.ranks)
+  )
+    return false;
   // a game without the engine, so that only the moves of the main line are analyzed (and those with their
   // analysis saved in the record are not); it places handicap stones the record leaves out
   const game = new Game(host, null, { moveTree: parseGameFile(contents, source.name), sgfFilename: source.path });
@@ -176,8 +188,19 @@ async function analyzeSource(source: Source, settings: BatchSettings, signal: Ab
     signal,
     onProgress: (done, total) => progress({ positions: [done, total] }),
   });
+  if (ranks) {
+    // one-visit queries of the human-like model, at each rank asked about (src/core/rankEstimate.ts)
+    progress({ stage: "ranks", positions: [0, 0] });
+    await requestHumanPolicies(engine, game.root, {
+      priority: PRIORITY_BATCH,
+      signal,
+      onProgress: (done, total) => progress({ positions: [done, total] }),
+    });
+  }
   const config = get().config;
   const entry = libraryEntry(game.root, config.trainer.eval_thresholds, { ...source, hash, visits: settings.visits });
+  const estimated = ranks ? gameRanks(game.root) : null;
+  if (estimated && (estimated.B.game || estimated.W.game)) entry.ranks = estimated;
   await changeLibrary((l) => ({ ...l, games: [...l.games.filter((g) => g.id !== entry.id), entry] }));
   const mine = myColor(entry, get().library!.myNames);
   if (settings.addToDeck && mine) await addMistakes(game.root, mine, source);

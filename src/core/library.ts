@@ -4,13 +4,14 @@
 import type { Player } from "./constants";
 import type { GameNode } from "./gameNode";
 import { mainLine } from "./batch";
+import type { GameRanks, RankEstimate } from "./rankEstimate";
 import { gameReport, REPORT_FILTERS } from "./report";
 
 export const PHASES = ["game", "opening", "midgame", "endgame"] as const;
 export type Phase = (typeof PHASES)[number];
 
 /** The depth filters of the phases, as in the report (fractions of the board area). */
-const PHASE_FILTERS: Record<Phase, [number, number] | null> = {
+export const PHASE_FILTERS: Record<Phase, [number, number] | null> = {
   game: REPORT_FILTERS["Entire Game"],
   opening: REPORT_FILTERS.Opening,
   midgame: REPORT_FILTERS.Midgame,
@@ -56,6 +57,8 @@ export interface LibraryEntry {
   /** when it was analyzed, in ms since 1970 */
   analyzedAt: number;
   stats: Record<Player, Partial<Record<Phase, PhaseStats>>>;
+  /** the rank each player played at (src/core/rankEstimate.ts), when the human-like model was there to tell */
+  ranks?: GameRanks;
 }
 
 export interface BatchSettings {
@@ -68,6 +71,8 @@ export interface BatchSettings {
   outputFolder: string;
   /** add the user's mistakes in each game to the mistake deck (src/core/deck.ts) */
   addToDeck: boolean;
+  /** estimate the rank each game was played at, with the human-like model when there is one */
+  estimateRank: boolean;
 }
 
 export interface Library {
@@ -80,7 +85,15 @@ export interface Library {
 export function emptyLibrary(): Library {
   return {
     myNames: [],
-    batch: { folder: "", recursive: true, visits: 500, skipAnalyzed: true, outputFolder: "", addToDeck: true },
+    batch: {
+      folder: "",
+      recursive: true,
+      visits: 500,
+      skipAnalyzed: true,
+      outputFolder: "",
+      addToDeck: true,
+      estimateRank: true,
+    },
     games: [],
   };
 }
@@ -213,6 +226,8 @@ export interface MyGame {
   opponent: { name: string; rank: string };
   won: boolean | null;
   stats: Partial<Record<Phase, PhaseStats>>;
+  /** the rank the user played at over the game, when it was estimated */
+  rank: RankEstimate | null;
   /** the date it was played, or else analyzed (YYYY-MM-DD) */
   day: string;
 }
@@ -237,6 +252,7 @@ export function myGames(library: Library): MyGame[] {
       opponent: entry.players[other],
       won: entry.winner ? entry.winner === color : null,
       stats: entry.stats[color],
+      rank: entry.ranks?.[color].game ?? null,
       day: entry.date ?? isoDay(entry.analyzedAt),
     });
   }

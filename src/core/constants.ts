@@ -8,6 +8,8 @@ export const ANALYSIS_FORMAT_VERSION = "1.0";
 export const ADDITIONAL_MOVE_ORDER = 999;
 
 export const PRIORITY_GAME_ANALYSIS = -100;
+// a rank estimate is asked for, and its one-visit queries are quick: before the analysis of the game, after the rest
+export const PRIORITY_RANK_ESTIMATE = -50;
 export const PRIORITY_SWEEP = -10; // sweep is live, but slow, so deprioritize
 export const PRIORITY_ALTERNATIVES = 100;
 export const PRIORITY_EQUALIZE = 100;

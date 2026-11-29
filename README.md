@@ -74,7 +74,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Open games | one at a time | tabs, each analyzed in the background |
 | A folder of games | — | *Analyze a folder of games* runs in the background, then *Progress* shows accuracy and points lost by phase across all of them |
 | Training on your own mistakes | teaching mode (retry a bad move) | also the *Mistake deck*: your worst positions, and SGF problem collections, on spaced repetition |
-| KataGo's human-like model | AI opponents | also in review: what players of your rank play, and whether a mistake is typical or a rare blunder |
+| KataGo's human-like model | AI opponents | also in review: what players of your rank play, whether a mistake is typical or a rare blunder, and the rank each game was played at |
 | Getting games in | open, drag and drop, SGF on the clipboard | also OGS game and review links, and a watched folder (Fox, Tygem) |
 | SGF markup and setup stones | not drawn, not editable | `TR` `SQ` `CR` `MA` `LB` are drawn; a position editor edits `AB` `AW` `AE` |
 | Unsaved work | lost when the window closes | asks before discarding; recovery snapshot on disk |
@@ -277,6 +277,11 @@ Calibrated opponents sit at the top of *AI Settings* (<kbd>F7</kbd>) with an est
 With KataGo's human-like model, the *Human* tab and the <kbd>y</kbd> overlay show what players of the rank you choose
 (20k to 9d) would play, next to what KataGo finds best, and tell you whether a mistake is one most players of that rank
 make or a rare blunder.
+
+It also estimates the rank each player played at: *Estimate* in the *Human* tab asks the human-like model how likely
+each move of the game was at ranks from 20k to 9d, and shows the likeliest rank over the game and in the opening,
+middle game and endgame (the report shows it too). *Analyze a folder of games* estimates every game it analyzes, and
+*Progress* charts the rank you played at over time. An estimate is a range more than a rank: a game says only so much.
 
 ### Mistake deck
 

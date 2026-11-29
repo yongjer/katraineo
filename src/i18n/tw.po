@@ -2060,3 +2060,57 @@ msgstr "上次作答"
 
 msgid "progress:deck-empty"
 msgstr "錯題庫裡還沒有題目：可以加入已分析棋局中的失誤，或匯入題目。"
+
+msgid "batch:ranks"
+msgstr "估算每局下出的棋力"
+
+msgid "batch:ranks:hint"
+msgstr "分析完後使用類人模型：每個局面、每個估算的段級各做一次快速查詢。"
+
+msgid "batch:ranks:no-model"
+msgstr "需要 KataGo 的類人模型：請在「一般與引擎設定」中下載。"
+
+msgid "batch:current-ranks"
+msgstr "正在估算 {name} 的棋力：{done} / {total} 次查詢"
+
+msgid "progress:rank"
+msgstr "棋力表現"
+
+msgid "progress:rank-chart"
+msgstr "每局下出的棋力（類人模型估算）"
+
+msgid "progress:rank-short"
+msgstr "棋力"
+
+msgid "progress:rank-unit"
+msgstr " 級"
+
+msgid "rank:title"
+msgstr "棋力表現"
+
+msgid "rank:explain"
+msgstr "估算雙方在這盤棋下出的棋力：依 KataGo 的類人模型，看他們的著手對各段級的棋手來說有多常見。"
+
+msgid "rank:estimate"
+msgstr "估算"
+
+msgid "rank:again"
+msgstr "重新估算"
+
+msgid "rank:failed"
+msgstr "無法估算棋力：{error}"
+
+msgid "rank:player"
+msgstr "棋手"
+
+msgid "rank:progress"
+msgstr "{done} / {total} 次查詢"
+
+msgid "rank:range"
+msgstr "可能在 {range} 之間，依據 {moves} 手"
+
+msgid "rank:too-few"
+msgstr "手數太少，無法判斷"
+
+msgid "rank:whole-game"
+msgstr "全局"

@@ -70,6 +70,7 @@ const SETTINGS = {
   skipAnalyzed: true,
   outputFolder: "",
   addToDeck: false,
+  estimateRank: true,
 };
 
 describe("analyzing a folder of games", () => {
@@ -129,6 +130,50 @@ describe("analyzing a folder of games", () => {
     expect(deck.cards.every((c) => c.pointsLost >= deck.settings.minLoss)).toBe(true);
   });
 
+  it("estimates the rank each game was played at, with the human-like model", async () => {
+    const lib = await setup();
+    const { rankValue } = await import("../src/core/rankEstimate");
+    // the moves of the game are likeliest for players of 5k
+    const humanPolicy = (node: import("../src/core/gameNode").GameNode, profile: string) => {
+      const next = node.children[0].move!;
+      const share = 0.5 * Math.exp(-((rankValue(profile.slice(5)) - rankValue("5k")) ** 2) / 18);
+      const policy = new Array<number>(19 * 19 + 1).fill((1 - share) / 361);
+      policy[(18 - next.coords![1]) * 19 + next.coords![0]] = share;
+      return policy;
+    };
+    const engine = fakeEngine({ humanPolicy });
+    fake.engine = engine.engine;
+    await lib.startBatch(SETTINGS);
+    expect(engine.humanQueries).toEqual([]); // no human-like model
+    expect(lib.saved().games[0].ranks).toBeUndefined();
+
+    const { useStore } = await import("../src/state/appState");
+    useStore.setState((s) => ({
+      config: { ...s.config, engine: { ...s.config.engine, humanlike_model: "h.bin.gz" } },
+    }));
+    await lib.startBatch(SETTINGS); // analyzed again, for the rank
+    expect(lib.state().batch).toMatchObject({ analyzed: 2, skipped: 0 });
+    expect(engine.humanQueries.length).toBeGreaterThan(2 * 9 * 100);
+    for (const game of lib.saved().games) {
+      expect(game.ranks!.B.game!.rank).toBeCloseTo(rankValue("5k"), 0);
+      expect(game.ranks!.W.opening!.moves).toBeGreaterThanOrEqual(10);
+    }
+    const asked = engine.humanQueries.length;
+    await lib.startBatch(SETTINGS);
+    expect(lib.state().batch).toMatchObject({ analyzed: 0, skipped: 2 });
+    expect(engine.humanQueries).toHaveLength(asked);
+
+    // the user's games show it in Progress
+    const me = lib.saved().games[0].players.W.name;
+    await lib.setMyNames([me]);
+    const { myGames } = await import("../src/core/library");
+    expect(myGames(lib.state().library!).every((g) => g.rank && Math.abs(g.rank.rank + 4) < 0.5)).toBe(true);
+
+    await lib.startBatch({ ...SETTINGS, estimateRank: false, skipAnalyzed: false });
+    expect(engine.humanQueries).toHaveLength(asked);
+    expect(lib.saved().games[0].ranks).toBeUndefined();
+  });
+
   it("only looks in the folder itself without subfolders", async () => {
     const lib = await setup();
     await lib.startBatch({ ...SETTINGS, recursive: false });
@@ -144,6 +189,14 @@ describe("analyzing a folder of games", () => {
     await run;
     expect(lib.state().batch).toMatchObject({ running: false, analyzed: 0, done: 0 });
     expect(lib.saved().games).toEqual([]);
+  });
+
+  it("keeps the names set as a batch starts", async () => {
+    const lib = await setup();
+    await lib.loadLibrary();
+    const names = lib.setMyNames(["Me"]);
+    await Promise.all([names, lib.startBatch({ ...SETTINGS, recursive: false })]);
+    expect(lib.saved()).toMatchObject({ myNames: ["Me"], batch: { recursive: false } });
   });
 
   it("needs KataGo", async () => {

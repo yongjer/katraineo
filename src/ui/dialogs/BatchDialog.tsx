@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 import { t, tf } from "../../core/i18n";
 import type { BatchSettings } from "../../core/library";
 import { platform, type OpenedFile } from "../../state/platform";
-import { cancelBatch, clearBatch, loadLibrary, openDialog, startBatch, useStore } from "../../state/store";
+import {
+  cancelBatch,
+  clearBatch,
+  hasHumanModel,
+  loadLibrary,
+  openDialog,
+  startBatch,
+  useStore,
+} from "../../state/store";
 import { Field, Modal, NumberInput } from "./common";
 
 export function BatchDialog() {
@@ -45,7 +53,13 @@ export function BatchDialog() {
         <p>{tf("batch:progress", { done: batch.done, total: batch.total })}</p>
         <progress className="batch-progress" value={batch.done} max={Math.max(1, batch.total)} />
         {batch.current && (
-          <p className="dialog-note">{tf("batch:current", { name: batch.current, done, total: total || "…" })}</p>
+          <p className="dialog-note">
+            {tf(batch.stage === "ranks" ? "batch:current-ranks" : "batch:current", {
+              name: batch.current,
+              done,
+              total: total || "…",
+            })}
+          </p>
         )}
         <BatchCounts />
       </Modal>
@@ -141,6 +155,14 @@ export function BatchDialog() {
               type="checkbox"
               checked={settings.addToDeck}
               onChange={(e) => edit({ addToDeck: e.target.checked })}
+            />
+          </Field>
+          <Field label={t("batch:ranks")} hint={t(hasHumanModel() ? "batch:ranks:hint" : "batch:ranks:no-model")}>
+            <input
+              type="checkbox"
+              checked={settings.estimateRank && hasHumanModel()}
+              disabled={!hasHumanModel()}
+              onChange={(e) => edit({ estimateRank: e.target.checked })}
             />
           </Field>
           {platform.isDesktop && (
