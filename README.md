@@ -51,7 +51,8 @@ installs verified updates from the menu (*Check for Updates*). Development test 
 * **macOS**:
   * Download `_aarch64.dmg` and drag Katraineo to Applications, or install via the `katraineo.rb` Homebrew Cask attached
     to each release (`--no-quarantine` skips manual Gatekeeper steps).
-  * Only Macs with Apple Silicon are supported. v2.1.0 is the last release with an Intel (`_x64.dmg`) build.
+  * Only Macs with Apple Silicon and macOS 15 (Sequoia) or later are supported: the bundled KataGo needs them. v2.1.0
+    is the last release with an Intel (`_x64.dmg`) build.
   * Because releases are not signed with a paid Apple Developer certificate, macOS blocks the DMG build on first launch:
     open *System Settings → Privacy & Security*, click *Open Anyway*, and confirm (on macOS 14 or earlier, right-click
     → *Open* in Finder also works). If macOS reports the app as damaged, run
