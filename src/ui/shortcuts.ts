@@ -63,6 +63,13 @@ export const ACTIONS: ShortcutAction[] = [
   { id: "save-as", label: "menu:save-as", group: "file", defaults: ["Mod+D"], run: () => void saveGame(true) },
   { id: "copy-sgf", label: "menu:copy-sgf", group: "file", defaults: ["Mod+C"], run: () => void copySgf() },
   { id: "paste-sgf", label: "menu:paste-sgf", group: "file", defaults: ["Mod+V"], run: () => void pasteSgf() },
+  {
+    id: "import-url",
+    label: "menu:import-url",
+    group: "file",
+    defaults: ["Mod+Shift+V"],
+    run: () => openDialog("importurl"),
+  },
   { id: "settings", label: "menu:settings", group: "file", defaults: ["F8"], run: () => openDialog("settings") },
   { id: "ai-settings", label: "menu:aisettings", group: "file", defaults: ["F7"], run: () => openDialog("ai") },
   {

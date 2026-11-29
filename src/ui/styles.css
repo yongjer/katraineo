@@ -1648,3 +1648,57 @@ button.primary:disabled {
 .shortcuts-filter {
   width: 100%;
 }
+
+/* ---------------------------------------------------------------- game records found in the watched folder */
+.watch-notices {
+  position: fixed;
+  right: 12px;
+  bottom: 52px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(420px, calc(100vw - 24px));
+}
+
+.watch-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: var(--box);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+}
+
+.watch-notice-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.watch-notice-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.watch-notice-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.primary.small {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.dialog-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-all;
+}

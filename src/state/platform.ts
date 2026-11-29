@@ -53,6 +53,12 @@ export interface Platform {
   onKatagoDownloadProgress(cb: (p: DownloadProgress) => void): Promise<() => void>;
   /** Open a native file picker and return the chosen path, or null if cancelled. */
   pickFile(opts?: { title?: string; filterName?: string; extensions?: string[] }): Promise<string | null>;
+  /** Open a native folder picker and return the chosen folder, or null if cancelled (desktop only). */
+  pickFolder(title?: string): Promise<string | null>;
+  /** Watch a folder for new game records (src-tauri/src/watch.rs), or stop watching with null (desktop only). */
+  watchGameFolder(path: string | null): Promise<void>;
+  /** A new or changed game record in the watched folder, once it is finished. Resolves to an unsubscribe function. */
+  onWatchedGameFile(cb: (path: string) => void): Promise<() => void>;
   readClipboard(): Promise<string | null>;
   writeClipboard(text: string): Promise<void>;
   /** Fetch a game record from an http(s) URL (pasting a link to an SGF). */
@@ -203,6 +209,19 @@ const tauriPlatform: Platform = {
       : undefined;
     const path = await open({ multiple: false, directory: false, title: opts?.title, filters });
     return typeof path === "string" ? path : null;
+  },
+  async pickFolder(title) {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const path = await open({ multiple: false, directory: true, title });
+    return typeof path === "string" ? path : null;
+  },
+  async watchGameFolder(path) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("watch_game_folder", { path });
+  },
+  async onWatchedGameFile(cb) {
+    const { listen } = await import("@tauri-apps/api/event");
+    return listen<string>("watched-game-file", (e) => cb(e.payload));
   },
   async readClipboard() {
     const { readText } = await import("@tauri-apps/plugin-clipboard-manager");
@@ -451,6 +470,13 @@ const browserPlatform: Platform = {
   },
   async pickFile() {
     return null;
+  },
+  async pickFolder() {
+    return null;
+  },
+  async watchGameFolder() {},
+  async onWatchedGameFile() {
+    return () => {};
   },
   async readClipboard() {
     return navigator.clipboard.readText();

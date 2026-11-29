@@ -54,6 +54,10 @@ export function SettingsDialog() {
     });
     if (path) edit((c) => void (c.engine.config = path));
   };
+  const browseWatchFolder = async () => {
+    const path = await platform.pickFolder(t("watch:folder"));
+    if (path) edit((c) => void (c.general.watch_folder = path));
+  };
   const downloadEigen = async () => {
     setCpuError(null);
     setCpuProgress({ name: "KataGo (CPU)", received: 0, total: null, done: false, error: null, path: null });
@@ -138,6 +142,30 @@ export function SettingsDialog() {
             checked={draft.general.check_for_updates}
             onChange={(ev) => edit((c) => void (c.general.check_for_updates = ev.target.checked))}
           />
+        </Field>
+      )}
+      {platform.isDesktop && (
+        <Field label={t("watch:folder")} hint={t("watch:folder:hint")}>
+          <span className="input-with-browse">
+            <input
+              value={draft.general.watch_folder}
+              placeholder={t("watch:off")}
+              onChange={(ev) => edit((c) => void (c.general.watch_folder = ev.target.value))}
+              spellCheck={false}
+            />
+            <button type="button" className="text-button small" onClick={() => void browseWatchFolder()}>
+              {t("settings:browse")}
+            </button>
+            {draft.general.watch_folder && (
+              <button
+                type="button"
+                className="text-button small"
+                onClick={() => edit((c) => void (c.general.watch_folder = ""))}
+              >
+                {t("watch:stop")}
+              </button>
+            )}
+          </span>
         </Field>
       )}
 

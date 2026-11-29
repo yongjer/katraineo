@@ -8,6 +8,7 @@ import { startEngine } from "./engineState";
 import { newGame, openGamePath } from "./files";
 import { platform } from "./platform";
 import { checkForUpdates, setUpdate } from "./updates";
+import { syncFolderWatch } from "./watch";
 
 /** The saved config could not be read: keep it, as the next save would replace it, and tell the user. */
 async function keepUnreadableConfig() {
@@ -41,4 +42,5 @@ export async function init() {
   }
   void platform.appVersion().then((currentVersion) => setUpdate({ currentVersion }));
   if (config.general.check_for_updates) void checkForUpdates(false);
+  void syncFolderWatch();
 }

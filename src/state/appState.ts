@@ -31,7 +31,8 @@ export type DialogKind =
   | "update"
   | "unsaved"
   | "recovery"
-  | "shortcuts";
+  | "shortcuts"
+  | "importurl";
 
 /** Focus modes (~ / F12): 0 shows everything, 1 hides the side panels, 2 shows only the board. */
 export type FocusMode = 0 | 1 | 2;
@@ -85,6 +86,8 @@ export interface State {
   focusMode: FocusMode;
   /** The tool of the position editor, or null when not editing. */
   setupTool: SetupTool | null;
+  /** New game records found in the watched folder, newest first, not opened or dismissed yet. */
+  watchedFiles: string[];
 }
 
 export const useStore = create<State>(() => ({
@@ -107,6 +110,7 @@ export const useStore = create<State>(() => ({
   recoverySgf: null,
   focusMode: 0,
   setupTool: null,
+  watchedFiles: [],
 }));
 
 export const get = useStore.getState;

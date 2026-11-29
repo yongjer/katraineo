@@ -12,6 +12,7 @@
 //   setup.ts        the position editor: setup stones, the player to move, markup
 //   trainer.ts      what runs after every change: teaching undos, AI moves, pondering
 //   timer.ts        the game clock
+//   watch.ts        watching a folder for new game records
 //   updates.ts      updates of the app
 //   lifecycle.ts    starting the app
 
@@ -47,6 +48,7 @@ export {
   discardAutosave,
   flushAutosave,
   guardUnsaved,
+  importUrl,
   loadGame,
   loadGameFromString,
   newGame,
@@ -96,4 +98,5 @@ export {
 export { aiMoveNow } from "./trainer";
 export { resetTimer, tickTimer, toggleTimerPaused, updateTimerSettings } from "./timer";
 export { checkForUpdates, installUpdate } from "./updates";
+export { dismissWatchedFile, openWatchedFile } from "./watch";
 export { init } from "./lifecycle";
