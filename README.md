@@ -72,10 +72,10 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Package managers | PyPI; a Homebrew cask that can lag behind releases | a Homebrew Cask and a Scoop manifest are attached to every release |
 | Updates | download each release by hand | signed in-app updates |
 | Open games | one at a time | tabs, each analyzed in the background |
-| A folder of games | — | *Analyze a folder of games* runs in the background, then *Progress* shows accuracy and points lost by phase across all of them |
+| Many games at once | — | *Analyze games* runs a folder, or the new games of your OGS accounts, in the background, then *Progress* shows accuracy, points lost by phase and rank across all of them |
 | Training on your own mistakes | teaching mode (retry a bad move) | also the *Mistake deck*: your worst positions, and SGF problem collections, on spaced repetition |
 | KataGo's human-like model | AI opponents | also in review: what players of your rank play, whether a mistake is typical or a rare blunder, and the rank each game was played at |
-| Getting games in | open, drag and drop, SGF on the clipboard | also OGS game and review links, and a watched folder (Fox, Tygem) |
+| Getting games in | open, drag and drop, SGF on the clipboard | also OGS game and review links, all the games of OGS accounts, and a watched folder (Fox, Tygem) |
 | SGF markup and setup stones | not drawn, not editable | `TR` `SQ` `CR` `MA` `LB` are drawn; a position editor edits `AB` `AW` `AE` |
 | Unsaved work | lost when the window closes | asks before discarding; recovery snapshot on disk |
 | Keyboard shortcuts | changed by editing a theme file | rebound in the app (*Keyboard Shortcuts*) |
@@ -135,6 +135,7 @@ Why an agent gets further here than in KaTrain's codebase:
 | Rules, SGF, the game tree and its analysis | `src/core/board.ts`, `sgf.ts`, `gameNode.ts`, `game.ts` |
 | Talking to KataGo | `src/core/engine.ts` (the client); `src-tauri/src/engine.rs` (the process, a custom command, or a WebSocket) |
 | AIs, reports, the mistake deck, human review | `src/core/ai.ts`, `report.ts`, `deck.ts`, `humanReview.ts` |
+| Analyzing many games, rank estimates, OGS import | `src/core/batch.ts`, `library.ts`, `rankEstimate.ts`, `ogs.ts`; `src/state/library.ts` |
 | App state and actions | `src/state/`. The UI and the tests import all of it from `src/state/store.ts` |
 | Components and styles | `src/ui/`, `src/ui/dialogs/`, `src/ui/styles.css` |
 | Keyboard shortcuts | `src/ui/shortcuts.ts` |
@@ -280,15 +281,23 @@ make or a rare blunder.
 
 It also estimates the rank each player played at: *Estimate* in the *Human* tab asks the human-like model how likely
 each move of the game was at ranks from 20k to 9d, and shows the likeliest rank over the game and in the opening,
-middle game and endgame (the report shows it too). *Analyze a folder of games* estimates every game it analyzes, and
+middle game and endgame (the report shows it too). *Analyze games* estimates every game it analyzes, and
 *Progress* charts the rank you played at over time. An estimate is a range more than a rank: a game says only so much.
+
+### Analyze many games
+
+*Analyze games* analyzes a whole folder of game records, or the games of your OGS accounts, in the background, behind
+the game on screen. For OGS, enter your usernames: each time, it downloads the finished games that are not in the
+library yet (the newest 50 of each account by default), asking OGS no more than once a second, and adds the names to
+yours. *Progress* then follows your games: accuracy over time, points lost in the opening, middle game and endgame,
+the rank you played at, and each game, to open again.
 
 ### Mistake deck
 
 The *Mistake deck* turns the positions where you lost the most points into problems: find a better move than in the
 game, with KataGo's hints hidden until KataGo has judged your move. Positions you solve come back after longer and
 longer intervals, and those you miss come back soon (spaced repetition). Add the mistakes of the game on screen from the
-deck, or let *Analyze a folder of games* add those of your own games. At most so many new positions come up each day
+deck, or let *Analyze games* add those of your own games. At most so many new positions come up each day
 (10 by default), so that a big folder does not bury the reviews.
 
 The deck takes problems too: import an SGF file of problems (one problem, or a collection in one file) or a folder of

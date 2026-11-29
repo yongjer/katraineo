@@ -5,6 +5,9 @@ import { fakeEngine, sgf } from "./fakeEngine";
 
 const fake = vi.hoisted(() => ({
   data: {} as Record<string, string>,
+  /** OGS: what each address answers, and the addresses asked for */
+  web: {} as Record<string, string>,
+  fetched: [] as string[],
   files: {} as Record<string, string>,
   written: [] as { path: string | null; contents: string }[],
   listed: [] as { folder: string; recursive: boolean }[],
@@ -32,8 +35,24 @@ vi.mock("../src/state/platform", () => ({
       return path;
     },
     setWindowTitle: async () => {},
+    fetchText: async (url: string) => {
+      fake.fetched.push(url);
+      if (!(url in fake.web)) throw new Error(`${url} returned 404 Not Found`);
+      return fake.web[url];
+    },
   },
 }));
+
+// no waiting between the requests to OGS
+vi.mock("../src/core/ogs", async (importOriginal) => {
+  const ogs = await importOriginal<typeof import("../src/core/ogs")>();
+  class OgsClient extends ogs.OgsClient {
+    constructor(fetchText: (url: string) => Promise<string>) {
+      super(fetchText, { interval: 0, backoff: 0, sleep: async () => {}, now: () => 0 });
+    }
+  }
+  return { ...ogs, OgsClient };
+});
 
 vi.mock("../src/state/engineState", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/state/engineState")>()),
@@ -52,6 +71,8 @@ async function setup() {
     },
     written: [],
     listed: [],
+    web: {},
+    fetched: [],
     engine: fakeEngine().engine,
   });
   const i18n = await import("../src/core/i18n");
@@ -64,6 +85,8 @@ async function setup() {
 }
 
 const SETTINGS = {
+  source: "folder" as const,
+  ogsRecent: 50,
   folder: "/games",
   recursive: true,
   visits: 200,
@@ -197,6 +220,73 @@ describe("analyzing a folder of games", () => {
     const names = lib.setMyNames(["Me"]);
     await Promise.all([names, lib.startBatch({ ...SETTINGS, recursive: false })]);
     expect(lib.saved()).toMatchObject({ myNames: ["Me"], batch: { recursive: false } });
+  });
+
+  it("imports the new games of OGS accounts", async () => {
+    const lib = await setup();
+    const api = "https://online-go.com/api/v1";
+    const game = (id: number, black: string, white: string) => ({
+      id,
+      ended: "2026-03-06T17:49:51Z",
+      outcome: "Resignation",
+      players: { black: { username: black }, white: { username: white } },
+    });
+    fake.web = {
+      [`${api}/players?username=let%20it%20go`]: JSON.stringify({ results: [{ id: 7, username: "Let it go" }] }),
+      [`${api}/players?username=Rival`]: JSON.stringify({ results: [{ id: 8, username: "Rival" }] }),
+      [`${api}/players?username=nobody`]: JSON.stringify({ results: [] }),
+      [`${api}/players/7/games?ordering=-ended&ended__isnull=false&page_size=50`]: JSON.stringify({
+        next: null,
+        results: [game(3, "Let it go", "Rival"), game(2, "Someone", "Let it go"), game(1, "Let it go", "x")],
+      }),
+      [`${api}/players/8/games?ordering=-ended&ended__isnull=false&page_size=50`]: JSON.stringify({
+        next: null,
+        results: [game(3, "Let it go", "Rival")],
+      }),
+    };
+    for (const id of [1, 2, 3]) fake.web[`${api}/games/${id}/sgf`] = sgf.replace("PB[", `PB[Let it go${id}`);
+    delete fake.web[`${api}/games/1/sgf`]; // one OGS cannot give
+
+    expect(await lib.setOgsAccounts(["let it go", "nobody"])).toEqual(["nobody"]);
+    expect(lib.saved().ogsAccounts).toEqual([]);
+    expect(await lib.setOgsAccounts(["let it go", "Rival"])).toEqual([]);
+    expect(lib.saved()).toMatchObject({
+      ogsAccounts: [
+        { username: "Let it go", id: 7 },
+        { username: "Rival", id: 8 },
+      ],
+      myNames: ["Let it go", "Rival"],
+    });
+
+    fake.fetched = [];
+    await lib.startBatch({ ...SETTINGS, source: "ogs" });
+    expect(lib.state().batch).toMatchObject({ total: 3, analyzed: 2, failed: [expect.stringContaining("OGS 1")] });
+    const games = lib.saved().games;
+    expect(games.map((g) => g.id).sort()).toEqual(["https://online-go.com/game/2", "https://online-go.com/game/3"]);
+    expect(games.every((g) => g.link === g.id && g.path === null)).toBe(true);
+    expect(fake.fetched.filter((u) => u.endsWith("/sgf"))).toHaveLength(3); // the game of both accounts once
+
+    // only what is not in the library is downloaded again; the accounts are looked up once
+    fake.fetched = [];
+    fake.web[`${api}/games/1/sgf`] = sgf;
+    await lib.startBatch({ ...SETTINGS, source: "ogs" });
+    expect(lib.state().batch).toMatchObject({ total: 1, analyzed: 1 });
+    expect(fake.fetched.filter((u) => u.endsWith("/sgf"))).toEqual([`${api}/games/1/sgf`]);
+    expect(await lib.setOgsAccounts(["Let it go"])).toEqual([]);
+    expect(fake.fetched.some((u) => u.includes("username="))).toBe(false);
+    expect(lib.saved().ogsAccounts).toEqual([{ username: "Let it go", id: 7 }]);
+    await lib.startBatch({ ...SETTINGS, source: "ogs" });
+    expect(lib.state().status?.message).toBe("No new games on OGS.");
+  });
+
+  it("says when OGS cannot be reached", async () => {
+    const lib = await setup();
+    await lib.loadLibrary();
+    const { useStore } = await import("../src/state/appState");
+    useStore.setState((s) => ({ library: { ...s.library!, ogsAccounts: [{ username: "a", id: 1 }] } }));
+    await lib.startBatch({ ...SETTINGS, source: "ogs" });
+    expect(lib.state().batch).toBeNull();
+    expect(lib.state().status?.message).toContain("returned 404");
   });
 
   it("needs KataGo", async () => {

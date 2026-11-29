@@ -1561,7 +1561,7 @@ msgid "gametab:unsaved"
 msgstr "有未儲存的變更"
 
 msgid "batch:title"
-msgstr "分析整個資料夾的棋局"
+msgstr "分析棋局"
 
 msgid "batch:folder"
 msgstr "資料夾"
@@ -1615,7 +1615,7 @@ msgid "batch:counts"
 msgstr "已分析 {analyzed}，略過 {skipped}，失敗 {failed}"
 
 msgid "batch:finished"
-msgstr "資料夾分析完成：已分析 {analyzed}，略過 {skipped}，失敗 {failed}"
+msgstr "分析完成：已分析 {analyzed}，略過 {skipped}，失敗 {failed}"
 
 msgid "batch:failed"
 msgstr "無法分析資料夾：{error}"
@@ -1807,7 +1807,7 @@ msgid "deck:summary"
 msgstr "共 {cards} 題・現在要複習 {due} 題"
 
 msgid "deck:empty"
-msgstr "還沒有題目。可以在下方加入已分析棋局中的失誤，或讓「分析整個資料夾的棋局」自動加入你的失誤。"
+msgstr "還沒有題目。可以在下方加入已分析棋局中的失誤，或讓「分析棋局」自動加入你的失誤。"
 
 msgid "deck:settings"
 msgstr "設定"
@@ -2072,6 +2072,39 @@ msgstr "需要 KataGo 的類人模型：請在「一般與引擎設定」中下�
 
 msgid "batch:current-ranks"
 msgstr "正在估算 {name} 的棋力：{done} / {total} 次查詢"
+
+msgid "batch:source"
+msgstr "棋局來源"
+
+msgid "batch:source-folder"
+msgstr "資料夾"
+
+msgid "batch:source-ogs"
+msgstr "OGS 帳號"
+
+msgid "batch:ogs-names"
+msgstr "OGS 使用者名稱"
+
+msgid "batch:ogs-names:hint"
+msgstr "以逗號分隔。會從 online-go.com 下載這些帳號已結束、但還不在棋局庫裡的棋局來分析，並把這些名稱加入「進度」中你的名稱。"
+
+msgid "batch:ogs-recent"
+msgstr "檢查最新的幾盤"
+
+msgid "batch:ogs-recent:hint"
+msgstr "每個帳號各自計算。對 OGS 最多每秒查詢一次，所以盤數多時需要一點時間。"
+
+msgid "batch:ogs-missing"
+msgstr "OGS 上找不到名為 {names} 的帳號。"
+
+msgid "batch:ogs-looking"
+msgstr "正在 OGS 上查詢…"
+
+msgid "batch:listing"
+msgstr "正在 OGS 上尋找 {name} 的新棋局…"
+
+msgid "batch:ogs-none"
+msgstr "OGS 上沒有新棋局。"
 
 msgid "progress:rank"
 msgstr "棋力表現"

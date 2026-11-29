@@ -1817,7 +1817,16 @@ button.primary.small {
   word-break: break-all;
 }
 
-/* ------------------------------------------------------------ analyzing a folder of games */
+/* ------------------------------------------------------------ analyzing many games: a folder, or OGS accounts */
+.batch-sources {
+  margin-bottom: 12px;
+}
+
+.batch-error {
+  margin: 0 0 8px;
+  color: var(--error-text);
+}
+
 .batch-progress {
   width: 100%;
   accent-color: var(--accent);

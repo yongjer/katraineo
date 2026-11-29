@@ -85,7 +85,9 @@ describe("the library of analyzed games", () => {
       entry("a", "Rival", "me ", "2026-01-01"),
       entry("b", "Other", "Rival", "2026-02-01"),
       entry("d", "Me", "me", null),
+      { ...entry("e", "Me", "Rival", "2026-04-01"), moves: 2 }, // abandoned
     ];
+    games[4].stats.B.game!.moves = 1;
     expect(myColor(games[0], ["me"])).toBe("B");
     expect(myColor(games[1], ["me"])).toBe("W");
     expect(myColor(games[2], ["me"])).toBeNull();

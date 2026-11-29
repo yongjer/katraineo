@@ -53,11 +53,14 @@ export interface BatchProgress {
   skipped: number;
   /** "name: what went wrong" */
   failed: string[];
-  /** the record being analyzed, and how many of its positions are */
+  /** the record being analyzed, and how many of its positions are (the OGS account looked at, while listing) */
   current: string | null;
   positions: [number, number];
-  /** what is being done to it: analyzing its positions, or asking the human-like model about them for its rank */
-  stage?: "analysis" | "ranks";
+  /**
+   * what is being done: listing the new games of an OGS account, analyzing the positions of a record, or asking the
+   * human-like model about them for its rank
+   */
+  stage?: "listing" | "analysis" | "ranks";
 }
 
 /**

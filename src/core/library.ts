@@ -4,6 +4,7 @@
 import type { Player } from "./constants";
 import type { GameNode } from "./gameNode";
 import { mainLine } from "./batch";
+import type { OgsAccount } from "./ogs";
 import type { GameRanks, RankEstimate } from "./rankEstimate";
 import { gameReport, REPORT_FILTERS } from "./report";
 
@@ -37,9 +38,11 @@ export interface PhaseStats {
 }
 
 export interface LibraryEntry {
-  /** the file's path, or its name within the folder when there is no path (in a browser) */
+  /** the file's path, its name within the folder when there is no path (in a browser), or the link of an OGS game */
   id: string;
   path: string | null;
+  /** where the game is online (an OGS game), to open it again */
+  link?: string;
   name: string;
   /** of the file's contents, to tell when it changed */
   hash: string;
@@ -62,6 +65,8 @@ export interface LibraryEntry {
 }
 
 export interface BatchSettings {
+  /** where the games come from: a folder, or the OGS accounts of the library */
+  source: "folder" | "ogs";
   folder: string;
   recursive: boolean;
   visits: number;
@@ -73,11 +78,15 @@ export interface BatchSettings {
   addToDeck: boolean;
   /** estimate the rank each game was played at, with the human-like model when there is one */
   estimateRank: boolean;
+  /** how many of the newest games of each OGS account to look at for games not in the library */
+  ogsRecent: number;
 }
 
 export interface Library {
   /** the names the user plays under, to tell which side of each game was theirs */
   myNames: string[];
+  /** whose games on OGS to import */
+  ogsAccounts: OgsAccount[];
   batch: BatchSettings;
   games: LibraryEntry[];
 }
@@ -85,7 +94,9 @@ export interface Library {
 export function emptyLibrary(): Library {
   return {
     myNames: [],
+    ogsAccounts: [],
     batch: {
+      source: "folder",
       folder: "",
       recursive: true,
       visits: 500,
@@ -93,6 +104,7 @@ export function emptyLibrary(): Library {
       outputFolder: "",
       addToDeck: true,
       estimateRank: true,
+      ogsRecent: 50,
     },
     games: [],
   };
@@ -109,6 +121,8 @@ export function readLibrary(text: string | null): Library {
     return library;
   }
   if (Array.isArray(saved.myNames)) library.myNames = saved.myNames.filter((n) => typeof n === "string");
+  if (Array.isArray(saved.ogsAccounts))
+    library.ogsAccounts = saved.ogsAccounts.filter((a) => typeof a?.username === "string" && Number.isInteger(a.id));
   if (saved.batch && typeof saved.batch === "object") library.batch = { ...library.batch, ...saved.batch };
   if (Array.isArray(saved.games))
     library.games = saved.games.filter((g) => typeof g?.id === "string" && g.stats && g.players);
@@ -169,7 +183,7 @@ export function gameStats(root: GameNode, thresholds: number[]): LibraryEntry["s
 export function libraryEntry(
   root: GameNode,
   thresholds: number[],
-  file: { id: string; path: string | null; name: string; hash: string; visits: number },
+  file: { id: string; path: string | null; link?: string; name: string; hash: string; visits: number },
 ): LibraryEntry {
   const prop = (p: string) => (root.getProperty(p) ?? "").trim();
   const result = prop("RE");
@@ -239,12 +253,15 @@ export function isoDay(ms: number): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** The user's games in the library, oldest first. */
+/** A game the user played fewer moves of says nothing of their play: one given up early, or a disconnection. */
+export const MIN_MY_MOVES = 10;
+
+/** The user's games in the library, oldest first, but for those too short to tell anything (MIN_MY_MOVES). */
 export function myGames(library: Library): MyGame[] {
   const games: MyGame[] = [];
   for (const entry of library.games) {
     const color = myColor(entry, library.myNames);
-    if (!color || !entry.stats[color].game) continue;
+    if (!color || (entry.stats[color].game?.moves ?? 0) < MIN_MY_MOVES) continue;
     const other: Player = color === "B" ? "W" : "B";
     games.push({
       entry,
