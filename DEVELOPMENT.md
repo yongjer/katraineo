@@ -239,7 +239,12 @@ A mobile app gets no file paths:
 - The config, the autosave and the app's data are in the app's own data folder, as on the desktop.
 
 The `mobile` CI job generates the Android and Xcode projects (`src-tauri/gen` is not committed). It builds a debug APK
-for arm64 phones and the x86_64 emulator (artifact `katraineo-android-debug`) and an iOS build for the simulator.
+for arm64 phones and the x86_64 emulator (artifact `katraineo-android-debug`) and an iOS build for the simulator
+(artifact `katraineo-ios-simulator`). For a release, and a preview of one, it builds an optimized APK instead (artifact
+`katraineo-android`), signed with a key made for that run, since there is no Android signing key in the repository
+secrets yet: so a release does not install over the one before. The `release` job attaches the APK and the zipped
+simulator app to the release. Gradle fetches its plugins from Maven Central, which sometimes answers *429 Too Many
+Requests*, so the job tries the Android build up to three times.
 
 To build locally, you need Java 17, the Android SDK and NDK (with `ANDROID_HOME` and `NDK_HOME` set) and the Rust
 targets:
@@ -251,7 +256,8 @@ npx tauri android dev                    # on a connected device or a running em
 npx tauri android build --debug --apk
 ```
 
-iOS needs a Mac with Xcode: run `npx tauri ios init`, then `npx tauri ios dev`.
+iOS needs a Mac with Xcode: run `npx tauri ios init`, then `npx tauri ios dev` (on your own iPhone or iPad, with the
+Apple ID of your Xcode account as the development team).
 
 Without the Android toolchain, `CC_x86_64_linux_android=gcc cargo clippy --target x86_64-linux-android` (in
 `src-tauri/`) checks the Rust code for Android on an x86_64 Linux. gcc only has to compile ring's C code, and nothing is
@@ -293,7 +299,8 @@ To release:
    `v<version>` on that commit does the same as `draft`.) The run first checks that this version has no tag yet, so if
    the version was not set, it fails at once rather than after the builds.
 3. CI builds the installers, runs the end-to-end tests, signs the installers for the updater, writes `latest.json`, tags
-   the commit `v<version>`, and creates a release with all of them. It also runs `scripts/dist-manifests.mjs` to attach
+   the commit `v<version>`, and creates a release with all of them, the Android APK and the iOS simulator app of the
+   `mobile` job, and the zipped web version. A `publish` release also deploys the web version to GitHub Pages. It also runs `scripts/dist-manifests.mjs` to attach
    a Homebrew Cask (`katraineo.rb`, which requires the `minimumSystemVersion` of `src-tauri/tauri.macos.conf.json`)
    and a Scoop manifest (`katraineo.json`), and if the repository secret
    `HOMEBREW_TAP_TOKEN` is set, a `publish` release automatically pushes `Casks/katraineo.rb` to

@@ -145,7 +145,7 @@ jobs:
           name: katraineo-web
           path: dist-web
       # the web version of main, for the pages job
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.release == 'publish')
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist-web
@@ -460,28 +460,83 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # A debug APK, or for a release (and a preview of one) an optimized one: the debug build's Rust library is ten
+      # times the size.
       - name: Build the Android app
         if: matrix.platform == 'android'
+        env:
+          PROFILE: ${{ needs.test.outputs.sign == 'true' && 'release' || 'debug' }}
         run: |
+          set -euo pipefail
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           npx tauri android init --ci
-          npx tauri android build --ci --debug --apk --target aarch64 x86_64
+          flags=(--ci --apk --target aarch64 x86_64)
+          if [ "$PROFILE" = debug ]; then flags+=(--debug); fi
+          # Gradle fetches its plugins from Maven Central, which at times answers 429 Too Many Requests: try again
+          for attempt in 1 2 3; do
+            npx tauri android build "${flags[@]}" && break
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "::warning::The Android build failed (attempt $attempt), trying again in a minute"
+            sleep 60
+          done
+      # Android installs only signed apps. The release APK is signed with a key made for this run, as the debug APK is
+      # with the runner's debug key: so a new version installs only after the old one is uninstalled.
+      - name: Sign the Android app
+        if: matrix.platform == 'android' && needs.test.outputs.sign == 'true'
+        env:
+          VERSION: ${{ needs.test.outputs.version }}
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find src-tauri/gen/android/app/build/outputs/apk -name '*-release-unsigned.apk')
+          [ "${#apks[@]}" = 1 ] || { echo "::error::Expected one unsigned APK, found: ${apks[*]}"; exit 1; }
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          pass=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/release.p12" -storetype PKCS12 -storepass "$pass" \
+            -alias katraineo -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Katraineo" > /dev/null
+          "$tools/zipalign" -f -p 4 "${apks[0]}" "$RUNNER_TEMP/aligned.apk"
+          mkdir -p mobile
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-pass "pass:$pass" \
+            --out "mobile/Katraineo_${VERSION}_android.apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify "mobile/Katraineo_${VERSION}_android.apk"
+          ls -l mobile
       - uses: actions/upload-artifact@v5
-        if: matrix.platform == 'android'
+        if: matrix.platform == 'android' && needs.test.outputs.sign != 'true'
         with:
           name: katraineo-android-debug
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+      - uses: actions/upload-artifact@v5
+        if: matrix.platform == 'android' && needs.test.outputs.sign == 'true'
+        with:
+          name: katraineo-android
+          path: mobile/*.apk
       - name: Build the iOS app for the simulator
         if: matrix.platform == 'ios'
         run: |
           npx tauri ios init --ci
           npx tauri ios build --ci --debug --target aarch64-sim
+      # The simulator's app, zipped (an artifact keeps no file modes): an iPhone or iPad needs an app signed by Apple.
+      - name: Zip the iOS app for the simulator
+        if: matrix.platform == 'ios'
+        env:
+          VERSION: ${{ needs.test.outputs.version }}
+        run: |
+          set -euo pipefail
+          mapfile -t apps < <(find src-tauri/gen/apple/build -name '*.app' -type d -prune)
+          [ "${#apps[@]}" = 1 ] || { echo "::error::Expected one .app, found: ${apps[*]}"; exit 1; }
+          mkdir -p mobile
+          ditto -c -k --keepParent "${apps[0]}" "mobile/Katraineo_${VERSION}_ios-simulator.zip"
+          ls -l mobile
+      - uses: actions/upload-artifact@v5
+        if: matrix.platform == 'ios'
+        with:
+          name: katraineo-ios-simulator
+          path: mobile/*.zip
 
   # Every push to main publishes its web version on GitHub Pages (https://yongjer.github.io/katraineo/), once the
   # repository's Settings → Pages → Source is "GitHub Actions".
   pages:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.release == 'publish')
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -538,7 +593,7 @@ jobs:
   # tag, if it was started by hand, and a GitHub release with all of them: a draft to publish by hand, or published at
   # once. A preview keeps the signatures and latest.json as an artifact instead.
   release:
-    needs: [test, build, e2e]
+    needs: [test, build, e2e, mobile]
     if: needs.test.outputs.sign == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -563,6 +618,14 @@ jobs:
         with:
           name: katraineo-web
           path: web/katraineo-web-${{ needs.test.outputs.version }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: katraineo-android
+          path: mobile
+      - uses: actions/download-artifact@v5
+        with:
+          name: katraineo-ios-simulator
+          path: mobile
       - name: Sign the installers and write latest.json
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -597,6 +660,11 @@ jobs:
           cp scripts/katago-ws-server.mjs "web/katraineo-web-$VERSION/"
           (cd web && zip -qr "../release/katraineo-web-$VERSION.zip" "katraineo-web-$VERSION")
           unzip -l "release/katraineo-web-$VERSION.zip" | tail -n 3
+      - name: Add the Android and iOS apps
+        run: |
+          set -euo pipefail
+          cp "mobile/Katraineo_${VERSION}_android.apk" "mobile/Katraineo_${VERSION}_ios-simulator.zip" release/
+          ls -l release
       - name: Keep the signatures and manifests
         if: env.RELEASE == 'preview'
         uses: actions/upload-artifact@v5
@@ -635,6 +703,13 @@ jobs:
           * **Tablets and phones**: \`katraineo-web-${VERSION}.zip\`, the web version, which uses the KataGo of a desktop on
             the same network: unzip it on the desktop and run \`node katago-ws-server.mjs\` there (see *Web version* in the
             README). The web version of the main branch is also at https://yongjer.github.io/katraineo/.
+          * **Android**: \`Katraineo_${VERSION}_android.apk\`, which is not on Google Play: open it on the device and allow
+            installing apps from that source. Like the web version, it analyzes with a KataGo server, such as
+            \`katago-ws-server.mjs\` on a desktop. Each release's APK is signed with its own key, so uninstall the old version
+            before installing a new one.
+          * **iOS**: \`Katraineo_${VERSION}_ios-simulator.zip\` runs only in Xcode's iOS Simulator on a Mac
+            (\`xcrun simctl install booted Katraineo.app\`): the app is not signed by Apple, so it cannot be installed on an
+            iPhone or iPad yet.
 
           Katraineo checks for updates when it starts, and installs them from the menu (*Check for Updates*).
           NOTES
