@@ -521,10 +521,12 @@ jobs:
           VERSION: ${{ needs.test.outputs.version }}
         run: |
           set -euo pipefail
-          mapfile -t apps < <(find src-tauri/gen/apple/build -name '*.app' -type d -prune)
-          [ "${#apps[@]}" = 1 ] || { echo "::error::Expected one .app, found: ${apps[*]}"; exit 1; }
+          # (macOS has bash 3.2, without mapfile)
+          app=$(find src-tauri/gen/apple/build -name '*.app' -type d -prune)
+          [ -n "$app" ] && [ "$(printf '%s\n' "$app" | wc -l)" -eq 1 ] || { echo "::error::Expected one .app, found: $app"; exit 1; }
+          echo "$app"
           mkdir -p mobile
-          ditto -c -k --keepParent "${apps[0]}" "mobile/Katraineo_${VERSION}_ios-simulator.zip"
+          ditto -c -k --keepParent "$app" "mobile/Katraineo_${VERSION}_ios-simulator.zip"
           ls -l mobile
       - uses: actions/upload-artifact@v5
         if: matrix.platform == 'ios'
