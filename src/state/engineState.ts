@@ -4,7 +4,7 @@ import { PLAYER_AI, PRIORITY_GAME_ANALYSIS, type Player } from "../core/constant
 import { KataGoEngine } from "../core/engine";
 import type { GameHost } from "../core/game";
 import { t } from "../core/i18n";
-import { get, log, refresh, setStatus } from "./appState";
+import { get, log, refresh, set, setStatus } from "./appState";
 import { platform } from "./platform";
 
 let engine: KataGoEngine | null = null;
@@ -25,6 +25,15 @@ export const host: GameHost = {
   log: (m) => log(m, "debug"),
 };
 
+let recoveryDialog = false;
+/**
+ * From now on, when KataGo stops, the engine recovery dialog opens (unless another dialog is open). Starting the app
+ * turns it on once it has chosen its own first dialog.
+ */
+export function offerEngineRecovery() {
+  recoveryDialog = true;
+}
+
 let transportKind = "";
 export async function startEngine() {
   const cfg = get().config;
@@ -32,8 +41,12 @@ export async function startEngine() {
   if (!engine) {
     engine = new KataGoEngine(platform.makeTransport(cfg.engine), cfg.engine, (m, l) => log(m, l));
     engine.onStatus = (m) => setStatus(m, "info");
+    let wasDead = false;
     engine.subscribe(() => {
-      if (engine?.state === "dead") setStatus(engine.connectionMessage!, "error");
+      const dead = engine?.state === "dead";
+      if (dead) setStatus(engine!.connectionMessage!, "error");
+      if (dead && !wasDead && recoveryDialog && !get().dialog) set({ dialog: "engine" });
+      wasDead = dead;
       refresh();
     });
     transportKind = kind;

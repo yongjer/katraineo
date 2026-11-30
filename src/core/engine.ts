@@ -132,6 +132,8 @@ export class KataGoEngine {
   state: EngineState = "stopped";
   queryGeneration = 0;
   lastError: string | null = null;
+  /** How the KataGo process last ended, when it ended by itself (null: it has not, or it was not a process). */
+  exitCode: number | null = null;
   /** Called with short user-facing messages (reconnect progress, remote warnings). */
   onStatus: (message: string) => void = () => {};
 
@@ -204,6 +206,7 @@ export class KataGoEngine {
 
   async start() {
     this.lastError = null;
+    this.exitCode = null;
     this.reconnecting = false;
     this.reconnectAttempts = 0;
     const run = ++this.startCount;
@@ -219,10 +222,11 @@ export class KataGoEngine {
       if (run === this.startCount && this.state === "starting" && result?.ready) this.setState("ready");
     } catch (e) {
       if (run !== this.startCount) return;
+      const error = e instanceof Error ? e.message : String(e); // without "Error: "
       this.startFailed(
         this.isRemote
-          ? tf("Connecting to remote KataGo failed", { url, error: e })
-          : tf("Starting KataGo failed", { error: e }),
+          ? tf("Connecting to remote KataGo failed", { url, error })
+          : tf("Starting KataGo failed", { error }),
       );
     }
   }
@@ -473,6 +477,7 @@ export class KataGoEngine {
       void this.reconnect(this.disconnectReason || "connection lost");
       return;
     }
+    if (!this.isRemote) this.exitCode = code;
     this.lastError =
       this.lastError ??
       (this.isRemote

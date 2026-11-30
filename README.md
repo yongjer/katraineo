@@ -268,8 +268,10 @@ Open *General & Engine Settings* (<kbd>F8</kbd>) to pick your engine backend:
   automatically reconnects on disconnects and resumes pending queries.
 * **Custom command**: Provide a full command line to launch KataGo's analysis engine (for example, over `ssh`).
 
-Katraineo speaks KataGo's **analysis engine** JSON protocol (not GTP). See [ENGINE.md](ENGINE.md) for troubleshooting
-tips if KataGo fails to start.
+Katraineo speaks KataGo's **analysis engine** JSON protocol (not GTP). If KataGo stops or does not start, or a KataGo
+server goes away, a dialog says what most likely went wrong (a missing program, file or library, a graphics card KataGo
+cannot use, a server that does not answer), shows the last lines KataGo printed, and offers *Try again*, the engine
+settings and the part of [ENGINE.md](ENGINE.md) about it. On Windows and Linux it also offers KataGo's CPU build.
 
 ## <a name="ai"></a> Play & Train Against AI
 

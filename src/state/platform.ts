@@ -98,6 +98,13 @@ export interface Platform {
   loadConfig(): Promise<string | null>;
   /** The address of a KataGo server given in the page's own address (?engine=wss://…), for the web version. */
   linkedEngine?(): string | null;
+  /**
+   * True when this app cannot start KataGo, only connect to a KataGo server: on a phone or tablet, and in a browser
+   * (unless UI development gives it scripts/engine-bridge.mjs).
+   */
+  remoteEngineOnly?(): boolean;
+  /** Open a web page in the system's browser (in the web version, in a new tab). */
+  openUrl(url: string): Promise<void>;
   /** Move a saved config that could not be read aside, so that saving does not replace it. Resolves to where it is now. */
   keepUnreadableConfig(): Promise<string>;
   /** Tell the user something they must not miss, in a dialog. */
@@ -278,6 +285,10 @@ const tauriPlatform: Platform = {
   },
   makeTransport: () => new TauriTransport(), // the Rust side runs local, custom and remote engines
   transportKind: () => "tauri",
+  async openUrl(url) {
+    const { openUrl } = await import("@tauri-apps/plugin-opener");
+    await openUrl(url);
+  },
   async openGameFile() {
     const { open } = await import("@tauri-apps/plugin-dialog");
     const { invoke } = await import("@tauri-apps/api/core");
@@ -563,6 +574,10 @@ const browserPlatform: Platform = {
       ? new WebSocketTransport()
       : new HttpBridgeTransport(new URLSearchParams(window.location.search).get("bridge")),
   transportKind: (settings) => (resolveEngineBackend(settings) === "remote" ? "websocket" : "bridge"),
+  remoteEngineOnly: () => !new URLSearchParams(window.location.search).get("bridge"),
+  async openUrl(url) {
+    window.open(url, "_blank", "noopener");
+  },
   openGameFile() {
     return new Promise((resolve) => {
       const input = document.createElement("input");
@@ -711,6 +726,7 @@ const mobilePlatform: Platform = {
   ...tauriPlatform,
   isDesktop: false,
   isMobile: true,
+  remoteEngineOnly: () => true,
   // KataGo, its models and the app's updates (from the app store) are not this app's business
   listModels: browserPlatform.listModels,
   resolveModelEndpoint: browserPlatform.resolveModelEndpoint,

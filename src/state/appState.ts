@@ -33,6 +33,7 @@ export type DialogKind =
   | "update"
   | "unsaved"
   | "recovery"
+  | "engine"
   | "shortcuts"
   | "importurl"
   | "batch"

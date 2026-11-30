@@ -2214,3 +2214,42 @@ msgstr "設定保存在這個瀏覽器中。"
 
 msgid "settings:stored:app"
 msgstr "設定保存在這個 App 自己的儲存空間中。"
+
+#. the engine recovery dialog, when KataGo has stopped
+msgid "engine:recovery:title"
+msgstr "KataGo 沒有在執行"
+
+msgid "engine:recovery:retry"
+msgstr "重試"
+
+#. opens the part of ENGINE.md about the problem
+msgid "engine:recovery:help"
+msgstr "疑難排解"
+
+msgid "engine:recovery:lines"
+msgstr "KataGo 最後的輸出"
+
+msgid "engine:problem:no-server"
+msgstr "這裡需要一台 KataGo 伺服器：請在引擎設定中輸入它的位址。電腦上的 katago-ws-server.mjs（在網頁版的 zip 裡）可以分享電腦的 KataGo，並會印出要用的位址。"
+
+msgid "engine:problem:remote"
+msgstr "KataGo 伺服器沒有回應。請確認伺服器還在執行、位址和 token 正確，而且這台裝置連得到它（在同一個網路，用伺服器印出的位址）。以 https 開啟的網頁只能連到 wss:// 伺服器。"
+
+msgid "engine:problem:not-found"
+msgstr "引擎設定指定的位置沒有 KataGo 程式：請在那裡用「瀏覽…」重新選擇。"
+
+msgid "engine:problem:missing-file"
+msgstr "KataGo 需要的檔案（模型或設定檔）不在引擎設定指定的位置：請在那裡重新選擇。"
+
+msgid "engine:problem:library"
+msgstr "KataGo 無法載入它需要的函式庫。Windows 請安裝最新版的 Microsoft Visual C++ 可轉散發套件；Linux 請從發行版安裝 KataGo，或改用 CPU 版；macOS 請用 Homebrew 安裝（brew install katago），再到引擎設定中選擇它。"
+
+msgid "engine:problem:gpu"
+msgstr "KataGo 無法使用顯示卡（OpenCL、CUDA 或 Metal）。請更新顯示卡驅動程式，或改用不需要顯示卡、但比較慢的 KataGo CPU 版。"
+
+msgid "engine:problem:crashed"
+msgstr "KataGo 意外停止了。下面是它最後的輸出，完整內容在 KataGo 紀錄裡。請重試，或修改引擎設定：模型對這台電腦太大、或執行緒太多，都可能讓它停止。"
+
+#. the remote engine address, in the web version
+msgid "engine:remote_url:web"
+msgstr "KataGo 伺服器的位址，例如電腦上的 katago-ws-server.mjs（見 README 的「網頁版」）：瀏覽器無法自己執行 KataGo。以 https 開啟的網頁只能連到 wss:// 位址。"

@@ -1183,6 +1183,36 @@ kbd {
   gap: 6px;
 }
 
+/* the engine recovery dialog (src/ui/dialogs/EngineDialog.tsx) */
+.engine-recovery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+}
+
+.engine-recovery p {
+  margin: 0;
+}
+
+.engine-recovery-error {
+  color: var(--error-text);
+  word-break: break-word;
+}
+
+.engine-recovery h4 {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.engine-recovery .log {
+  max-height: 30vh;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.16);
+}
+
 .threshold-table {
   display: grid;
   grid-template-columns: 1fr 0.5fr 0.5fr 0.5fr 0.8fr;
@@ -1200,8 +1230,13 @@ kbd {
 
 .modal-actions {
   display: flex;
+  flex-wrap: wrap; /* onto two lines on a phone, rather than out of the dialog */
   justify-content: flex-end;
   margin-top: 6px;
+}
+
+.modal-actions > button {
+  white-space: nowrap;
 }
 
 .modal-footer {

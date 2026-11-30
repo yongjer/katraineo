@@ -5,7 +5,7 @@ import { TOP_MOVE_OPTIONS } from "../../core/constants";
 import { ENGINE_BACKENDS, resolveEngineBackend } from "../../core/engine";
 import { t } from "../../core/i18n";
 import type { AppConfig } from "../../state/config";
-import { platform, type DownloadProgress } from "../../state/platform";
+import { platform } from "../../state/platform";
 import {
   getEngine,
   openDialog,
@@ -18,6 +18,7 @@ import { LANGUAGES } from "../i18nLoader";
 import { ModelPicker } from "../ModelPicker";
 import { BOARD_STYLES, EVAL_COLORS, IS_MAC, STONE_STYLES, UI_THEMES, appearanceOf } from "../theme";
 import { Field, Modal, NumberInput } from "./common";
+import { CpuFallback } from "./CpuFallback";
 
 export function SettingsDialog() {
   const config = useStore((s) => s.config);
@@ -34,14 +35,8 @@ export function SettingsDialog() {
   const tr = draft.trainer;
   const appearance = appearanceOf(draft.ui.appearance);
   const engine = getEngine();
+  const remoteOnly = !!platform.remoteEngineOnly?.();
   const localEngineDead = backend === "local" && !!engine && engine.state === "dead";
-  const [cpuProgress, setCpuProgress] = useState<DownloadProgress | null>(null);
-  const [cpuError, setCpuError] = useState<string | null>(null);
-  useEffect(() => {
-    let unlisten = () => {};
-    void platform.onKatagoDownloadProgress((p) => setCpuProgress(p)).then((u) => (unlisten = u));
-    return () => unlisten();
-  }, []);
   const browseKatago = async () => {
     const path = await platform.pickFile({ title: t("engine:katago") });
     if (path) edit((c) => void (c.engine.katago = path));
@@ -57,18 +52,6 @@ export function SettingsDialog() {
   const browseWatchFolder = async () => {
     const path = await platform.pickFolder(t("watch:folder"));
     if (path) edit((c) => void (c.general.watch_folder = path));
-  };
-  const downloadEigen = async () => {
-    setCpuError(null);
-    setCpuProgress({ name: "KataGo (CPU)", received: 0, total: null, done: false, error: null, path: null });
-    try {
-      const path = await platform.downloadEigenKatago();
-      setCpuProgress(null);
-      edit((c) => void (c.engine.katago = path));
-    } catch (err) {
-      setCpuProgress(null);
-      setCpuError(String(err));
-    }
   };
   // Closing with unsaved changes asks first, instead of silently dropping them.
   const saved = (c: AppConfig) => JSON.stringify([c.general, c.engine, c.trainer, c.ui.appearance]);
@@ -215,8 +198,8 @@ export function SettingsDialog() {
       </Field>
 
       <h3>{t("engine settings")}</h3>
-      {/* a phone or tablet only connects to a KataGo server */}
-      {!platform.isMobile && (
+      {/* a phone, a tablet or a browser only connects to a KataGo server */}
+      {!remoteOnly && (
         <div className="backend-tabs">
           <div className="tabs" role="tablist">
             {ENGINE_BACKENDS.map((b) => (
@@ -237,27 +220,7 @@ export function SettingsDialog() {
       {backend === "local" && (
         <>
           {platform.isDesktop && !IS_MAC && (
-            <div className={`engine-fallback ${localEngineDead ? "alert" : ""}`}>
-              <span>{localEngineDead ? t("engine:cpu-fallback:failed") : t("engine:cpu-fallback:hint")}</span>
-              {cpuProgress && !cpuProgress.done ? (
-                <span className="download-inline">
-                  <progress
-                    max={cpuProgress.total ?? undefined}
-                    value={cpuProgress.total ? cpuProgress.received : undefined}
-                  />
-                  <span>
-                    {cpuProgress.total
-                      ? `${Math.round(cpuProgress.received / 1e6)} / ${Math.round(cpuProgress.total / 1e6)} MB`
-                      : "…"}
-                  </span>
-                </span>
-              ) : (
-                <button className="text-button small" onClick={() => void downloadEigen()}>
-                  {t("engine:cpu-fallback:button")}
-                </button>
-              )}
-              {cpuError && <span className="engine-fallback-error">{cpuError}</span>}
-            </div>
+            <CpuFallback alert={localEngineDead} onDownloaded={(path) => edit((c) => void (c.engine.katago = path))} />
           )}
           <Field label={t("engine:katago")} hint={t("engine:katago:hint")}>
             <span className="input-with-browse">
@@ -316,7 +279,13 @@ export function SettingsDialog() {
       {backend === "remote" && (
         <Field
           label={t("engine:remote_url")}
-          hint={t(platform.isMobile ? "engine:remote_url:mobile" : "engine:remote_url:hint")}
+          hint={t(
+            platform.isMobile
+              ? "engine:remote_url:mobile"
+              : remoteOnly
+                ? "engine:remote_url:web"
+                : "engine:remote_url:hint",
+          )}
         >
           <input
             value={e.remote_url ?? ""}
@@ -326,8 +295,8 @@ export function SettingsDialog() {
             autoCapitalize="off"
             autoCorrect="off"
             inputMode="url"
-            // where a phone or tablet starts, until it knows a KataGo server
-            autoFocus={platform.isMobile && !(e.remote_url ?? "").trim()}
+            // where a phone, a tablet or the web version starts, until it knows a KataGo server
+            autoFocus={remoteOnly && !(e.remote_url ?? "").trim()}
           />
         </Field>
       )}
