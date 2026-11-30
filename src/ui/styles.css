@@ -1180,6 +1180,8 @@ kbd {
   grid-column: 2;
   font-size: 11px;
   color: var(--muted);
+  /* a folder's path, say, breaks where it has to */
+  overflow-wrap: anywhere;
 }
 
 .pair {
@@ -1210,7 +1212,8 @@ kbd {
   align-items: center;
 }
 
-.input-with-browse input {
+.input-with-browse input,
+.input-with-browse select {
   flex: 1;
   min-width: 0;
 }
