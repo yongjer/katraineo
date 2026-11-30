@@ -293,6 +293,9 @@ Coloured dots on recent moves visualize point loss at a glance:
 * **Size** shows whether the mistake was actually punished on the board (largest when fully punished, smallest when it
   had no score impact).
 
+*Point Loss* in the graph under the board draws the loss of every move as a bar in the same colours, Black's below the
+middle line and White's above it; point at a bar to see its move and loss, click it to go there.
+
 You can customize thresholds, colours (including a colourblind-friendly palette), and SGF feedback output under
 *General & Engine Settings* (<kbd>F8</kbd>).
 
