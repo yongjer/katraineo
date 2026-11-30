@@ -511,7 +511,7 @@ msgid "general:debug_level:hint"
 msgstr "設為1時，回報錯誤"
 
 msgid "general:debug_level"
-msgstr "Console中的偵錯層級"
+msgstr "偵錯層級"
 
 msgid "katago settings"
 msgstr "KataGo設定"
@@ -2253,3 +2253,20 @@ msgstr "KataGo 意外停止了。下面是它最後的輸出，完整內容在 K
 #. the remote engine address, in the web version
 msgid "engine:remote_url:web"
 msgstr "KataGo 伺服器的位址，例如電腦上的 katago-ws-server.mjs（見 README 的「網頁版」）：瀏覽器無法自己執行 KataGo。以 https 開啟的網頁只能連到 wss:// 位址。"
+
+#. the main menu: the issue tracker on GitHub
+msgid "menu:issues"
+msgstr "支援與問題回報"
+
+#. the debug level setting
+msgid "debug:hint"
+msgstr "KataGo 紀錄（在主選單）要保留多少與 KataGo 之間的往來。回報問題時請打開。"
+
+msgid "debug:0"
+msgstr "關閉"
+
+msgid "debug:1"
+msgstr "送給 KataGo 的查詢"
+
+msgid "debug:2"
+msgstr "查詢和 KataGo 的回覆"

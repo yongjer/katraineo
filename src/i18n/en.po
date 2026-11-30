@@ -888,7 +888,7 @@ msgid "general:anim_pv_time"
 msgstr "Time between moves when animating a sequence"
 
 msgid "general:debug_level"
-msgstr "Debug level in the console"
+msgstr "Debug level"
 
 msgid "general:debug_level:hint"
 msgstr "Set to 1 when reporting errors"
@@ -2322,3 +2322,20 @@ msgstr "KataGo stopped unexpectedly. What it printed last is below, and the Kata
 #. the remote engine address, in the web version
 msgid "engine:remote_url:web"
 msgstr "The address of a KataGo server, such as katago-ws-server.mjs on your computer (see Web version in the README): a browser cannot run KataGo itself. A page opened over https can only connect to a wss:// address."
+
+#. the main menu: the issue tracker on GitHub
+msgid "menu:issues"
+msgstr "Support and Bug Reports"
+
+#. the debug level setting
+msgid "debug:hint"
+msgstr "How much of the traffic with KataGo the KataGo log keeps (in the main menu). Turn it on when reporting a problem."
+
+msgid "debug:0"
+msgstr "Off"
+
+msgid "debug:1"
+msgstr "Queries sent to KataGo"
+
+msgid "debug:2"
+msgstr "Queries and KataGo's answers"

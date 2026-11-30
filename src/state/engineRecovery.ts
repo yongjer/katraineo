@@ -2,6 +2,7 @@
 // error message, its exit status and the last lines it printed, and which part of ENGINE.md helps with it.
 
 import type { KataGoEngine } from "../core/engine";
+import { ENGINE_HELP_URL } from "../core/links";
 import type { LogEntry } from "./appState";
 
 export type EngineProblem =
@@ -75,8 +76,6 @@ export function operatingSystem(userAgent: string): OperatingSystem {
   return "Linux";
 }
 
-const ENGINE_HELP = "https://github.com/yongjer/katraineo/blob/main/ENGINE.md";
-
 /** The section of ENGINE.md about the problem (on this operating system). */
 export function engineHelpUrl(problem: EngineProblem, os: OperatingSystem): string {
   const anchor = {
@@ -88,7 +87,7 @@ export function engineHelpUrl(problem: EngineProblem, os: OperatingSystem): stri
     gpu: "CPU",
     crashed: "General",
   }[problem];
-  return `${ENGINE_HELP}#${anchor}`;
+  return `${ENGINE_HELP_URL}#${anchor}`;
 }
 
 /** Whether downloading KataGo's CPU (Eigen) build may help: it needs no graphics card, and few libraries. */

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MODE_ANALYZE, MODE_PLAY } from "../core/constants";
 import { t, tf } from "../core/i18n";
+import { MANUAL_URL, SUPPORT_URL } from "../core/links";
 import type { AnalysisToggles } from "../state/config";
 import {
   aiMoveNow,
@@ -28,6 +29,7 @@ import {
   restartEngine,
   saveGame,
   setMode,
+  setStatus,
   toggleControl,
   togglePondering,
   undo,
@@ -113,12 +115,10 @@ export function TopBar() {
             <hr />
             <MenuItem label={t("shortcuts:focus")} shortcut={key("focus")} onClick={cycleFocusMode} />
             <MenuItem label={t("menu:shortcuts")} shortcut={key("shortcuts")} onClick={() => openDialog("shortcuts")} />
-            {platform.isDesktop && (
-              <>
-                <hr />
-                <MenuItem label={t("update:check")} onClick={checkUpdatesFromMenu} />
-              </>
-            )}
+            <hr />
+            <MenuItem label={t("menu:manual")} onClick={() => openLink(MANUAL_URL)} />
+            <MenuItem label={t("menu:issues")} onClick={() => openLink(SUPPORT_URL)} />
+            {platform.isDesktop && <MenuItem label={t("update:check")} onClick={checkUpdatesFromMenu} />}
           </Dropdown>
         )}
       </div>
@@ -193,6 +193,11 @@ export function TopBar() {
       </div>
     </header>
   );
+}
+
+/** A page on the web, in the system's browser (in the web version, a new tab). */
+function openLink(url: string) {
+  void platform.openUrl(url).catch((e) => setStatus(String(e), "error"));
 }
 
 function checkUpdatesFromMenu() {
