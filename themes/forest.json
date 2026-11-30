@@ -1,0 +1,21 @@
+{
+  "name": "Forest",
+  "description": "Dark greens, a wood board and slate and shell stones.",
+  "base": "dark",
+  "board": "wood",
+  "stones": "slate-shell",
+  "colors": {
+    "bg": "#1d2b24",
+    "box": "#263a30",
+    "box-light": "#3a5446",
+    "text": "#eef2ea",
+    "muted": "#a7b8ab",
+    "accent": "#e8c547",
+    "graph-b": "#22362c",
+    "graph-w": "#2c4538",
+    "graph-mid": "#5d7a69",
+    "board": "#c99a5b",
+    "board-approx": "#dcb07a"
+  },
+  "eval": ["#6b2f8a", "#c8341f", "#e57b26", "#e8d33a", "#93c947", "#2a8f4e"]
+}

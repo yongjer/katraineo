@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { TOP_MOVE_OPTIONS } from "../../core/constants";
 import { ENGINE_BACKENDS, resolveEngineBackend } from "../../core/engine";
-import { t } from "../../core/i18n";
+import { t, tf } from "../../core/i18n";
 import type { AppConfig } from "../../state/config";
 import { platform } from "../../state/platform";
 import {
@@ -16,8 +16,9 @@ import {
 } from "../../state/store";
 import { LANGUAGES } from "../i18nLoader";
 import { ModelPicker } from "../ModelPicker";
-import { BOARD_STYLES, EVAL_COLORS, IS_MAC, STONE_STYLES, UI_THEMES, appearanceOf } from "../theme";
+import { BOARD_STYLES, EVAL_COLORS, IS_MAC, STONE_STYLES, UI_THEMES, appearanceOf, evalPalette } from "../theme";
 import { Field, Modal, NumberInput } from "./common";
+import { customTheme, importTheme, loadThemes, removeTheme } from "../../state/themes";
 import { CpuFallback } from "./CpuFallback";
 
 export function SettingsDialog() {
@@ -188,18 +189,7 @@ export function SettingsDialog() {
       )}
 
       <h3>{t("appearance")}</h3>
-      <Field label={t("appearance:theme")}>
-        <select
-          value={appearance.theme}
-          onChange={(ev) => edit((c) => void (c.ui.appearance.theme = ev.target.value as typeof appearance.theme))}
-        >
-          {UI_THEMES.map((v) => (
-            <option key={v} value={v}>
-              {t(`appearance:theme:${v}`)}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <ThemeField theme={appearance.theme} edit={edit} />
       <Field label={t("appearance:board")}>
         <select
           value={appearance.board}
@@ -470,7 +460,7 @@ function ThresholdRow({
   draft: AppConfig;
   edit: (f: (c: AppConfig) => void) => void;
 }) {
-  const colors = EVAL_COLORS[draft.trainer.theme] ?? EVAL_COLORS["theme:normal"];
+  const colors = evalPalette(draft.trainer.theme, draft.ui.appearance.theme);
   return (
     <>
       <NumberInput
@@ -497,5 +487,71 @@ function ThresholdRow({
         onValue={(v) => edit((c) => void (c.trainer.num_undo_prompts[i] = Math.max(0, v)))}
       />
     </>
+  );
+}
+
+/**
+ * The UI theme: the built-in ones, then the theme files (THEMES.md), which can be imported here, and on the desktop
+ * also put in the themes folder. Choosing a theme file that names a board or stone style chooses those too.
+ */
+function ThemeField({ theme, edit }: { theme: string; edit: (f: (c: AppConfig) => void) => void }) {
+  const { list, folder } = useStore((s) => s.themes);
+  const chosen = customTheme(theme, list);
+  const choose = (value: string) =>
+    edit((c) => {
+      c.ui.appearance.theme = value as AppConfig["ui"]["appearance"]["theme"];
+      const custom = customTheme(value); // the themes as they are now, an imported one included
+      if (custom?.board) c.ui.appearance.board = custom.board as AppConfig["ui"]["appearance"]["board"];
+      if (custom?.stones) c.ui.appearance.stones = custom.stones as AppConfig["ui"]["appearance"]["stones"];
+    });
+  const missing = theme.startsWith("custom:") && !chosen;
+  return (
+    <Field label={t("appearance:theme")} hint={folder ? tf("theme:folder", { folder }) : t("theme:files")}>
+      <span className="input-with-browse">
+        <select value={theme} onChange={(ev) => choose(ev.target.value)}>
+          {UI_THEMES.map((v) => (
+            <option key={v} value={v}>
+              {t(`appearance:theme:${v}`)}
+            </option>
+          ))}
+          {list.map((custom) => (
+            <option key={custom.id} value={`custom:${custom.id}`}>
+              {custom.name}
+            </option>
+          ))}
+          {missing && <option value={theme}>{tf("theme:missing", { name: theme.slice("custom:".length) })}</option>}
+        </select>
+        <button
+          type="button"
+          onClick={async () => {
+            const id = await importTheme();
+            if (id) choose(`custom:${id}`);
+          }}
+        >
+          {t("theme:import")}
+        </button>
+        {chosen?.source === "imported" && (
+          <button
+            type="button"
+            onClick={async () => {
+              await removeTheme(chosen.id);
+              choose("dark");
+            }}
+          >
+            {t("theme:remove")}
+          </button>
+        )}
+        {folder && (
+          <button
+            type="button"
+            title={t("theme:reload")}
+            aria-label={t("theme:reload")}
+            onClick={() => void loadThemes()}
+          >
+            ↻
+          </button>
+        )}
+      </span>
+    </Field>
   );
 }

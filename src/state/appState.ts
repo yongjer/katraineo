@@ -7,6 +7,7 @@ import type { LogLevel } from "../core/engine";
 import type { Game, StatusLevel } from "../core/game";
 import type { Deck } from "../core/deck";
 import type { Library } from "../core/library";
+import type { ThemeFile } from "../core/themeFile";
 import { parseSavedConfig, type AppConfig, type PlayerSetup } from "./config";
 import type { UpdateInfo, UpdateProgress } from "./platform";
 
@@ -81,6 +82,15 @@ export interface GameTab {
 /** Focus modes (~ / F12): 0 shows everything, 1 hides the side panels, 2 shows only the board. */
 export type FocusMode = 0 | 1 | 2;
 
+/** A theme file that was loaded: from the themes folder, or imported in Settings (src/state/themes.ts). */
+export interface CustomTheme extends ThemeFile {
+  /** the theme's id in the settings: "custom:" and this */
+  id: string;
+  source: "folder" | "imported";
+  /** the name of its file */
+  file: string;
+}
+
 /** What a click on the board does while editing the position (see state/setup.ts). */
 export type SetupTool = "B" | "W" | "AE" | "TR" | "SQ" | "CR" | "MA" | "letters" | "numbers";
 
@@ -144,6 +154,8 @@ export interface State {
   library: Library | null;
   /** The mistake deck, once loaded (src/state/deck.ts). */
   deck: Deck | null;
+  /** The theme files loaded, and the folder they come from on the desktop (src/state/themes.ts). */
+  themes: { list: CustomTheme[]; folder: string | null };
 }
 
 export const useStore = create<State>(() => ({
@@ -173,6 +185,7 @@ export const useStore = create<State>(() => ({
   batch: null,
   library: null,
   deck: null,
+  themes: { list: [], folder: null },
 }));
 
 export const get = useStore.getState;

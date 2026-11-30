@@ -27,7 +27,7 @@ const reducedMotion = () =>
   typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 import { useShortcutLabels } from "./shortcuts";
 import type { AnalysisToggles, AppearanceSettings } from "../state/config";
-import { EVAL_COLORS, THEME, appearanceOf, evalColor, gtpColumn } from "./theme";
+import { THEME, appearanceOf, evalColor, evalPalette, gtpColumn } from "./theme";
 import { woodTexture } from "./woodTexture";
 
 const STONE_R = 0.48;
@@ -121,7 +121,7 @@ export function Board() {
           undone.ownership.map((o, i) => Math.max(0, sign * (o - ownership[i]))),
           [sx, sy],
         );
-        const lossColor = (EVAL_COLORS[theme] ?? EVAL_COLORS["theme:normal"])[1];
+        const lossColor = evalPalette(theme)[1];
         for (let y = 0; y < sy; y++) {
           for (let x = 0; x < sx; x++) {
             const alpha = Math.min(1, loss[y][x]) ** (1 / THEME.ownershipGamma) * THEME.hintsAlpha;
@@ -180,7 +180,7 @@ export function Board() {
     if (toggles.policy && policy) {
       const grid = varToGrid(policy, [sx, sy]);
       const best = Math.max(...policy);
-      const colors = EVAL_COLORS[theme] ?? EVAL_COLORS["theme:normal"];
+      const colors = evalPalette(theme);
       const items: ReactNode[] = [];
       for (let y = 0; y < sy; y++) {
         for (let x = 0; x < sx; x++) {

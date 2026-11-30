@@ -2374,3 +2374,33 @@ msgstr "Changing the rules or the komi analyzes the whole game again."
 
 msgid "gameinfo:reanalyzing"
 msgstr "The rules or the komi changed: analyzing the whole game again."
+
+#. theme files (THEMES.md), in Settings → Appearance: the hint under the theme, on the web and on phones
+msgid "theme:files"
+msgstr "Import a theme file (.json) to change the colors of the app, the board and the evaluation."
+
+#. the hint on the desktop: {folder} is the themes folder
+msgid "theme:folder"
+msgstr "Import a theme file (.json), or put it in {folder}: it changes the colors of the app, the board and the evaluation."
+
+#. a theme chosen in the settings whose file is not there (any more)
+msgid "theme:missing"
+msgstr "{name} (not found)"
+
+msgid "theme:import"
+msgstr "Import…"
+
+msgid "theme:remove"
+msgstr "Remove"
+
+msgid "theme:reload"
+msgstr "Read the theme files again"
+
+msgid "theme:failed"
+msgstr "Cannot read the theme {file}: {error}"
+
+msgid "theme:taken"
+msgstr "A theme in the themes folder is named {name} already."
+
+msgid "theme:imported"
+msgstr "Imported the theme {name}."

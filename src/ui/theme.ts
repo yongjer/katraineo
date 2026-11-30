@@ -2,8 +2,10 @@
 
 import { useEffect } from "react";
 import { evaluationClass } from "../core/utils";
-import type { AppearanceSettings } from "../state/config";
+import { BOARD_STYLES, STONE_STYLES, UI_THEMES, type AppearanceSettings } from "../state/config";
 import { useStore } from "../state/store";
+import type { CustomTheme } from "../state/appState";
+import { customTheme } from "../state/themes";
 
 export const IS_MAC = typeof navigator !== "undefined" && navigator.platform.startsWith("Mac");
 
@@ -38,6 +40,19 @@ export const THEME = {
   engine: { dead: "#cc0000", busy: "#e6661a", ready: "#1e9600", pondering: "#cccc1a" },
 };
 
+/**
+ * The evaluation colors of a palette (trainer/theme), the worst class first: a theme file that gives its own replaces
+ * the normal ones while it is the theme (src/state/themes.ts).
+ */
+export function evalPalette(theme: string, uiTheme?: string): string[] {
+  if (theme === "theme:normal" || !EVAL_COLORS[theme]) {
+    const s = useStore.getState();
+    const custom = customTheme(uiTheme ?? s.config.ui.appearance.theme, s.themes.list);
+    if (custom?.eval) return custom.eval;
+  }
+  return EVAL_COLORS[theme] ?? EVAL_COLORS["theme:normal"];
+}
+
 export function evalColor(
   pointsLost: number,
   thresholds: number[],
@@ -46,7 +61,7 @@ export function evalColor(
 ): string | null {
   const i = evaluationClass(pointsLost, thresholds);
   if (showClass && !showClass[i]) return null;
-  return (EVAL_COLORS[theme] ?? EVAL_COLORS["theme:normal"])[i];
+  return evalPalette(theme)[i];
 }
 
 export function gtpColumn(x: number): string {
@@ -54,28 +69,55 @@ export function gtpColumn(x: number): string {
 }
 
 // ---------------------------------------------------------------- appearance (Settings → Appearance)
-export const UI_THEMES: AppearanceSettings["theme"][] = ["dark", "light", "system"];
-export const BOARD_STYLES: AppearanceSettings["board"][] = ["classic", "wood", "light", "gray"];
-export const STONE_STYLES: AppearanceSettings["stones"][] = ["classic", "slate-shell", "flat"];
+export { BOARD_STYLES, STONE_STYLES, UI_THEMES };
 
-/** The appearance settings, with unknown values (from a hand-edited config) replaced by the defaults. */
+/**
+ * The appearance settings, with unknown values (from a hand-edited config) replaced by the defaults. A theme file's
+ * id stays, loaded or not (yet).
+ */
 export function appearanceOf(a: Partial<AppearanceSettings> | undefined): AppearanceSettings {
-  const pick = <T extends string>(v: T | undefined, options: T[]): T => (v && options.includes(v) ? v : options[0]);
+  const pick = <T extends string>(v: T | undefined, options: readonly T[]): T =>
+    v && options.includes(v) ? v : options[0];
+  const theme = a?.theme;
   return {
-    theme: pick(a?.theme, UI_THEMES),
+    theme: typeof theme === "string" && /^custom:./.test(theme) ? theme : pick(theme, UI_THEMES),
     board: pick(a?.board, BOARD_STYLES),
     stones: pick(a?.stones, STONE_STYLES),
   };
 }
 
-/** Apply the UI theme and board style: styles.css picks its colors by these attributes of the root element. */
+/** The color tokens a theme file set on the root element, to take away when another theme is chosen. */
+let themeTokens: string[] = [];
+
+/**
+ * Apply the UI theme and board style: styles.css picks its colors by these attributes of the root element, and a
+ * theme file's colors go on it as well, over those of the built-in theme it starts from (dark until it is loaded).
+ */
 export function useAppearance() {
   const appearance = useStore((s) => s.config.ui.appearance);
+  const themes = useStore((s) => s.themes.list);
   useEffect(() => {
     const { theme, board, stones } = appearanceOf(appearance);
+    const { base, colors } = themeStyle(theme, themes);
     const root = document.documentElement;
-    root.dataset.theme = theme;
+    root.dataset.theme = base;
     root.dataset.board = board;
     root.dataset.stones = stones;
-  }, [appearance]);
+    for (const token of themeTokens) root.style.removeProperty(`--${token}`);
+    themeTokens = Object.keys(colors);
+    for (const [token, color] of Object.entries(colors)) root.style.setProperty(`--${token}`, color);
+  }, [appearance, themes]);
+}
+
+/**
+ * The built-in theme styles.css starts from, and the color tokens to set over it: those of the theme file chosen;
+ * dark and none while it is not loaded.
+ */
+export function themeStyle(
+  theme: AppearanceSettings["theme"],
+  themes: CustomTheme[],
+): { base: string; colors: Record<string, string> } {
+  if (!theme.startsWith("custom:")) return { base: theme, colors: {} };
+  const custom = customTheme(theme, themes);
+  return custom ? { base: custom.base, colors: custom.colors } : { base: "dark", colors: {} };
 }

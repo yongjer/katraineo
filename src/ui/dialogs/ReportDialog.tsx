@@ -8,7 +8,7 @@ import type { Phase } from "../../core/library";
 import { gameReport, REPORT_FILTERS } from "../../core/report";
 import { openDialog, rankRunOf, useStore } from "../../state/store";
 import { rankText } from "../HumanPanel";
-import { EVAL_COLORS } from "../theme";
+import { evalPalette } from "../theme";
 import { Modal } from "./common";
 
 const STAT_BETTER = "#337f1a";
@@ -66,7 +66,7 @@ export function ReportDialog() {
   if (!game) return null;
   const thresholds = config.trainer.eval_thresholds;
   const { sumStats, histogram, playerPtloss } = gameReport(game.currentNode, thresholds, REPORT_FILTERS[filter]);
-  const colors = (EVAL_COLORS[config.trainer.theme] ?? EVAL_COLORS["theme:normal"]).map((c) => darken(c));
+  const colors = evalPalette(config.trainer.theme).map((c) => darken(c));
   const labels = thresholds.map((pt) => (pt > 0 ? `≥ ${pt}` : `< ${thresholds.at(-2)}`));
   const stats: [
     string,

@@ -34,11 +34,18 @@ export interface TimerSettings {
 }
 
 /** How the app looks (Settings → Appearance). */
+export const UI_THEMES = ["dark", "light", "system"] as const;
+export const BOARD_STYLES = ["classic", "wood", "light", "gray"] as const;
+export const STONE_STYLES = ["classic", "slate-shell", "flat"] as const;
+
 export interface AppearanceSettings {
-  /** the UI colors: KaTrain's dark blue, light, or whichever of the two the system prefers */
-  theme: "dark" | "light" | "system";
-  board: "classic" | "wood" | "light" | "gray";
-  stones: "classic" | "slate-shell" | "flat";
+  /**
+   * the UI colors: KaTrain's dark blue, light, whichever of the two the system prefers, or a theme file's
+   * ("custom:" and its id, src/state/themes.ts)
+   */
+  theme: (typeof UI_THEMES)[number] | `custom:${string}`;
+  board: (typeof BOARD_STYLES)[number];
+  stones: (typeof STONE_STYLES)[number];
 }
 
 export interface AppConfig {

@@ -7,6 +7,7 @@ import { isUnreadableConfig, parseSavedConfig } from "./config";
 import { getEngine, offerEngineRecovery, startEngine } from "./engineState";
 import { newGame, openGamePath } from "./files";
 import { platform } from "./platform";
+import { loadThemes } from "./themes";
 import { checkForUpdates, setUpdate } from "./updates";
 import { syncFolderWatch } from "./watch";
 
@@ -36,6 +37,9 @@ export async function init() {
   if (remoteOnly) config.engine.backend = "remote";
   await setLanguage(config.general.lang).catch(() => {});
   if (isUnreadableConfig(saved)) await keepUnreadableConfig();
+  // a theme file chosen in the settings is there before the app shows
+  if (config.ui.appearance.theme.startsWith("custom:")) await loadThemes();
+  else void loadThemes();
   set({ config, ready: true, lang: config.general.lang });
   const autosave = await platform.loadAutosave?.().catch(() => null);
   const pendingPath = await platform.takePendingOpenFile?.().catch(() => null);
