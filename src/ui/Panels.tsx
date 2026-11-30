@@ -12,7 +12,7 @@ import {
   type PlayerType,
 } from "../core/constants";
 import { t } from "../core/i18n";
-import { openDialog, setInfoTab, setNote, setPlayer, useStore } from "../state/store";
+import { aiLocked, openDialog, setInfoTab, setNote, setPlayer, useStore } from "../state/store";
 import { HumanPanel } from "./HumanPanel";
 import { evalColor } from "./theme";
 
@@ -96,7 +96,14 @@ export function StatsPanel() {
   const game = useStore((s) => s.game);
   useStore((s) => s.tick);
   const trainer = useStore((s) => s.config.trainer);
+  const locked = useStore(aiLocked);
   if (!game) return null;
+  if (locked)
+    return (
+      <div className="stats panel locked">
+        <span className="muted">{t("lock:hidden")}</span>
+      </div>
+    );
   const cn = game.currentNode;
   const pl = cn.pointsLost;
   const col = pl !== null ? evalColor(pl, trainer.eval_thresholds, trainer.theme) : null;
@@ -135,6 +142,8 @@ export function InfoPanel() {
   const game = useStore((s) => s.game);
   useStore((s) => s.tick);
   const tab = useStore((s) => s.infoTab);
+  // Lock AI: the move, without KataGo's evaluation of it
+  const locked = useStore(aiLocked);
   const node = game?.currentNode;
   const [note, setNoteText] = useState(node?.note ?? "");
   const [noteNode, setNoteNode] = useState(node);
@@ -144,7 +153,7 @@ export function InfoPanel() {
     setNoteText(node?.note ?? "");
   }
   if (!game || !node) return null;
-  const text = node.comment({ details: tab === "details" });
+  const text = node.comment({ details: tab === "details" && !locked });
   return (
     <div className="info panel">
       <div className="tabs">

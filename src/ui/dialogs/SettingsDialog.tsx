@@ -353,6 +353,13 @@ export function SettingsDialog() {
       </Field>
 
       <h3>{t("teacher settings")}</h3>
+      <Field label={t("lock:ai")} hint={t("lock:ai:hint")}>
+        <input
+          type="checkbox"
+          checked={tr.lock_ai}
+          onChange={(ev) => edit((c) => void (c.trainer.lock_ai = ev.target.checked))}
+        />
+      </Field>
       <Field label={t("theme")}>
         <select value={tr.theme} onChange={(ev) => edit((c) => void (c.trainer.theme = ev.target.value))}>
           {Object.keys(EVAL_COLORS).map((k) => (

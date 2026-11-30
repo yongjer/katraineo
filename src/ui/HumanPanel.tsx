@@ -15,7 +15,8 @@ import {
   hasHumanModel,
   humanPolicy,
   openDialog,
-  quizHidesAnalysis,
+  analysisHiddenBy,
+  hiddenMessage,
   rankRunOf,
   setHumanRank,
   useStore,
@@ -50,6 +51,7 @@ export function HumanPanel() {
   const rank = useStore((s) => s.config.ui.human_rank);
   const trainer = useStore((s) => s.config.trainer);
   useStore((s) => s.tick);
+  const hiddenBy = useStore(analysisHiddenBy);
   const node = game?.currentNode;
   if (!node) return null;
   const rankPicker = (
@@ -73,10 +75,10 @@ export function HumanPanel() {
         </button>
       </div>
     );
-  if (quizHidesAnalysis(game))
+  if (hiddenBy)
     return (
       <div className="human-panel">
-        <p className="muted">{t("deck:hidden")}</p>
+        <p className="muted">{t(hiddenMessage(hiddenBy))}</p>
       </div>
     );
   const policy = humanPolicy(node);

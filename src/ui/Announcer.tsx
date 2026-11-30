@@ -8,7 +8,7 @@ import type { Game } from "../core/game";
 import type { GameNode } from "../core/gameNode";
 import { t, tf } from "../core/i18n";
 import { Move, type Coords } from "../core/move";
-import { quizHidesAnalysis, quizOf, useStore } from "../state/store";
+import { analysisHiddenBy, quizOf, useStore } from "../state/store";
 import { quizVerdict } from "./QuizBar";
 
 const useAnnouncement = create<{ text: string; count: number }>(() => ({ text: "", count: 0 }));
@@ -81,8 +81,9 @@ export function followGame(): () => void {
       const text = moveText(game, node);
       if (text) parts.push(text);
     }
-    // a position of the mistake deck keeps KataGo's evaluation to itself until a move is judged
-    if (node !== evaluated && node.analysisComplete && !quizHidesAnalysis(game)) {
+    // a position of the mistake deck keeps KataGo's evaluation to itself until a move is judged, and Lock AI until
+    // the game is over
+    if (node !== evaluated && node.analysisComplete && !analysisHiddenBy(s)) {
       evaluated = node;
       const text = evaluationText(node);
       if (text) parts.push(text);

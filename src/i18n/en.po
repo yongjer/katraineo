@@ -2339,3 +2339,14 @@ msgstr "Queries sent to KataGo"
 
 msgid "debug:2"
 msgstr "Queries and KataGo's answers"
+
+#. a teaching setting (trainer/lock_ai)
+msgid "lock:ai"
+msgstr "Lock AI while playing"
+
+msgid "lock:ai:hint"
+msgstr "In Play mode, hide KataGo's top moves, its evaluation of the moves, the score, the win rate and the graph until the game is over. Analysis mode shows them all along."
+
+#. shown in place of KataGo's view while Lock AI hides it
+msgid "lock:hidden"
+msgstr "AI locked: KataGo's view shows once the game is over, or in Analysis mode."
