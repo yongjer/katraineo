@@ -8,6 +8,7 @@ import {
   PRIORITY_GAME_ANALYSIS,
   PRIORITY_SWEEP,
   PROGRAM_NAME,
+  SGF_INTERNAL_COMMENTS_MARKER,
   type Player,
 } from "./constants";
 import { Board, IllegalMoveException, suicideAllowed } from "./board";
@@ -758,13 +759,23 @@ export class Game {
   }
 
   // ---------------------------------------------------------------- saving
+  /**
+   * Before saving: the names of the AI players (marked as Katraineo's), unless the player has a name of its own (from
+   * Edit game info).
+   */
   updateRootProperties(playerNames: Record<Player, string | null>) {
     for (const bw of ["B", "W"] as Player[]) {
       const name = playerNames[bw];
-      if (!this.externalGame && name) this.root.setProperty("P" + bw, name);
+      if (!this.externalGame && name && this.hasAutomaticName(bw)) this.root.setProperty("P" + bw, name);
     }
     const result = this.endResult;
     if (result && result.includes("+")) this.root.setProperty("RE", result);
+  }
+
+  /** Whether a player has no name, or one that Katraineo wrote for an AI. */
+  hasAutomaticName(player: Player): boolean {
+    const name = this.root.getProperty("P" + player, "");
+    return !name || name.includes(SGF_INTERNAL_COMMENTS_MARKER);
   }
 
   generateFilename(): string {

@@ -273,7 +273,7 @@ export async function saveGame(saveAs = false): Promise<boolean> {
   game.updateRootProperties({ B: playerName("B"), W: playerName("W") });
   for (const p of ["B", "W"] as Player[]) {
     const setup = config.ui.players[p];
-    if (setup.type === PLAYER_AI && !game.externalGame) {
+    if (setup.type === PLAYER_AI && !game.externalGame && game.hasAutomaticName(p)) {
       game.root.setProperty(`${p}R`, rankLabel(aiRankEstimation(setup.strategy, config.ai[setup.strategy] ?? {})));
     }
   }

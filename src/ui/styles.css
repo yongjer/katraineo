@@ -1187,6 +1187,23 @@ kbd {
   gap: 6px;
 }
 
+/* a player's name and rank (Edit game info) */
+.player-info input:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.player-info input:last-child {
+  flex: 0 0 4.5em;
+}
+
+/* on a phone, the names get the room the labels do not need */
+@media (max-width: 480px) {
+  .field:has(.player-info) {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+  }
+}
+
 .input-with-browse {
   display: flex;
   gap: 6px;

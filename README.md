@@ -379,6 +379,7 @@ Deep analysis & study actions (*Analysis Options*):
 | <kbd>F2</kbd> | Deeper full game analysis | Re-analyze the whole game, a move range, or mistakes only at higher visits. |
 | <kbd>F3</kbd> | Performance report | Accuracy, mean point loss, AI agreement, and mistake histogram by phase (opening / midgame / endgame). |
 | <kbd>u</kbd> | Edit position | Add or remove stones (SGF `AB`/`AW`/`AE`), set who plays next, and mark points with triangles, squares, circles, crosses and labels. Set up a problem on an empty board, or change a position in the middle of a game: the stones go into a new node after the move. |
+| <kbd>Ctrl</kbd>+<kbd>N</kbd> | Edit game info | The *Edit Game Info* tab of *New Game* changes the players' names and ranks, the rules, the komi and the game's name of the game on screen; a change of the rules or the komi analyzes the whole game again. |
 | <kbd>F10</kbd> | Tsumego frame | Surround a corner/side life-and-death position with a balanced frame for accurate local reading. |
 | <kbd>Escape</kbd> | Stop all analysis | Cancel queued and continuous analysis. |
 

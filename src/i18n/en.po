@@ -2350,3 +2350,27 @@ msgstr "In Play mode, hide KataGo's top moves, its evaluation of the moves, the 
 #. shown in place of KataGo's view while Lock AI hides it
 msgid "lock:hidden"
 msgstr "AI locked: KataGo's view shows once the game is over, or in Analysis mode."
+
+#. the Edit game info tab of the New Game dialog: the players
+msgid "gameinfo:black"
+msgstr "Black"
+
+msgid "gameinfo:white"
+msgstr "White"
+
+#. placeholders of a player's name and rank
+msgid "gameinfo:name"
+msgstr "Name"
+
+msgid "gameinfo:rank"
+msgstr "Rank"
+
+#. the game's name (the SGF's GN)
+msgid "gameinfo:title"
+msgstr "Game name"
+
+msgid "gameinfo:hint"
+msgstr "Changing the rules or the komi analyzes the whole game again."
+
+msgid "gameinfo:reanalyzing"
+msgstr "The rules or the komi changed: analyzing the whole game again."

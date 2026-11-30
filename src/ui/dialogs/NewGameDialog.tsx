@@ -1,15 +1,22 @@
-// New game and "set up position".
+// New game, "set up position", and editing the game info of the game on screen.
 
 import { useState } from "react";
 import { t } from "../../core/i18n";
+import { canEditGameInfo, editGameInfo, gameInfoOf, type GameInfo } from "../../state/gameInfo";
 import { openDialog, requestNewGame, requestSetupPosition, updateConfig, useStore } from "../../state/store";
 import { Field, Modal } from "./common";
+
+type Mode = "newgame" | "setupposition" | "editgame";
 
 const RULES = ["japanese", "chinese", "korean", "aga", "tromp-taylor", "new zealand", "stone_scoring"];
 
 export function NewGameDialog() {
   const cfg = useStore((s) => s.config.game);
-  const [mode, setMode] = useState<"newgame" | "setupposition">("newgame");
+  const game = useStore((s) => s.game);
+  const editable = canEditGameInfo(game);
+  const [mode, setMode] = useState<Mode>("newgame");
+  const [info, setInfo] = useState<GameInfo | null>(() => (editable ? gameInfoOf(game) : null));
+  const [infoKomi, setInfoKomi] = useState(info ? String(info.komi) : "");
   const [setupMove, setSetupMove] = useState(String(cfg.setup_move));
   const [setupScore, setSetupScore] = useState(String(cfg.setup_advantage));
   const [size, setSize] = useState(String(cfg.size));
@@ -22,12 +29,14 @@ export function NewGameDialog() {
     /^\d{1,2}(:\d{1,2})?$/.test(size.trim()) &&
     size.split(":").every((v) => +v >= 2 && +v <= 52) &&
     !Number.isNaN(parseFloat(komi));
-  const setupValid = mode === "newgame" || (parseInt(setupMove, 10) > 0 && !Number.isNaN(parseFloat(setupScore)));
+  const setupValid = mode !== "setupposition" || (parseInt(setupMove, 10) > 0 && !Number.isNaN(parseFloat(setupScore)));
+  const infoValid = !Number.isNaN(parseFloat(infoKomi));
+  const modes: Mode[] = editable ? ["newgame", "setupposition", "editgame"] : ["newgame", "setupposition"];
   const settings = () => ({ size: size.trim(), komi: parseFloat(komi), handicap: parseInt(handicap, 10), rules });
   return (
     <Modal title={t("New Game title")} onClose={close}>
       <div className="tabs" role="tablist">
-        {(["newgame", "setupposition"] as const).map((m) => (
+        {modes.map((m) => (
           <button
             key={m}
             role="tab"
@@ -39,40 +48,46 @@ export function NewGameDialog() {
           </button>
         ))}
       </div>
-      <Field label={t("board size")} hint={t("non square board hint")}>
-        <input value={size} onChange={(e) => setSize(e.target.value)} list="board-sizes" />
-        <datalist id="board-sizes">
-          {["9", "13", "19"].map((s) => (
-            <option key={s} value={s} />
-          ))}
-        </datalist>
-      </Field>
-      <Field label={t("handicap")}>
-        <select value={handicap} onChange={(e) => setHandicap(e.target.value)}>
-          {Array.from({ length: 10 }, (_, i) => i)
-            .filter((i) => i !== 1)
-            .map((i) => (
-              <option key={i} value={i}>
-                {i}
-              </option>
-            ))}
-        </select>
-      </Field>
-      <Field label={t("komi")}>
-        <input type="number" step={0.5} value={komi} onChange={(e) => setKomi(e.target.value)} />
-      </Field>
-      <Field label={t("ruleset")}>
-        <select value={rules} onChange={(e) => setRules(e.target.value)}>
-          {RULES.map((r) => (
-            <option key={r} value={r}>
-              {t(r)}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label={t("clear cache")} hint={t("avoids replaying").replace(/\s+/g, " ")}>
-        <input type="checkbox" checked={clearCache} onChange={(e) => setClearCache(e.target.checked)} />
-      </Field>
+      {mode === "editgame" && info ? (
+        <GameInfoFields info={info} onChange={setInfo} komi={infoKomi} onKomi={setInfoKomi} />
+      ) : (
+        <>
+          <Field label={t("board size")} hint={t("non square board hint")}>
+            <input value={size} onChange={(e) => setSize(e.target.value)} list="board-sizes" />
+            <datalist id="board-sizes">
+              {["9", "13", "19"].map((s) => (
+                <option key={s} value={s} />
+              ))}
+            </datalist>
+          </Field>
+          <Field label={t("handicap")}>
+            <select value={handicap} onChange={(e) => setHandicap(e.target.value)}>
+              {Array.from({ length: 10 }, (_, i) => i)
+                .filter((i) => i !== 1)
+                .map((i) => (
+                  <option key={i} value={i}>
+                    {i}
+                  </option>
+                ))}
+            </select>
+          </Field>
+          <Field label={t("komi")}>
+            <input type="number" step={0.5} value={komi} onChange={(e) => setKomi(e.target.value)} />
+          </Field>
+          <Field label={t("ruleset")}>
+            <select value={rules} onChange={(e) => setRules(e.target.value)}>
+              {RULES.map((r) => (
+                <option key={r} value={r}>
+                  {t(r)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t("clear cache")} hint={t("avoids replaying").replace(/\s+/g, " ")}>
+            <input type="checkbox" checked={clearCache} onChange={(e) => setClearCache(e.target.checked)} />
+          </Field>
+        </>
+      )}
       {mode === "setupposition" && (
         <>
           <p className="muted">{t("setup position explanation")}</p>
@@ -87,9 +102,13 @@ export function NewGameDialog() {
       <div className="modal-actions">
         <button
           className="primary"
-          disabled={!valid || !setupValid}
+          disabled={mode === "editgame" ? !infoValid : !valid || !setupValid}
           onClick={() => {
             close();
+            if (mode === "editgame") {
+              if (info) void editGameInfo({ ...info, komi: parseFloat(infoKomi) });
+              return;
+            }
             if (clearCache !== cfg.clear_cache) updateConfig((c) => void (c.game.clear_cache = clearCache));
             if (mode === "newgame") requestNewGame(settings());
             else requestSetupPosition(settings(), parseInt(setupMove, 10), parseFloat(setupScore));
@@ -99,5 +118,56 @@ export function NewGameDialog() {
         </button>
       </div>
     </Modal>
+  );
+}
+
+/** The game info of the game on screen: the players and their ranks, the komi, the rules and the game's name. */
+function GameInfoFields({
+  info,
+  onChange,
+  komi,
+  onKomi,
+}: {
+  info: GameInfo;
+  onChange: (info: GameInfo) => void;
+  komi: string;
+  onKomi: (komi: string) => void;
+}) {
+  const text = (key: keyof GameInfo) => ({
+    value: String(info[key]),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...info, [key]: e.target.value }),
+  });
+  // rules from a record that the menu does not name (KataGo's JSON rules) stay a choice
+  const rules = RULES.includes(info.rules) ? RULES : [...RULES, info.rules];
+  return (
+    <>
+      {(["black", "white"] as const).map((player) => (
+        <Field key={player} label={t(`gameinfo:${player}`)}>
+          <span className="pair player-info">
+            <input {...text(player)} placeholder={t("gameinfo:name")} aria-label={t("gameinfo:name")} />
+            <input
+              {...text(player === "black" ? "blackRank" : "whiteRank")}
+              placeholder={t("gameinfo:rank")}
+              aria-label={t("gameinfo:rank")}
+            />
+          </span>
+        </Field>
+      ))}
+      <Field label={t("komi")} hint={t("gameinfo:hint")}>
+        <input type="number" step={0.5} value={komi} onChange={(e) => onKomi(e.target.value)} />
+      </Field>
+      <Field label={t("ruleset")}>
+        <select value={info.rules} onChange={(e) => onChange({ ...info, rules: e.target.value })}>
+          {rules.map((r) => (
+            <option key={r} value={r}>
+              {RULES.includes(r) ? t(r) : r}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label={t("gameinfo:title")}>
+        <input {...text("name")} />
+      </Field>
+    </>
   );
 }
