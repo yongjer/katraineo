@@ -80,7 +80,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Unsaved work | lost when the window closes | asks before discarding; recovery snapshot on disk |
 | Keyboard shortcuts | changed by editing a theme file | rebound in the app (*Keyboard Shortcuts*) |
 | Without a mouse | shortcuts only: playing a move needs a click | every control and the board are reached with <kbd>Tab</kbd>; moves are played from the keyboard, and a screen reader hears the moves, KataGo's evaluation and the mistake deck's verdicts |
-| Tablets and phones | — | a web version (PWA), and an Android and iOS app (built in CI, not released yet), that analyze with a desktop's KataGo over the network, or any KataGo server; tap twice to play |
+| Tablets and phones | — | a web version (PWA) and an Android app (an APK with every release; iOS for the simulator only), that analyze with a desktop's KataGo over the network, or any KataGo server; tap twice to play |
 | Checks for contributors | pytest, ruff | `tsc`, oxlint, Prettier, ~300 unit tests in seconds, `cargo test` and clippy, and WebDriver tests of the Windows and Linux installers on every PR |
 
 **What you give up, for now:**
@@ -95,8 +95,8 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
   since the port is a machine-assisted draft, until native speakers review it (`npm run i18n:missing` lists what is
   left; see *Translations* in [DEVELOPMENT.md](DEVELOPMENT.md)).
 * **Python:** you cannot install it with pip or pipx, or import it as a Python package.
-* **The phone and tablet app:** it is not in the app stores yet; CI builds an Android debug APK. It cannot open a game
-  record shared from another app, and on Android, saving goes through the save dialog rather than the share sheet.
+* **The phone and tablet app:** it is not in the app stores: each release has an Android APK, but on iOS only a build for
+  Xcode's simulator, as the app is not signed by Apple. It cannot open a game record shared from another app, and on Android, saving goes through the save dialog rather than the share sheet.
 
 **Moving from KaTrain:**
 - KaTrain's SGF files open as they are, including the analysis KaTrain saves in them (`KT`).
@@ -234,13 +234,19 @@ installs verified updates from the menu (*Check for Updates*). Development test 
   * The layout follows the size of the screen, and on a touch screen the first tap on a point shows the stone (or the
     variation of a top move) and a second tap plays it (*Tap twice to play on touch screens* in the settings).
   * `npm run build:web` builds it into `dist-web/`, which any web server can serve.
-* **Android and iOS app (not released yet)**: the same app, native, for phones and tablets. Like the web version it
+* **Android and iOS app**: the same app, native, for phones and tablets. Like the web version it
   analyzes with a KataGo server, such as `katago-ws-server.mjs` on your desktop (above). Copy the `ws://` address that
   the server prints to the device and paste it under *General & Engine Settings → Remote engine*, which opens on the
   first start. Unlike the web version on GitHub Pages, it connects to a plain `ws://` address too.
-  * Every CI run builds an Android debug APK: the `katraineo-android-debug` artifact of the
-    [Tauri app workflow](https://github.com/yongjer/katraineo/actions/workflows/tauri.yml). Install it with
-    `adb install`, or open it on the device and allow installing apps from that source.
+  * Android: download `Katraineo_<version>_android.apk` from the
+    [latest release](https://github.com/yongjer/katraineo/releases/latest) on the device, open it and allow installing
+    apps from that source (or `adb install` it). It is not on Google Play, and each release's APK is signed with its own
+    key, so uninstall the old version before installing a new one. Every CI run also builds a debug APK: the
+    `katraineo-android-debug` artifact of the
+    [Tauri app workflow](https://github.com/yongjer/katraineo/actions/workflows/tauri.yml).
+  * iOS: the release's `Katraineo_<version>_ios-simulator.zip` runs only in Xcode's iOS Simulator on a Mac. An iPhone or
+    iPad needs an app signed by Apple, which there is not yet; with Xcode you can run it on your own device (see
+    [DEVELOPMENT.md](DEVELOPMENT.md)).
   * *Open* uses the system's file picker. *Save* uses the share sheet on iOS (AirDrop, Messages, *Save to Files*) and
     the save dialog on Android (a folder on the device, Google Drive, …).
 
