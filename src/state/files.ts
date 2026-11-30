@@ -188,6 +188,8 @@ export function newGame(settings?: NewGameSettings, opts: { fromConfig?: boolean
   }
   const engine = getEngine();
   engine?.focusGame();
+  // not when the app starts: KataGo has just started, with nothing in its cache
+  if (get().config.game.clear_cache && !opts.fromConfig) engine?.clearCache();
   startGame(new Game(host, engine, { newGame: s, analyzeFast: true }), MODE_PLAY, { newTab: opts.newTab });
 }
 

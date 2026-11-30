@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { t } from "../../core/i18n";
-import { openDialog, requestNewGame, requestSetupPosition, useStore } from "../../state/store";
+import { openDialog, requestNewGame, requestSetupPosition, updateConfig, useStore } from "../../state/store";
 import { Field, Modal } from "./common";
 
 const RULES = ["japanese", "chinese", "korean", "aga", "tromp-taylor", "new zealand", "stone_scoring"];
@@ -16,6 +16,7 @@ export function NewGameDialog() {
   const [komi, setKomi] = useState(String(cfg.komi));
   const [handicap, setHandicap] = useState(String(cfg.handicap));
   const [rules, setRules] = useState(cfg.rules);
+  const [clearCache, setClearCache] = useState(cfg.clear_cache);
   const close = () => openDialog(null);
   const valid =
     /^\d{1,2}(:\d{1,2})?$/.test(size.trim()) &&
@@ -69,6 +70,9 @@ export function NewGameDialog() {
           ))}
         </select>
       </Field>
+      <Field label={t("clear cache")} hint={t("avoids replaying").replace(/\s+/g, " ")}>
+        <input type="checkbox" checked={clearCache} onChange={(e) => setClearCache(e.target.checked)} />
+      </Field>
       {mode === "setupposition" && (
         <>
           <p className="muted">{t("setup position explanation")}</p>
@@ -86,6 +90,7 @@ export function NewGameDialog() {
           disabled={!valid || !setupValid}
           onClick={() => {
             close();
+            if (clearCache !== cfg.clear_cache) updateConfig((c) => void (c.game.clear_cache = clearCache));
             if (mode === "newgame") requestNewGame(settings());
             else requestSetupPosition(settings(), parseInt(setupMove, 10), parseFloat(setupScore));
           }}
