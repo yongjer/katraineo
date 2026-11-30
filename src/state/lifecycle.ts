@@ -4,7 +4,7 @@ import { t, tf } from "../core/i18n";
 import { setLanguage } from "../ui/i18nLoader";
 import { log, set } from "./appState";
 import { isUnreadableConfig, parseSavedConfig } from "./config";
-import { startEngine } from "./engineState";
+import { getEngine, offerEngineRecovery, startEngine } from "./engineState";
 import { newGame, openGamePath } from "./files";
 import { platform } from "./platform";
 import { checkForUpdates, setUpdate } from "./updates";
@@ -31,8 +31,9 @@ export async function init() {
   // the web version, opened with the address of a KataGo server to use
   const linked = platform.linkedEngine?.();
   if (linked) Object.assign(config.engine, { backend: "remote", remote_url: linked });
-  // a phone or tablet cannot run KataGo, only connect to a KataGo server
-  if (platform.isMobile) config.engine.backend = "remote";
+  // a phone, a tablet or a browser cannot run KataGo, only connect to a KataGo server
+  const remoteOnly = !!platform.remoteEngineOnly?.();
+  if (remoteOnly) config.engine.backend = "remote";
   await setLanguage(config.general.lang).catch(() => {});
   if (isUnreadableConfig(saved)) await keepUnreadableConfig();
   set({ config, ready: true, lang: config.general.lang });
@@ -44,8 +45,10 @@ export async function init() {
   newGame(undefined, { fromConfig: true });
   if (pendingPath) await openGamePath(pendingPath);
   else if (autosave?.trim()) set({ dialog: "recovery" });
-  // which server, on a phone or tablet's first start
-  else if (platform.isMobile && !config.engine.remote_url?.trim()) set({ dialog: "settings" });
+  // which server, on the first start of the web version or of the app for phones and tablets
+  else if (remoteOnly && !config.engine.remote_url?.trim()) set({ dialog: "settings" });
+  else if (getEngine()?.state === "dead") set({ dialog: "engine" });
+  offerEngineRecovery();
   void platform.appVersion().then((currentVersion) => setUpdate({ currentVersion }));
   if (config.general.check_for_updates) void checkForUpdates(false);
   void syncFolderWatch();

@@ -9,6 +9,7 @@ vi.mock("../src/state/platform", async (importOriginal) => ({
   platform: {
     isDesktop: false,
     isMobile: true,
+    remoteEngineOnly: () => true,
     loadConfig: async () => fake.config,
     saveConfig: async () => {},
     makeTransport: () => ({

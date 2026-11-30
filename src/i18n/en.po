@@ -2283,3 +2283,42 @@ msgstr "Settings are stored in this browser."
 
 msgid "settings:stored:app"
 msgstr "Settings are stored in this app's own storage."
+
+#. the engine recovery dialog, when KataGo has stopped
+msgid "engine:recovery:title"
+msgstr "KataGo is not running"
+
+msgid "engine:recovery:retry"
+msgstr "Try again"
+
+#. opens the part of ENGINE.md about the problem
+msgid "engine:recovery:help"
+msgstr "Troubleshooting"
+
+msgid "engine:recovery:lines"
+msgstr "What KataGo printed last"
+
+msgid "engine:problem:no-server"
+msgstr "Katraineo needs a KataGo server here: enter its address in the engine settings. On your computer, katago-ws-server.mjs (in the web version's zip) shares its KataGo, and prints the address to use."
+
+msgid "engine:problem:remote"
+msgstr "The KataGo server did not answer. Check that it is still running, that its address and token are right, and that this device can reach it (on the same network, at the address the server prints). A page opened over https can only connect to a wss:// server."
+
+msgid "engine:problem:not-found"
+msgstr "There is no KataGo program where the engine settings say: choose it again there, with Browse…."
+
+msgid "engine:problem:missing-file"
+msgstr "A file KataGo needs, its model or its config, is not where the engine settings say: choose it again there."
+
+msgid "engine:problem:library"
+msgstr "KataGo could not load a library it needs. On Windows, install the latest Microsoft Visual C++ Redistributable. On Linux, install KataGo from your distribution, or use its CPU build. On macOS, install it with Homebrew (brew install katago) and choose it in the engine settings."
+
+msgid "engine:problem:gpu"
+msgstr "KataGo could not use the graphics card (OpenCL, CUDA or Metal). Update the graphics driver, or use KataGo's CPU build, which needs no graphics card but is slower."
+
+msgid "engine:problem:crashed"
+msgstr "KataGo stopped unexpectedly. What it printed last is below, and the KataGo log has all of it. Try again, or change the engine settings: a model too large for this computer, or too many threads, can make it stop."
+
+#. the remote engine address, in the web version
+msgid "engine:remote_url:web"
+msgstr "The address of a KataGo server, such as katago-ws-server.mjs on your computer (see Web version in the README): a browser cannot run KataGo itself. A page opened over https can only connect to a wss:// address."

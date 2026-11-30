@@ -1,6 +1,8 @@
 # KataGo troubleshooting
 
 This page lists common ways in which the provided KataGo fails to work out of the box, and how to resolve these issues.
+When KataGo stops or does not start, Katraineo opens a dialog that says what most likely went wrong, shows the last lines
+KataGo printed, and links to the part of this page about it (*Troubleshooting*).
 If you find your problem is not in here, you can ask on the [Computer Go Community Discord](https://discord.gg/AjTPFpN) (use the #gui channel),
  providing detailed information about your error.
 
@@ -11,6 +13,7 @@ If you find your problem is not in here, you can ask on the [Computer Go Communi
 * [macOS specific help](#Mac)
 * [Windows specific help](#Windows)
 * [Linux specific help](#Linux)
+* [A KataGo server (remote engine)](#Remote)
 
 
 
@@ -59,3 +62,15 @@ The bundled KataGo uses OpenCL. If it fails with a missing DLL, install the late
 The most common KataGo issue relates to incompatible library versions, leading to an "Error 127".
 A good alternative is to go [here](https://github.com/lightvector/KataGo) and compile KataGo yourself,
 or to install it from your distribution, and set the KataGo path to it.
+
+## <a name="Remote"></a> A KataGo server (remote engine)
+
+The web version and the app for phones and tablets cannot run KataGo themselves: they connect to a KataGo server, such
+as `katago-ws-server.mjs` on your computer (see *Web version* in the [README](README.md)). If the server does not answer:
+
+* Check that the server is still running on the computer, and that the address under *General & Engine Settings →
+  Remote engine* is the one it prints, token included.
+* The device must reach the computer: the same network, and no firewall blocking the server's port (8766 by default).
+* A page opened over https, such as the web version on GitHub Pages, can only connect to a `wss://` server: give the
+  server a certificate (`--cert` and `--key`).
+* Katraineo reconnects by itself a few times when a connection drops; *Try again* in the dialog starts over.

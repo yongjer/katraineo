@@ -26,6 +26,7 @@ const DIALOGS: Record<Exclude<DialogKind, null>, ComponentType> = {
   report: later(() => import("./dialogs/ReportDialog"), "ReportDialog"),
   newgame: later(() => import("./dialogs/NewGameDialog"), "NewGameDialog"),
   settings: later(() => import("./dialogs/SettingsDialog"), "SettingsDialog"),
+  engine: later(() => import("./dialogs/EngineDialog"), "EngineDialog"),
   ai: later(() => import("./dialogs/AiSettingsDialog"), "AiSettingsDialog"),
   shortcuts: later(() => import("./dialogs/ShortcutsDialog"), "ShortcutsDialog"),
   batch: later(() => import("./dialogs/BatchDialog"), "BatchDialog"),

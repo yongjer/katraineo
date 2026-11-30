@@ -34,6 +34,7 @@ pub fn run() {
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(engine::EngineState::default())
         .manage(files::PendingOpenFile::new(initial_file));
 
