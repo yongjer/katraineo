@@ -196,6 +196,34 @@ export function cardOf(node: GameNode, source: { name: string; path: string | nu
   };
 }
 
+/** Each position of a game by the id its card has (from positionSgf): what finds the game's cards in a deck. */
+export function cardPositions(root: GameNode): Map<string, GameNode> {
+  return new Map(root.nodesInTree.map((node) => [hashText(positionSgf(node)), node]));
+}
+
+/**
+ * The deck after the game info of a game changed (its players, rules or komi): the cards of its positions, found by
+ * `before` (its cardPositions before the change), take the new game info, and the id that goes with it.
+ */
+export function followGameInfo(deck: Deck, before: Map<string, GameNode>): Deck {
+  const ids = new Set<string>();
+  const cards: DeckCard[] = [];
+  for (const card of deck.cards) {
+    const position = before.get(card.id);
+    let next = card;
+    if (position) {
+      const sgf = positionSgf(position);
+      const name = (p: Player) => position.root.getProperty(p === "B" ? "PB" : "PW", "")!.trim();
+      next = { ...card, id: hashText(sgf), sgf, source: { ...card.source, black: name("B"), white: name("W") } };
+    }
+    // a card the deck has already (by position)
+    if (ids.has(next.id)) continue;
+    ids.add(next.id);
+    cards.push(next);
+  }
+  return { ...deck, cards };
+}
+
 /** The deck with the cards it does not have yet (by position); the cards it has keep their schedule. */
 export function addCards(deck: Deck, cards: DeckCard[]): { deck: Deck; added: number } {
   const known = new Set(deck.cards.map((c) => c.id));

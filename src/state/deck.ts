@@ -12,6 +12,7 @@ import {
   cardOf,
   dueCards,
   findMistakes,
+  followGameInfo,
   problemCards,
   quality,
   readDeck,
@@ -78,6 +79,12 @@ export function setDeckSettings(changes: Partial<DeckSettings>) {
 
 export function removeCard(id: string) {
   return changeDeck((d) => ({ ...d, cards: d.cards.filter((c) => c.id !== id) }));
+}
+
+/** After the game info of a game changed: its cards, found by `positions` (cardPositions before the change), follow. */
+export async function followGameInfoInDeck(positions: Map<string, GameNode>) {
+  const deck = await loadDeck();
+  if (deck.cards.some((card) => positions.has(card.id))) await changeDeck((d) => followGameInfo(d, positions));
 }
 
 /** Add the mistakes of `player` in the main line of a game; how many positions were new. */

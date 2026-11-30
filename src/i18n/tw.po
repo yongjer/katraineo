@@ -2281,3 +2281,27 @@ msgstr "在對弈模式中隱藏 KataGo 的推薦點、對每手的評估、目�
 #. shown in place of KataGo's view while Lock AI hides it
 msgid "lock:hidden"
 msgstr "AI 已鎖住：對局結束後，或在分析模式中，才會顯示 KataGo 的分析。"
+
+#. the Edit game info tab of the New Game dialog: the players
+msgid "gameinfo:black"
+msgstr "黑方"
+
+msgid "gameinfo:white"
+msgstr "白方"
+
+#. placeholders of a player's name and rank
+msgid "gameinfo:name"
+msgstr "名稱"
+
+msgid "gameinfo:rank"
+msgstr "段級"
+
+#. the game's name (the SGF's GN)
+msgid "gameinfo:title"
+msgstr "對局名稱"
+
+msgid "gameinfo:hint"
+msgstr "變更規則或貼目會重新分析整盤棋。"
+
+msgid "gameinfo:reanalyzing"
+msgstr "規則或貼目已變更：正在重新分析整盤棋。"
