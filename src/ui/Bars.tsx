@@ -8,6 +8,7 @@ import type { AnalysisToggles } from "../state/config";
 import {
   aiMoveNow,
   analyzeExtra,
+  canContribute,
   checkForUpdates,
   clearRecentFiles,
   copySgf,
@@ -114,6 +115,7 @@ export function TopBar() {
             <MenuItem label={t("batch:title")} shortcut={key("batch")} onClick={() => openDialog("batch")} />
             <MenuItem label={t("progress:title")} shortcut={key("progress")} onClick={() => openDialog("progress")} />
             <MenuItem label={t("deck:title")} shortcut={key("deck")} onClick={() => openDialog("deck")} />
+            {canContribute() && <MenuItem label={t("menu:distributed")} onClick={() => openDialog("contribute")} />}
             <hr />
             <MenuItem label={t("shortcuts:focus")} shortcut={key("focus")} onClick={cycleFocusMode} />
             <MenuItem label={t("menu:shortcuts")} shortcut={key("shortcuts")} onClick={() => openDialog("shortcuts")} />

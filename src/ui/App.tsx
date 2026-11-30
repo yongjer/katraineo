@@ -20,6 +20,7 @@ import { Dialogs } from "./Dialogs";
 import { Announcer } from "./Announcer";
 import { Graph } from "./Graph";
 import { MoveTree } from "./MoveTree";
+import { ContributeBar } from "./ContributeBar";
 import { QuizBar } from "./QuizBar";
 import { SetupToolbar } from "./SetupToolbar";
 import { TabBar } from "./TabBar";
@@ -81,6 +82,7 @@ export function App() {
       {focusMode < 2 && <TabBar />}
       <main className="main">
         <section className="board-area">
+          <ContributeBar />
           <QuizBar />
           <SetupToolbar />
           <Board />

@@ -2449,3 +2449,132 @@ msgstr "No graphics card, any processor: the slowest, for when Eigen AVX2 does n
 
 msgid "engine:build:download"
 msgstr "Download"
+
+#. contributing to KataGo's distributed training: above the board while it runs
+msgid "contribute:running"
+msgstr "Contributing to KataGo's training"
+
+#. contribute dialog
+msgid "contribute:intro"
+msgstr "KataGo plays training games on this computer and uploads them to katagotraining.org, where they help train KataGo's next networks. You need an account there. The games are shown in a tab of their own while they are played."
+
+#. hint for the password
+msgid "contribute:password:hint"
+msgstr "Kept in the system's keychain, never in the settings file."
+
+#. hint for the password, when the keychain has one
+msgid "contribute:password:saved"
+msgstr "The keychain has the password of this account: leave this empty to use it."
+
+#. checkbox
+msgid "contribute:remember"
+msgstr "Remember the password in the keychain"
+
+#. button: remove the saved password
+msgid "contribute:forget"
+msgstr "Forget"
+
+msgid "contribute:password-forgotten"
+msgstr "The password was removed from the keychain."
+
+msgid "contribute:keychain-failed"
+msgstr "The system's keychain could not be used: {error}"
+
+#. title
+msgid "contribute:games"
+msgstr "Games"
+
+#. description for input
+msgid "contribute:savepath"
+msgstr "Folder for the SGFs"
+
+#. hint for save
+msgid "contribute:savepath:hint"
+msgstr "Save each finished game as SGF, with KataGo's analysis."
+
+#. contribute dialog
+msgid "contribute:engine-note"
+msgstr "The analysis engine stops while KataGo contributes, and starts again when contributing stops."
+
+msgid "contribute:no-username"
+msgstr "Enter your katagotraining.org username."
+
+msgid "contribute:no-password"
+msgstr "Enter your katagotraining.org password."
+
+msgid "contribute:starting"
+msgstr "Starting KataGo…"
+
+msgid "contribute:failed"
+msgstr "Contributing could not start: {error}"
+
+#. the server refused (a wrong password, say), or KataGo stopped on an error
+msgid "contribute:server-error"
+msgstr "Contributing stopped: {error}"
+
+msgid "contribute:crashed"
+msgstr "KataGo stopped contributing unexpectedly (exit status {code}). The KataGo log has more."
+
+msgid "contribute:stopped"
+msgstr "Stopped contributing. Games uploaded: {count}."
+
+#. when the analysis engine would restart while contributing
+msgid "contribute:engine-waits"
+msgstr "The analysis engine starts again when contributing stops."
+
+#. title of the tab of the games KataGo plays
+msgid "contribute:game"
+msgstr "Training game {id}"
+
+#. button: show the tab of the games
+msgid "contribute:watch"
+msgstr "Watch"
+
+#. button
+msgid "contribute:pause"
+msgstr "Pause"
+
+#. button
+msgid "contribute:resume"
+msgstr "Resume"
+
+msgid "contribute:paused"
+msgstr "Paused"
+
+#. button
+msgid "contribute:finish"
+msgstr "Finish and stop"
+
+msgid "contribute:finish:hint"
+msgstr "Stop once the games under way are finished and uploaded (this can take a while)"
+
+msgid "contribute:finishing"
+msgstr "Finishing the games under way, then stopping…"
+
+#. button
+msgid "contribute:stop"
+msgstr "Stop now"
+
+msgid "contribute:stop:hint"
+msgstr "Stop now: the games under way are not uploaded"
+
+msgid "contribute:stopping"
+msgstr "Stopping…"
+
+msgid "contribute:stats"
+msgstr "Uploaded: {uploaded} · {moves} moves/min · {visits} visits/s"
+
+#. the game shown
+msgid "contribute:shown"
+msgstr "Game {id}, move {move}"
+
+msgid "contribute:result"
+msgstr "result {result}"
+
+#. games waiting to be shown
+msgid "contribute:waiting"
+msgstr "{count} more to show"
+
+#. move speed choice
+msgid "contribute:seconds"
+msgstr "{seconds} s/move"

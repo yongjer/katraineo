@@ -40,6 +40,36 @@ export interface UpdateProgress {
   total: number | null;
 }
 
+/** What contributing to KataGo's training needs (src-tauri/src/contribute.rs). */
+export interface ContributeLaunch {
+  /** the KataGo of the engine settings */
+  katago: string;
+  username: string;
+  /** null: the one in the system's keychain */
+  password: string | null;
+  maxGames: number;
+  ownership: boolean;
+}
+
+export interface ContributeHandlers {
+  onStdout(line: string): void;
+  onStderr(line: string): void;
+  onExit(code: number | null): void;
+}
+
+/** KataGo's contribute command, and the katagotraining.org passwords in the system's keychain (the desktop app). */
+export interface ContributeApi {
+  /** Start contributing; KataGo's lines and its end come to `handlers`. Resolves to the command, for the log. */
+  start(launch: ContributeLaunch, handlers: ContributeHandlers): Promise<string[]>;
+  /** pause, resume, or quit once the games under way are finished */
+  send(command: "pause" | "resume" | "quit"): Promise<void>;
+  /** Stop now: KataGo gives up the games under way. */
+  stop(): Promise<void>;
+  passwordSaved(username: string): Promise<boolean>;
+  savePassword(username: string, password: string): Promise<void>;
+  forgetPassword(username: string): Promise<void>;
+}
+
 export interface Platform {
   isDesktop: boolean;
   /**
@@ -137,6 +167,8 @@ export interface Platform {
   checkForUpdate(): Promise<UpdateInfo | null>;
   /** Download, verify and install the update the last check found, then restart. Only returns (by rejecting) on failure. */
   installUpdate(onProgress: (p: UpdateProgress) => void): Promise<void>;
+  /** Contributing to KataGo's distributed training (the desktop app only). */
+  contribute?: ContributeApi;
 }
 
 type Handlers = Parameters<EngineTransport["setHandlers"]>[0];
@@ -212,11 +244,81 @@ class TauriTransport implements EngineTransport {
   }
 }
 
+/** KataGo's contribute command, run by src-tauri/src/contribute.rs. */
+class TauriContribute implements ContributeApi {
+  private handlers: ContributeHandlers | null = null;
+  private generation = 0;
+  private listening: Promise<void> | null = null;
+
+  private listen(): Promise<void> {
+    if (!this.listening) {
+      this.listening = (async () => {
+        const { listen } = await import("@tauri-apps/api/event");
+        type Line = { generation: number; line: string };
+        // Lines of the newest run only: its first lines can come before start() knows its generation.
+        const current = (g: number) => {
+          if (g < this.generation) return false;
+          this.generation = g;
+          return true;
+        };
+        await listen<Line>(
+          "contribute-stdout",
+          (e) => current(e.payload.generation) && this.handlers?.onStdout(e.payload.line),
+        );
+        await listen<Line>(
+          "contribute-stderr",
+          (e) => current(e.payload.generation) && this.handlers?.onStderr(e.payload.line),
+        );
+        await listen<{ generation: number; code: number | null }>(
+          "contribute-exit",
+          (e) => current(e.payload.generation) && this.handlers?.onExit(e.payload.code),
+        );
+      })();
+    }
+    return this.listening;
+  }
+
+  async start(launch: ContributeLaunch, handlers: ContributeHandlers) {
+    await this.listen();
+    this.handlers = handlers;
+    const { invoke } = await import("@tauri-apps/api/core");
+    const result = await invoke<{ generation: number; command: string[] }>("contribute_start", { settings: launch });
+    this.generation = Math.max(this.generation, result.generation);
+    return result.command;
+  }
+
+  async send(command: "pause" | "resume" | "quit") {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("contribute_send", { command });
+  }
+
+  async stop() {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("contribute_stop");
+  }
+
+  async passwordSaved(username: string) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<boolean>("contribute_password_saved", { username });
+  }
+
+  async savePassword(username: string, password: string) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("contribute_save_password", { username, password });
+  }
+
+  async forgetPassword(username: string) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("contribute_forget_password", { username });
+  }
+}
+
 const GAME_FILTERS = [{ name: "Go game records", extensions: ["sgf", "gib", "ngf"] }];
 
 const tauriPlatform: Platform = {
   isDesktop: true,
   isMobile: false,
+  contribute: new TauriContribute(),
   async listModels(extraPaths) {
     const { invoke } = await import("@tauri-apps/api/core");
     return invoke<ModelFile[]>("list_models", { extraPaths });
@@ -770,6 +872,7 @@ const mobilePlatform: Platform = {
   isMobile: true,
   remoteEngineOnly: () => true,
   // KataGo, its models and the app's updates (from the app store) are not this app's business
+  contribute: undefined,
   listModels: browserPlatform.listModels,
   resolveModelEndpoint: browserPlatform.resolveModelEndpoint,
   downloadModel: browserPlatform.downloadModel,

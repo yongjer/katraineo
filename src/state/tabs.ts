@@ -104,10 +104,14 @@ export function stashActiveTab() {
  * before the player setup was changed for the new game, and the engine was told about the game (focusGame) before it
  * was made, so that its analysis comes first.
  */
-export function showGame(game: Game, mode: UiMode, opts: { newTab?: boolean; replace?: boolean } = {}) {
+export function showGame(
+  game: Game,
+  mode: UiMode,
+  opts: { newTab?: boolean; replace?: boolean; players?: GameTab["players"] } = {},
+) {
   const s = get();
   const tabs = s.tabs;
-  const players = structuredClone(s.config.ui.players);
+  const players = structuredClone(opts.players ?? s.config.ui.players);
   const tab: GameTab = { id: nextTabId++, game, dirty: false, mode, players, lastActive: performance.now() };
   leaveActiveGame();
   if (s.game && (opts.replace || (!opts.newTab && activeTabIsEmpty()))) {
@@ -135,6 +139,30 @@ function tooMany(tabs: GameTab[], opened: GameTab): GameTab[] {
   getEngine()?.forgetGame(unused.game.root);
   unused.game.active = false;
   return tabs.filter((t) => t !== unused);
+}
+
+/**
+ * Put `game` in the tab `id` in place of its game, which is dropped (KataGo's training games, src/state/contribute.ts);
+ * shown, when the tab is active. False when there is no such tab.
+ */
+export function replaceTabGame(id: number, game: Game): boolean {
+  const s = get();
+  const tab = s.tabs.find((t) => t.id === id);
+  if (!tab) return false;
+  const old = id === s.activeTab && s.game ? s.game : tab.game;
+  const replaced: GameTab = { ...tab, game, dirty: false };
+  if (id === s.activeTab) leaveActiveGame();
+  old.active = false;
+  getEngine()?.forgetGame(old.root);
+  set({ tabs: s.tabs.map((t) => (t.id === id ? replaced : t)) });
+  if (id === s.activeTab) show(replaced);
+  else game.active = false;
+  return true;
+}
+
+/** Whether the tab `id` has unsaved changes. */
+export function tabIsDirty(id: number): boolean {
+  return currentTabs().find((t) => t.id === id)?.dirty ?? false;
 }
 
 export function switchTab(id: number) {

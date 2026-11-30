@@ -39,7 +39,8 @@ export type DialogKind =
   | "importurl"
   | "batch"
   | "progress"
-  | "deck";
+  | "deck"
+  | "contribute";
 
 export type InfoTab = "info" | "details" | "notes" | "human";
 
@@ -89,6 +90,24 @@ export interface CustomTheme extends ThemeFile {
   source: "folder" | "imported";
   /** the name of its file */
   file: string;
+}
+
+/** Contributing to KataGo's distributed training (src/state/contribute.ts). */
+export interface ContributeStatus {
+  /** KataGo is starting (connecting, downloading a network), playing, paused, or stopping */
+  phase: "starting" | "running" | "paused" | "finishing" | "stopping";
+  /** what KataGo said last, shown until its games come */
+  message: string;
+  /** games uploaded */
+  uploaded: number;
+  movesPerMinute: number;
+  visitsPerSecond: number;
+  /** games left to show, other than the one shown */
+  waiting: number;
+  /** the game shown: its id, the move shown, and its result once KataGo has finished it */
+  shown: { id: string; move: number; result: string | null } | null;
+  /** the tab that shows the games, while it is open */
+  tabId: number | null;
 }
 
 /** What a click on the board does while editing the position (see state/setup.ts). */
@@ -156,6 +175,8 @@ export interface State {
   deck: Deck | null;
   /** The theme files loaded, and the folder they come from on the desktop (src/state/themes.ts). */
   themes: { list: CustomTheme[]; folder: string | null };
+  /** Contributing to KataGo's distributed training, while it runs. */
+  contribute: ContributeStatus | null;
 }
 
 export const useStore = create<State>(() => ({
@@ -186,6 +207,7 @@ export const useStore = create<State>(() => ({
   library: null,
   deck: null,
   themes: { list: [], folder: null },
+  contribute: null,
 }));
 
 export const get = useStore.getState;

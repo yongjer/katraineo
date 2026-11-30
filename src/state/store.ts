@@ -132,3 +132,13 @@ export { aiLocked, analysisHiddenBy, gameIsOver, hiddenMessage } from "./lockAi"
 export { cancelRankEstimate, estimateRanks, rankRunOf, type RankRun } from "./rank";
 export { MAX_TABS, cycleTab, newTab, requestCloseActiveTab, requestCloseTab, switchTab, tabTitle } from "./tabs";
 export { init } from "./lifecycle";
+export {
+  canContribute,
+  finishContributing,
+  forgetPassword,
+  passwordSaved,
+  startContributing,
+  stopContributing,
+  togglePause,
+  watchGames,
+} from "./contribute";

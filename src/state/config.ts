@@ -89,8 +89,27 @@ export interface AppConfig {
     /** the rank to compare moves with, e.g. "5k" (src/core/humanReview.ts) */
     human_rank: string;
   };
+  /**
+   * contributing to KataGo's distributed training (src/state/contribute.ts), with KaTrain's keys; the password is in
+   * the system's keychain, never here
+   */
+  contribute: ContributeSettings;
   /** keyboard shortcuts that differ from the defaults: action id → key combinations (src/ui/shortcuts.ts) */
   shortcuts: Record<string, string[]>;
+}
+
+export interface ContributeSettings {
+  /** the katagotraining.org account */
+  username: string;
+  /** games KataGo plays at once */
+  maxgames: number;
+  /** seconds a move of the game shown stays on screen */
+  movespeed: number;
+  /** KataGo gives the territory of each position (a little slower) */
+  ownership: boolean;
+  /** save the finished games as SGF, in `savepath` */
+  savesgf: boolean;
+  savepath: string;
 }
 
 export function defaultConfig(): AppConfig {
@@ -113,6 +132,7 @@ export function defaultConfig(): AppConfig {
       appearance: { theme: "dark", board: "classic", stones: "classic" },
       human_rank: "5k",
     },
+    contribute: { username: "", maxgames: 6, movespeed: 2, ownership: false, savesgf: false, savepath: "" },
     shortcuts: {},
   };
 }

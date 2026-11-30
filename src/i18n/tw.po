@@ -2380,3 +2380,132 @@ msgstr "不用顯示卡，任何處理器皆可：最慢，用於 Eigen AVX2 無
 
 msgid "engine:build:download"
 msgstr "下載"
+
+#. contributing to KataGo's distributed training: above the board while it runs
+msgid "contribute:running"
+msgstr "正在貢獻 KataGo 訓練"
+
+#. contribute dialog
+msgid "contribute:intro"
+msgstr "KataGo 會在這台電腦上下訓練對局，並上傳到 katagotraining.org，用來訓練 KataGo 的下一代網路。需要先在該網站註冊帳號。對局進行時會顯示在專屬的分頁中。"
+
+#. hint for the password
+msgid "contribute:password:hint"
+msgstr "儲存在系統鑰匙圈，不會寫入設定檔。"
+
+#. hint for the password, when the keychain has one
+msgid "contribute:password:saved"
+msgstr "鑰匙圈已有此帳號的密碼：留空即可使用。"
+
+#. checkbox
+msgid "contribute:remember"
+msgstr "在鑰匙圈記住密碼"
+
+#. button: remove the saved password
+msgid "contribute:forget"
+msgstr "忘記"
+
+msgid "contribute:password-forgotten"
+msgstr "已從鑰匙圈移除密碼。"
+
+msgid "contribute:keychain-failed"
+msgstr "無法使用系統鑰匙圈：{error}"
+
+#. title
+msgid "contribute:games"
+msgstr "對局"
+
+#. description for input
+msgid "contribute:savepath"
+msgstr "SGF 資料夾"
+
+#. hint for save
+msgid "contribute:savepath:hint"
+msgstr "將每局下完的對局連同 KataGo 的分析存成 SGF。"
+
+#. contribute dialog
+msgid "contribute:engine-note"
+msgstr "KataGo 貢獻時會停止分析引擎，停止貢獻後再重新啟動。"
+
+msgid "contribute:no-username"
+msgstr "請輸入 katagotraining.org 的帳號。"
+
+msgid "contribute:no-password"
+msgstr "請輸入 katagotraining.org 的密碼。"
+
+msgid "contribute:starting"
+msgstr "正在啟動 KataGo…"
+
+msgid "contribute:failed"
+msgstr "無法開始貢獻：{error}"
+
+#. the server refused (a wrong password, say), or KataGo stopped on an error
+msgid "contribute:server-error"
+msgstr "已停止貢獻：{error}"
+
+msgid "contribute:crashed"
+msgstr "KataGo 意外停止貢獻（結束代碼 {code}）。詳情請見 KataGo 記錄。"
+
+msgid "contribute:stopped"
+msgstr "已停止貢獻。已上傳對局：{count}。"
+
+#. when the analysis engine would restart while contributing
+msgid "contribute:engine-waits"
+msgstr "停止貢獻後，分析引擎會重新啟動。"
+
+#. title of the tab of the games KataGo plays
+msgid "contribute:game"
+msgstr "訓練對局 {id}"
+
+#. button: show the tab of the games
+msgid "contribute:watch"
+msgstr "觀看"
+
+#. button
+msgid "contribute:pause"
+msgstr "暫停"
+
+#. button
+msgid "contribute:resume"
+msgstr "繼續"
+
+msgid "contribute:paused"
+msgstr "已暫停"
+
+#. button
+msgid "contribute:finish"
+msgstr "下完後停止"
+
+msgid "contribute:finish:hint"
+msgstr "等進行中的對局下完並上傳後再停止（可能需要一段時間）"
+
+msgid "contribute:finishing"
+msgstr "正在下完進行中的對局，之後停止…"
+
+#. button
+msgid "contribute:stop"
+msgstr "立即停止"
+
+msgid "contribute:stop:hint"
+msgstr "立即停止：進行中的對局不會上傳"
+
+msgid "contribute:stopping"
+msgstr "正在停止…"
+
+msgid "contribute:stats"
+msgstr "已上傳：{uploaded} · 每分鐘 {moves} 步 · 每秒 {visits} 走訪"
+
+#. the game shown
+msgid "contribute:shown"
+msgstr "對局 {id}，第 {move} 手"
+
+msgid "contribute:result"
+msgstr "結果 {result}"
+
+#. games waiting to be shown
+msgid "contribute:waiting"
+msgstr "還有 {count} 局待顯示"
+
+#. move speed choice
+msgid "contribute:seconds"
+msgstr "{seconds} 秒/步"
