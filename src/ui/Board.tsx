@@ -21,6 +21,10 @@ import { addPvToTree, analysisHiddenBy, editAt, finishRegionSelect, playAt, useS
 import { announce, pointText } from "./Announcer";
 import { ContextMenu } from "./ContextMenu";
 import { previewPv, shownMoves, usePvPreview, wheelPvDepth } from "./pvPreview";
+
+/** The system asks for less motion: variations are shown whole, not played out. */
+const reducedMotion = () =>
+  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 import { useShortcutLabels } from "./shortcuts";
 import type { AnalysisToggles, AppearanceSettings } from "../state/config";
 import { EVAL_COLORS, THEME, appearanceOf, evalColor, gtpColumn } from "./theme";
@@ -441,7 +445,11 @@ export function Board() {
   const hoverTarget = setupTool ? null : targetAt(boardMenu ? boardMenu.coords : pointer);
   const previewKey = hoverTarget ? pvKey(hoverTarget.coords) : null;
   const previewLength = hoverTarget?.pv.length ?? 0;
-  useEffect(() => previewPv(previewKey, previewLength), [previewKey, previewLength]);
+  const { anim_pv_time: animSeconds, anim_pv_moves: animMoves } = config.general;
+  useEffect(
+    () => previewPv(previewKey, previewLength, reducedMotion() ? null : { seconds: animSeconds, moves: animMoves }),
+    [previewKey, previewLength, animSeconds, animMoves],
+  );
   const depth = usePvPreview((s) => (s.target === previewKey ? s.depth : null));
   const shown = shownMoves(previewLength, depth);
   /** The moves of the variation at a point, as many as are shown. */

@@ -125,6 +125,22 @@ export function SettingsDialog() {
           onChange={(ev) => edit((c) => void (c.general.touch_confirm = ev.target.checked))}
         />
       </Field>
+      <Field label={t("general:anim_pv_moves")}>
+        <NumberInput
+          min={0}
+          step={1}
+          value={draft.general.anim_pv_moves}
+          onValue={(v) => edit((c) => void (c.general.anim_pv_moves = Math.max(0, Math.round(v))))}
+        />
+      </Field>
+      <Field label={t("general:anim_pv_time")}>
+        <NumberInput
+          min={0.05}
+          step={0.1}
+          value={draft.general.anim_pv_time}
+          onValue={(v) => edit((c) => void (c.general.anim_pv_time = Math.max(0.05, v)))}
+        />
+      </Field>
       <Field label={t("general:debug_level")} hint={t("debug:hint")}>
         <select
           value={draft.general.debug_level}
