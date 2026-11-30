@@ -75,7 +75,8 @@ export interface AppConfig {
   ui: {
     play: AnalysisToggles;
     analyze: AnalysisToggles;
-    graph: { score: boolean; winrate: boolean };
+    /** the graph's series: the point loss bars are off unless asked for */
+    graph: { score: boolean; winrate: boolean; pointloss: boolean };
     players: { B: PlayerSetup; W: PlayerSetup };
     appearance: AppearanceSettings;
     /** the rank to compare moves with, e.g. "5k" (src/core/humanReview.ts) */
@@ -97,7 +98,7 @@ export function defaultConfig(): AppConfig {
     ui: {
       play: { ...p.ui_state.play.analysis_controls, human: false },
       analyze: { ...p.ui_state.analyze.analysis_controls, human: false },
-      graph: { score: true, winrate: true },
+      graph: { score: true, winrate: true, pointloss: false },
       players: {
         B: { type: "player:human", strategy: "ai:p:rank", subtype: "game:normal" },
         W: { type: "player:ai", strategy: "ai:p:rank", subtype: "game:normal" },

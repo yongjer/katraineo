@@ -885,6 +885,10 @@ kbd {
   color: var(--winrate);
 }
 
+.legend.pointloss b {
+  color: var(--points-lost);
+}
+
 .graph-range {
   margin-left: auto;
 }
@@ -929,6 +933,39 @@ kbd {
   stroke: #e64d4d;
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
+}
+
+/* point loss bars, coloured by the evaluation of the move (src/ui/graphData.ts) */
+.graph-bar {
+  opacity: 0.85;
+}
+
+.graph-hover {
+  stroke: var(--graph-mid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.graph-plot {
+  position: relative;
+}
+
+.graph-tip {
+  position: absolute;
+  top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+  margin: 0 6px;
+  border-radius: 4px;
+  background: var(--box);
+  border: 1px solid var(--box-light);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .stats {
