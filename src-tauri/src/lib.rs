@@ -75,6 +75,7 @@ pub fn run() {
             files::clear_autosave,
             files::load_data,
             files::save_data,
+            files::list_themes,
             files::fetch_text,
             files::take_pending_open_file,
             files::decode_game_data,

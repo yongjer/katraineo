@@ -89,8 +89,8 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 * **Distributed training:** you cannot contribute to KataGo's distributed training from the app.
 * **KataGo builds:** the settings download only KataGo's CPU (Eigen) build, on Windows and Linux. Choose other builds with
   *Browse…*.
-* **Custom themes:** there are no theme files that change any color or image. Katraineo has built-in UI themes, boards
-  and stones instead.
+* **Custom themes:** theme files change colors and choose among the built-in boards and stones
+  ([THEMES.md](THEMES.md)), but not images: KaTrain's themes with their own board and stone pictures do not carry over.
 * **Translations:** in the nine languages other than English and Traditional Chinese, the text of the features added
   since the port is a machine-assisted draft, until native speakers review it (`npm run i18n:missing` lists what is
   left; see *Translations* in [DEVELOPMENT.md](DEVELOPMENT.md)).
@@ -170,8 +170,8 @@ Why an agent gets further here than in KaTrain's codebase:
     (`libraryEntry` in `src/core/library.ts`), so it is a good starting point for your own tools.
 * **Your data is plain files** that an agent can read to summarize your progress or your weakest positions:
   * `config.json` is in the app's config folder.
-  * The app's data folder holds `library.json` (analyzed games), `deck.json` (the mistake deck), `autosave.sgf` and
-    `models/`.
+  * The app's data folder holds `library.json` (analyzed games), `deck.json` (the mistake deck), `themes.json`
+    (imported theme files), `autosave.sgf`, `models/` and `themes/` (theme files, [THEMES.md](THEMES.md)).
   * Both folders are named `io.github.yongjer.katraineo`:
     * macOS: both are in `~/Library/Application Support/`.
     * Windows: both are in `%APPDATA%`.

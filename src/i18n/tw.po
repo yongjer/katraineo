@@ -2305,3 +2305,33 @@ msgstr "變更規則或貼目會重新分析整盤棋。"
 
 msgid "gameinfo:reanalyzing"
 msgstr "規則或貼目已變更：正在重新分析整盤棋。"
+
+#. theme files (THEMES.md), in Settings → Appearance: the hint under the theme, on the web and on phones
+msgid "theme:files"
+msgstr "匯入主題檔（.json）可變更程式、棋盤和評估的顏色。"
+
+#. the hint on the desktop: {folder} is the themes folder
+msgid "theme:folder"
+msgstr "匯入主題檔（.json），或放進 {folder}：可變更程式、棋盤和評估的顏色。"
+
+#. a theme chosen in the settings whose file is not there (any more)
+msgid "theme:missing"
+msgstr "{name}（找不到）"
+
+msgid "theme:import"
+msgstr "匯入…"
+
+msgid "theme:remove"
+msgstr "移除"
+
+msgid "theme:reload"
+msgstr "重新讀取主題檔"
+
+msgid "theme:failed"
+msgstr "無法讀取主題 {file}：{error}"
+
+msgid "theme:taken"
+msgstr "主題資料夾裡已有名為 {name} 的主題。"
+
+msgid "theme:imported"
+msgstr "已匯入主題 {name}。"

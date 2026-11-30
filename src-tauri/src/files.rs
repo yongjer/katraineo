@@ -332,6 +332,60 @@ pub fn save_data(app: AppHandle, name: String, contents: String) -> Result<(), S
     write_text_file(path.to_string_lossy().into_owned(), contents)
 }
 
+/// A theme file of the themes folder: its contents, or why it could not be read.
+#[derive(serde::Serialize, Debug, PartialEq)]
+pub struct ThemeFile {
+    name: String,
+    contents: Option<String>,
+    error: Option<String>,
+}
+
+/// The themes folder and its theme files.
+#[derive(serde::Serialize)]
+pub struct ThemeFolder {
+    folder: String,
+    files: Vec<ThemeFile>,
+}
+
+/// The largest theme file read: a theme is a few colours.
+const MAX_THEME_FILE: u64 = 256 << 10;
+/// The most theme files read.
+const MAX_THEME_FILES: usize = 100;
+
+/// The theme files (`*.json`) in the `themes` folder of the app data folder, which is made when there is none yet so
+/// that users find where theirs go (src/state/themes.ts).
+#[tauri::command]
+pub fn list_themes(app: AppHandle) -> Result<ThemeFolder, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("themes");
+    fs::create_dir_all(&dir).map_err(|e| format!("Could not make {}: {e}", dir.display()))?;
+    Ok(ThemeFolder { folder: dir.to_string_lossy().into_owned(), files: read_theme_files(&dir)? })
+}
+
+/// The theme files of a folder by name: the first MAX_THEME_FILES, each read if it is not too large.
+fn read_theme_files(dir: &Path) -> Result<Vec<ThemeFile>, String> {
+    let entries = fs::read_dir(dir).map_err(|e| format!("Could not read {}: {e}", dir.display()))?;
+    let mut paths: Vec<PathBuf> = entries
+        .filter_map(|entry| entry.ok().map(|e| e.path()))
+        .filter(|p| p.is_file() && p.extension().is_some_and(|x| x.eq_ignore_ascii_case("json")))
+        .collect();
+    paths.sort();
+    paths.truncate(MAX_THEME_FILES);
+    Ok(paths
+        .into_iter()
+        .map(|path| {
+            let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let read = match fs::metadata(&path) {
+                Ok(m) if m.len() > MAX_THEME_FILE => Err(format!("larger than {} KB", MAX_THEME_FILE >> 10)),
+                _ => fs::read_to_string(&path).map_err(|e| e.to_string()),
+            };
+            match read {
+                Ok(contents) => ThemeFile { name, contents: Some(contents), error: None },
+                Err(error) => ThemeFile { name, contents: None, error: Some(error) },
+            }
+        })
+        .collect())
+}
+
 /// The largest game record "paste a link to an SGF" downloads.
 const MAX_GAME_RECORD: usize = 10 << 20;
 
@@ -386,6 +440,24 @@ mod tests {
         for bad in [".json", "library", "library.sgf", "../library.json", "a/b.json", "a\\b.json", "Library.json", ""] {
             assert!(!is_data_name(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn reads_the_theme_files_of_a_folder() {
+        let dir = folder("themes");
+        fs::create_dir_all(dir.join("sub.json")).unwrap();
+        fs::write(dir.join("b.json"), r#"{"name":"B"}"#).unwrap();
+        fs::write(dir.join("A.JSON"), r#"{"name":"A"}"#).unwrap();
+        fs::write(dir.join("notes.txt"), "not a theme").unwrap();
+        fs::write(dir.join("big.json"), vec![b' '; MAX_THEME_FILE as usize + 1]).unwrap();
+        fs::write(dir.join("bad.json"), [0xff, 0xfe, 0x00]).unwrap();
+        let files = read_theme_files(&dir).unwrap();
+        let names: Vec<&str> = files.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!(names, ["A.JSON", "b.json", "bad.json", "big.json"]);
+        assert_eq!(files[0].contents.as_deref(), Some(r#"{"name":"A"}"#));
+        assert!(files[2].contents.is_none() && files[2].error.is_some());
+        assert_eq!(files[3].error.as_deref(), Some("larger than 256 KB"));
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

@@ -85,6 +85,13 @@ export interface Platform {
   makeTransport(settings: EngineSettings): EngineTransport;
   transportKind(settings: EngineSettings): string;
   openGameFile(): Promise<OpenedFile | null>;
+  /** A text file the user picks, with one of `extensions` (a theme file): its name and contents. */
+  openTextFile(extensions: string[]): Promise<{ name: string; contents: string } | null>;
+  /** The theme files of the themes folder in the app's data folder (the desktop app only). */
+  listThemeFiles?(): Promise<{
+    folder: string;
+    files: { name: string; contents: string | null; error: string | null }[];
+  }>;
   /** Read a game file at a known disk path (recent files, OS file open). */
   readGameFile(path: string): Promise<OpenedFile>;
   /** Consume a game file path passed by the OS before the UI mounted. */
@@ -301,6 +308,18 @@ const tauriPlatform: Platform = {
     const { invoke } = await import("@tauri-apps/api/core");
     const contents = await invoke<string>("read_game_file", { path });
     return { name: path.split(/[\\/]/).pop() ?? path, path, contents };
+  },
+  async openTextFile(extensions) {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const { invoke } = await import("@tauri-apps/api/core");
+    const path = await open({ multiple: false, directory: false, filters: [{ name: "JSON", extensions }] });
+    if (!path || Array.isArray(path)) return null;
+    const contents = await invoke<string>("read_game_file", { path });
+    return { name: path.split(/[\\/]/).pop() ?? path, contents };
+  },
+  async listThemeFiles() {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke("list_themes");
   },
   async takePendingOpenFile() {
     const { invoke } = await import("@tauri-apps/api/core");
@@ -591,6 +610,19 @@ const browserPlatform: Platform = {
       input.click();
     });
   },
+  openTextFile(extensions) {
+    return new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = extensions.map((e) => `.${e}`).join(",");
+      input.onchange = async () => {
+        const file = input.files?.[0];
+        resolve(file ? { name: file.name, contents: await file.text() } : null);
+      };
+      input.oncancel = () => resolve(null);
+      input.click();
+    });
+  },
   async readGameFile() {
     throw new Error("Opening files by path needs the desktop app");
   },
@@ -758,6 +790,12 @@ const mobilePlatform: Platform = {
     const [file] = (await pickDocuments(false)) ?? [];
     return file ? readDocument(file) : null;
   },
+  async openTextFile() {
+    const [file] = (await pickDocuments(false)) ?? [];
+    return file ? { name: file.name, contents: await file.text() } : null;
+  },
+  // the app's data folder is out of the user's reach
+  listThemeFiles: undefined,
   /**
    * The share sheet where there is one (iOS: AirDrop, messages, Save to Files), otherwise the system's save dialog
    * (Android: a folder on the device, Google Drive, …).
