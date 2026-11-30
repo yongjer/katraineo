@@ -2335,3 +2335,48 @@ msgstr "主題資料夾裡已有名為 {name} 的主題。"
 
 msgid "theme:imported"
 msgstr "已匯入主題 {name}。"
+
+#. the KataGo build in the engine settings (Windows and Linux)
+msgid "engine:build"
+msgstr "KataGo 版本"
+
+msgid "engine:build:bundled"
+msgstr "內建（OpenCL）"
+
+msgid "engine:build:cuda"
+msgstr "NVIDIA CUDA"
+
+msgid "engine:build:tensorrt"
+msgstr "NVIDIA TensorRT"
+
+msgid "engine:build:eigenavx2"
+msgstr "CPU（Eigen AVX2）"
+
+msgid "engine:build:eigen"
+msgstr "CPU（Eigen，任何處理器）"
+
+#. a KataGo path that is none of the builds
+msgid "engine:build:custom"
+msgstr "自己的（下方路徑）"
+
+msgid "engine:build:custom:hint"
+msgstr "使用下方路徑的 KataGo。"
+
+#. what each build needs
+msgid "engine:build:needs:bundled"
+msgstr "任何有 OpenCL 驅動程式的顯示卡。NVIDIA 顯示卡改用 CUDA 或 TensorRT 會更快。"
+
+msgid "engine:build:needs:cuda"
+msgstr "NVIDIA 顯示卡，並從 NVIDIA 安裝 CUDA 12.8 與 cuDNN 9.8 以上版本。通常最快。"
+
+msgid "engine:build:needs:tensorrt"
+msgstr "NVIDIA 顯示卡，並從 NVIDIA 安裝 CUDA 12.8 與 TensorRT 10.9。啟動比 CUDA 慢。"
+
+msgid "engine:build:needs:eigenavx2"
+msgstr "不用顯示卡：需支援 AVX2 的處理器（2013 年以後的大多數處理器）。比顯示卡慢很多。"
+
+msgid "engine:build:needs:eigen"
+msgstr "不用顯示卡，任何處理器皆可：最慢，用於 Eigen AVX2 無法啟動時。"
+
+msgid "engine:build:download"
+msgstr "下載"

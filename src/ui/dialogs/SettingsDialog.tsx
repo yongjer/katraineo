@@ -20,6 +20,7 @@ import { BOARD_STYLES, EVAL_COLORS, IS_MAC, STONE_STYLES, UI_THEMES, appearanceO
 import { Field, Modal, NumberInput } from "./common";
 import { customTheme, importTheme, loadThemes, removeTheme } from "../../state/themes";
 import { CpuFallback } from "./CpuFallback";
+import { KatagoBuildField } from "./KatagoBuilds";
 
 export function SettingsDialog() {
   const config = useStore((s) => s.config);
@@ -237,8 +238,11 @@ export function SettingsDialog() {
       )}
       {backend === "local" && (
         <>
+          {platform.isDesktop && !IS_MAC && localEngineDead && (
+            <CpuFallback alert onDownloaded={(path) => edit((c) => void (c.engine.katago = path))} />
+          )}
           {platform.isDesktop && !IS_MAC && (
-            <CpuFallback alert={localEngineDead} onDownloaded={(path) => edit((c) => void (c.engine.katago = path))} />
+            <KatagoBuildField path={e.katago} onPath={(path) => edit((c) => void (c.engine.katago = path))} />
           )}
           <Field label={t("engine:katago")} hint={t("engine:katago:hint")}>
             <span className="input-with-browse">

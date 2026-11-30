@@ -33,6 +33,7 @@ futures-util = "0.3"
 tokio = { version = "1", features = ["fs", "io-util", "time", "sync"] }
 tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
 
 # Phones and tablets have no KataGo of their own (they use a remote one), and get updates from their app store.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]

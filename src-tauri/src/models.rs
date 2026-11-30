@@ -1,4 +1,4 @@
-//! KataGo model files and CPU (Eigen) engine fallback downloads.
+//! KataGo model files, and downloads of KataGo's release builds (CUDA, TensorRT, and the CPU builds).
 
 use std::collections::{BTreeSet, HashMap};
 use std::io;
@@ -37,21 +37,78 @@ struct Progress {
     path: Option<String>,
 }
 
-const KATAGO_EIGEN_VERSION: &str = "v1.18.1";
+/// The KataGo release builds the engine settings can download (src/ui/dialogs/KatagoBuilds.tsx), besides the bundled
+/// one (OpenCL; Metal on macOS): id, release, the build's part of the asset name, and the SHA-256 that GitHub lists for
+/// the Windows and the Linux asset. KataGo releases these for x64 Windows and Linux only. CUDA comes from v1.18.2, a
+/// release of the CUDA backend alone.
+const KATAGO_BUILDS: &[(&str, &str, &str, &str, &str)] = &[
+    (
+        "cuda",
+        "v1.18.2",
+        "cuda12.8-cudnn9.8.0",
+        "69a94227afaaf268634134805b9469f9f482760ee6c986d315d89525de0eefa2",
+        "2cb197fc9bc2050f29112abb5b83cdbad63936cb4605d6e199772aedc9806c02",
+    ),
+    (
+        "tensorrt",
+        "v1.18.1",
+        "trt10.9.0-cuda12.8",
+        "49b7229803b2ccee5205cc9d1f7b1a37790469405324de5e5acaafe7a8a9172a",
+        "dbf9d2929f980f15fcec3be598f052f9c9ae6ac1e1ac33c120e9c4df40facfe6",
+    ),
+    (
+        "eigenavx2",
+        "v1.18.1",
+        "eigenavx2",
+        "0d62ffa41ee04dd89dd1b80fe45e306c837231cb1e2dccb4f5780d0ca7c313db",
+        "33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79",
+    ),
+    (
+        "eigen",
+        "v1.18.1",
+        "eigen",
+        "074485cf150c38aa3bb14ac9f54f2952ffefbceb44673709bbb8a83650bf95d6",
+        "993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811",
+    ),
+];
 
-/// Download URL and executable file name for KataGo's CPU (Eigen) fallback build on `os`.
-pub fn eigen_download_spec(os: &str) -> Option<(&'static str, &'static str)> {
-    match os {
-        "windows" => Some((
-            "https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigen-windows-x64.zip",
-            "katago.exe",
-        )),
-        "linux" => Some((
-            "https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-eigen-linux-x64.zip",
-            "katago",
-        )),
-        _ => None,
-    }
+/// A KataGo build to download: from where, its SHA-256, the executable in it, and the folder of the app data folder it
+/// goes to.
+#[derive(Debug, PartialEq)]
+pub struct KatagoBuild {
+    pub url: String,
+    pub sha256: &'static str,
+    pub exe_name: &'static str,
+    pub dir: String,
+    pub label: String,
+}
+
+/// The build `id` of KataGo for `os` and `arch` (as std::env::consts names them), or None when KataGo has none.
+pub fn katago_build(os: &str, arch: &str, id: &str) -> Option<KatagoBuild> {
+    let (_, version, build, windows, linux) = KATAGO_BUILDS.iter().find(|b| b.0 == id)?;
+    let (os_tag, sha256, exe_name) = match (os, arch) {
+        ("windows", "x86_64") => ("windows", *windows, "katago.exe"),
+        ("linux", "x86_64") => ("linux", *linux, "katago"),
+        _ => return None,
+    };
+    Some(KatagoBuild {
+        url: format!(
+            "https://github.com/lightvector/KataGo/releases/download/{version}/katago-{version}-{build}-{os_tag}-x64.zip"
+        ),
+        sha256,
+        exe_name,
+        dir: format!("katago-{id}"),
+        label: format!("KataGo {version} ({build})"),
+    })
+}
+
+/// The SHA-256 of a file, in lower-case hex.
+fn file_sha256(path: &Path) -> Result<String, String> {
+    use sha2::{Digest, Sha256};
+    let mut file = std::fs::File::open(path).map_err(|e| format!("Could not open {}: {e}", path.display()))?;
+    let mut hasher = Sha256::new();
+    io::copy(&mut file, &mut hasher).map_err(|e| format!("Could not read {}: {e}", path.display()))?;
+    Ok(hasher.finalize().iter().map(|b| format!("{b:02x}")).collect())
 }
 
 /// Where downloaded models go: <app data>/models.
@@ -202,29 +259,51 @@ pub async fn download_model(
     result
 }
 
-/// Download and unpack KataGo's CPU (Eigen) fallback binary for the current OS into `<app data>/katago-eigen`.
+fn this_build(id: &str) -> Result<KatagoBuild, String> {
+    katago_build(std::env::consts::OS, std::env::consts::ARCH, id).ok_or_else(|| {
+        if std::env::consts::OS == "macos" {
+            "KataGo releases no other builds for macOS: the bundled one uses Metal. For a CPU build, install KataGo with `brew install katago` and select `/opt/homebrew/bin/katago`.".into()
+        } else {
+            format!("KataGo releases no {id} build for this computer")
+        }
+    })
+}
+
+/// The executable of KataGo's build `id`, when it has been downloaded.
 #[tauri::command]
-pub async fn download_eigen_katago(app: AppHandle, state: State<'_, Downloads>) -> Result<String, String> {
-    let Some((url, exe_name)) = eigen_download_spec(std::env::consts::OS) else {
-        return Err("No prebuilt CPU (Eigen) KataGo release is available for macOS. Install via `brew install katago` and select `/opt/homebrew/bin/katago`.".into());
-    };
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("katago-eigen");
+pub fn downloaded_katago(app: AppHandle, build: String) -> Result<Option<String>, String> {
+    let spec = this_build(&build)?;
+    let exe = app.path().app_data_dir().map_err(|e| e.to_string())?.join(&spec.dir).join(spec.exe_name);
+    Ok(exe.is_file().then(|| exe.to_string_lossy().into_owned()))
+}
+
+/// Download KataGo's build `id` for this computer, check it against the SHA-256 of its release, and unpack it into
+/// `<app data>/katago-<id>`; the path of its executable.
+#[tauri::command]
+pub async fn download_katago(app: AppHandle, state: State<'_, Downloads>, build: String) -> Result<String, String> {
+    let spec = this_build(&build)?;
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join(&spec.dir);
     std::fs::create_dir_all(&dir).map_err(|e| format!("Could not create {}: {e}", dir.display()))?;
-    let exe_path = dir.join(exe_name);
-    let key = format!("katago-eigen-{KATAGO_EIGEN_VERSION}.zip");
+    let exe_path = dir.join(spec.exe_name);
+    let key = format!("{}.zip", spec.dir);
     let cancel = Arc::new(AtomicBool::new(false));
     {
         let mut active = state.0.lock().map_err(|e| e.to_string())?;
         if active.contains_key(&key) {
-            return Err("KataGo CPU (Eigen) is already downloading".into());
+            return Err(format!("{} is already downloading", spec.label));
         }
         active.insert(key.clone(), cancel.clone());
     }
-    let name = format!("KataGo {KATAGO_EIGEN_VERSION} (CPU / Eigen)");
-    let zip_result = do_download(&app, "katago-download", &name, url, &dir, &key, &cancel).await;
+    let name = spec.label.clone();
+    let zip_result = do_download(&app, "katago-download", &name, &spec.url, &dir, &key, &cancel).await;
     let result = match zip_result {
         Ok(zip_path) => {
-            let unpacked = extract_katago_zip(Path::new(&zip_path), &dir, exe_name);
+            let zip_path = PathBuf::from(zip_path);
+            let unpacked = match file_sha256(&zip_path) {
+                Ok(sum) if sum == spec.sha256 => extract_katago_zip(&zip_path, &dir, spec.exe_name),
+                Ok(_) => Err(format!("The download of {name} is damaged: it is not the file KataGo released")),
+                Err(e) => Err(e),
+            };
             let _ = std::fs::remove_file(&zip_path);
             unpacked.map(|()| exe_path.to_string_lossy().into_owned())
         }
@@ -342,10 +421,49 @@ mod tests {
     use super::*;
 
     #[test]
-    fn resolves_eigen_specs_per_os() {
-        assert_eq!(eigen_download_spec("windows").map(|(_, exe)| exe), Some("katago.exe"));
-        assert_eq!(eigen_download_spec("linux").map(|(_, exe)| exe), Some("katago"));
-        assert_eq!(eigen_download_spec("macos"), None);
+    fn resolves_the_katago_builds_per_os_and_backend() {
+        let cuda = katago_build("linux", "x86_64", "cuda").unwrap();
+        assert_eq!(
+            cuda.url,
+            "https://github.com/lightvector/KataGo/releases/download/v1.18.2/katago-v1.18.2-cuda12.8-cudnn9.8.0-linux-x64.zip"
+        );
+        assert_eq!(cuda.exe_name, "katago");
+        assert_eq!(cuda.dir, "katago-cuda");
+        assert_eq!(cuda.sha256, "2cb197fc9bc2050f29112abb5b83cdbad63936cb4605d6e199772aedc9806c02");
+        let trt = katago_build("windows", "x86_64", "tensorrt").unwrap();
+        assert_eq!(
+            trt.url,
+            "https://github.com/lightvector/KataGo/releases/download/v1.18.1/katago-v1.18.1-trt10.9.0-cuda12.8-windows-x64.zip"
+        );
+        assert_eq!(trt.exe_name, "katago.exe");
+        assert_eq!(trt.label, "KataGo v1.18.1 (trt10.9.0-cuda12.8)");
+        // the CPU fallback keeps its folder
+        let eigen = katago_build("windows", "x86_64", "eigen").unwrap();
+        assert!(eigen.url.ends_with("/v1.18.1/katago-v1.18.1-eigen-windows-x64.zip"));
+        assert_eq!(eigen.dir, "katago-eigen");
+        assert!(katago_build("linux", "x86_64", "eigenavx2").unwrap().url.ends_with("-eigenavx2-linux-x64.zip"));
+        // none for macOS, other processors, or builds there are none of
+        for (os, arch, id) in
+            [("macos", "aarch64", "cuda"), ("linux", "aarch64", "cuda"), ("linux", "x86_64", "opencl")]
+        {
+            assert_eq!(katago_build(os, arch, id), None, "{os} {arch} {id}");
+        }
+        // each a different SHA-256, written as GitHub lists it
+        let mut sums: Vec<&str> = KATAGO_BUILDS.iter().flat_map(|b| [b.3, b.4]).collect();
+        assert!(sums
+            .iter()
+            .all(|s| s.len() == 64 && s.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())));
+        sums.sort_unstable();
+        sums.dedup();
+        assert_eq!(sums.len(), KATAGO_BUILDS.len() * 2);
+    }
+
+    #[test]
+    fn hashes_a_file() {
+        let path = std::env::temp_dir().join(format!("katraineo-sha-{}", std::process::id()));
+        std::fs::write(&path, b"abc").unwrap();
+        assert_eq!(file_sha256(&path).unwrap(), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
