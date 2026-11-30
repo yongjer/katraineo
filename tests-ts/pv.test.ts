@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clampMenuPosition } from "../src/ui/ContextMenu";
 import { previewPv, shownMoves, stepPvDepth, usePvPreview, wheelPvDepth } from "../src/ui/pvPreview";
 import { actionForCombo, resolveBindings } from "../src/ui/shortcuts";
@@ -67,5 +67,74 @@ describe("the previewed variation", () => {
     const b = resolveBindings({});
     expect(actionForCombo(b, ",")?.id).toBe("pv-shorter");
     expect(actionForCombo(b, ".")?.id).toBe("pv-longer");
+  });
+});
+
+describe("the previewed variation, played out", () => {
+  const state = () => usePvPreview.getState();
+  const animation = { seconds: 0.5, moves: 100 };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    previewPv(null, 0);
+  });
+  afterEach(() => {
+    previewPv(null, 0);
+    vi.useRealTimers();
+  });
+
+  it("shows one more move every anim_pv_time seconds, then all of it", () => {
+    previewPv("2:3,3", 4, animation);
+    expect(state().depth).toBe(1);
+    vi.advanceTimersByTime(499);
+    expect(state().depth).toBe(1);
+    vi.advanceTimersByTime(1);
+    expect(state().depth).toBe(2);
+    vi.advanceTimersByTime(500);
+    expect(state().depth).toBe(3);
+    vi.advanceTimersByTime(500);
+    expect(state().depth).toBeNull(); // all four
+    expect(state().animateTo).toBeNull();
+  });
+
+  it("stops at anim_pv_moves moves", () => {
+    previewPv("2:4,4", 10, { seconds: 0.5, moves: 3 });
+    vi.advanceTimersByTime(5000);
+    expect(shownMoves(10, state().depth)).toBe(3);
+    expect(state().animateTo).toBeNull();
+  });
+
+  it("goes on as analysis makes the variation longer", () => {
+    previewPv("2:5,5", 2, animation);
+    previewPv("2:5,5", 5, animation); // the same move, analyzed further
+    vi.advanceTimersByTime(5000);
+    expect(state().depth).toBeNull();
+    expect(state().length).toBe(5);
+  });
+
+  it("is not played out with anim_pv_moves 0, nor with no animation", () => {
+    previewPv("2:6,6", 6, { seconds: 0.5, moves: 0 });
+    expect(state().depth).toBeNull();
+    previewPv("2:7,7", 6, null);
+    expect(state().depth).toBeNull();
+  });
+
+  it("stops when the wheel or , and . take over", () => {
+    previewPv("2:8,8", 8, animation);
+    vi.advanceTimersByTime(1000);
+    expect(state().depth).toBe(3);
+    stepPvDepth(1);
+    expect(state().depth).toBe(4);
+    vi.advanceTimersByTime(5000);
+    expect(state().depth).toBe(4); // no longer played out
+  });
+
+  it("starts again from the first move on another move, and stops when there is none", () => {
+    previewPv("2:9,9", 8, animation);
+    vi.advanceTimersByTime(1500);
+    previewPv("2:10,10", 8, animation);
+    expect(state().depth).toBe(1);
+    previewPv(null, 0);
+    vi.advanceTimersByTime(5000);
+    expect(state()).toMatchObject({ target: null, depth: null, animateTo: null });
   });
 });
