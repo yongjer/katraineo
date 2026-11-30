@@ -24,9 +24,13 @@ If you find your problem is not in here, you can ask on the [Computer Go Communi
 The bundled executables assume you have a compatible graphics card (GPU).
 If you don't, KataGo will fail to start in ways that are difficult for Katraineo to pick up.
 
-You can resolve this by downloading a CPU based KataGo version (named 'Eigen' after the library it uses) from
-[KataGo's release page](https://github.com/lightvector/KataGo/releases), and setting the KataGo path to it under
-*General & Engine Settings* (F8).
+You can resolve this by switching to a CPU based KataGo version (named 'Eigen' after the library it uses): on Windows
+and Linux, choose *CPU (Eigen AVX2)*, or *CPU (Eigen, any processor)* on an older processor, as the *KataGo build* under
+*General & Engine Settings* (F8) and press *Download*. On macOS, install it with `brew install katago` and set the KataGo
+path to it.
+
+With an NVIDIA card, the *NVIDIA CUDA* and *NVIDIA TensorRT* builds there are faster than the bundled OpenCL one, once
+NVIDIA's CUDA and cuDNN (or TensorRT) are installed in the versions the setting names.
 
 Keep in mind that a CPU based engine can be significantly slower, and you may want to set your maximum number of
 visits to a lower number to compensate for this.
