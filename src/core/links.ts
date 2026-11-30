@@ -7,3 +7,5 @@ export const MANUAL_URL = `${REPOSITORY}#readme`;
 export const SUPPORT_URL = `${REPOSITORY}/issues`;
 /** What to do when KataGo does not work (ENGINE.md); a section is `#<anchor>`. */
 export const ENGINE_HELP_URL = `${REPOSITORY}/blob/main/ENGINE.md`;
+/** Signing up for KataGo's distributed training, to contribute (src/state/contribute.ts). */
+export const CONTRIBUTE_SIGNUP_URL = "https://katagotraining.org/accounts/signup/";

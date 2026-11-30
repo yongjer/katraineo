@@ -2411,6 +2411,55 @@ button.primary.small {
   vertical-align: 0;
 }
 
+/* ---------------------------------------------------------------- contributing to KataGo's training */
+.contribute-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 4px 8px;
+  padding: 8px 12px;
+  background: var(--box);
+  border-left: 3px solid var(--winrate);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.contribute-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contribute-summary,
+.contribute-game {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.contribute-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.text-button.danger {
+  color: var(--danger);
+}
+
+.contribute-status {
+  margin: 0 0 8px;
+}
+
+/* prose, broken between words */
+.dialog-note.contribute-note {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
 /* ---------------------------------------------------------------- mistake deck */
 .quiz-bar {
   display: flex;

@@ -32,6 +32,7 @@ const DIALOGS: Record<Exclude<DialogKind, null>, ComponentType> = {
   batch: later(() => import("./dialogs/BatchDialog"), "BatchDialog"),
   progress: later(() => import("./dialogs/ProgressDialog"), "ProgressDialog"),
   deck: later(() => import("./dialogs/DeckDialog"), "DeckDialog"),
+  contribute: later(() => import("./dialogs/ContributeDialog"), "ContributeDialog"),
 };
 
 /** Closes a dialog that could not be shown (its code could not be loaded, say offline) and says why. */

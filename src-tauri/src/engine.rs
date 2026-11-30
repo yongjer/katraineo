@@ -134,6 +134,26 @@ fn default_katago(app: &AppHandle) -> Result<PathBuf, String> {
     })
 }
 
+/// The KataGo executable of the engine settings' `katago` path: the default one when it is empty, and one on PATH when
+/// it is a bare name. Also the KataGo that contributes to KataGo's training (src/contribute.rs).
+#[cfg(desktop)]
+pub fn katago_exe(app: &AppHandle, katago: &str) -> Result<PathBuf, String> {
+    let exe = if katago.trim().is_empty() {
+        default_katago(app)?
+    } else {
+        let p = paths::resolve_resource(app, katago.trim());
+        if p.components().count() == 1 {
+            paths::find_in_path(katago.trim()).unwrap_or(p)
+        } else {
+            p
+        }
+    };
+    if !exe.is_file() {
+        return Err(format!("KataGo executable not found at {}", exe.display()));
+    }
+    Ok(exe)
+}
+
 #[cfg(desktop)]
 fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<(Command, Vec<String>), String> {
     let data_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
@@ -155,19 +175,7 @@ fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<(Command, Vec
         return Ok((cmd, vec![cmdline]));
     }
 
-    let exe = if launch.katago.trim().is_empty() {
-        default_katago(app)?
-    } else {
-        let p = paths::resolve_resource(app, launch.katago.trim());
-        if p.components().count() == 1 {
-            paths::find_in_path(launch.katago.trim()).unwrap_or(p)
-        } else {
-            p
-        }
-    };
-    if !exe.is_file() {
-        return Err(format!("KataGo executable not found at {}", exe.display()));
-    }
+    let exe = katago_exe(app, &launch.katago)?;
     let model = paths::resolve_resource(app, &launch.model);
     if !model.is_file() {
         return Err(format!("KataGo model not found at {}", model.display()));

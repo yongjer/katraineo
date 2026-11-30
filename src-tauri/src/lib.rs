@@ -2,6 +2,8 @@
 // running KataGo, its models, the app's own updates and watching folders are for the desktop only.
 #[cfg(desktop)]
 mod appimage;
+#[cfg(desktop)]
+mod contribute;
 mod engine;
 mod files;
 #[cfg(desktop)]
@@ -51,6 +53,7 @@ pub fn run() {
                     let _ = window.set_focus();
                 }
             }))
+            .manage(contribute::ContributeState::default())
             .manage(models::Downloads::default())
             .manage(updates::PendingUpdate::default())
             .manage(watch::FolderWatch::default());
@@ -82,6 +85,18 @@ pub fn run() {
             #[cfg(mobile)]
             files::write_document,
             #[cfg(desktop)]
+            contribute::contribute_start,
+            #[cfg(desktop)]
+            contribute::contribute_send,
+            #[cfg(desktop)]
+            contribute::contribute_stop,
+            #[cfg(desktop)]
+            contribute::contribute_password_saved,
+            #[cfg(desktop)]
+            contribute::contribute_save_password,
+            #[cfg(desktop)]
+            contribute::contribute_forget_password,
+            #[cfg(desktop)]
             models::list_models,
             #[cfg(desktop)]
             models::resolve_model_endpoint,
@@ -106,7 +121,11 @@ pub fn run() {
         .expect("error while building Katraineo");
 
     app.run(|handle, event| match event {
-        RunEvent::Exit => engine::shutdown(handle),
+        RunEvent::Exit => {
+            engine::shutdown(handle);
+            #[cfg(desktop)]
+            contribute::shutdown(handle);
+        }
         #[cfg(target_os = "macos")]
         RunEvent::Opened { urls } => {
             for url in urls {

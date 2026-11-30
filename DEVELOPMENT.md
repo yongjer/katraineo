@@ -32,6 +32,8 @@ src/core/        Game logic with no UI or Tauri dependencies
   humanReview.ts   what players of a rank would play (KataGo's human-like model) next to KataGo's evaluation,
                    and whether a mistake is typical of the rank or a rare blunder
   rankEstimate.ts  the rank a game was played at: the likelihood of its moves under the human policies of 20k to 9d
+  contribute.ts    contributing to KataGo's training: what KataGo's contribute command prints (a JSON line before each
+                   move it plays, a log line for each game it uploads), the games built from it, and which one is shown
   i18n.ts          gettext lookup + Python-style format strings
 src/state/       the app's state and controller logic, the user config (defaults.json holds the defaults) and the
                  platform layer (the Tauri desktop app, the Tauri app for phones and tablets, or a browser)
@@ -54,6 +56,8 @@ src/state/       the app's state and controller logic, the user config (defaults
   quiz.ts          which open games are positions of the deck, with KataGo's hints hidden until answered
   human.ts         asking KataGo for the human policy of the positions on screen, at the rank to compare with
   rank.ts          estimating the rank the game on screen was played at
+  contribute.ts    contributing to KataGo's training: the analysis engine stopped meanwhile, the games in a tab of
+                   their own, a move every few seconds, the finished ones saved as SGF
   lifecycle.ts     starting the app
   store.ts         gathers all of the above: the UI and the tests import from here
 src/ui/          React components (SVG board, move tree, graph, panels); src/ui/dialogs has the dialogs
@@ -63,7 +67,8 @@ src-tauri/       Rust backend: runs KataGo (local process, custom command, or a 
                  one on phones and tablets)
                  and streams its output as events; reads/writes files with encoding detection; stores the
                  config and the app's data (library.json, deck.json); downloads models; lists folders of game records and
-                 scans a watched folder for new ones (watch.rs)
+                 scans a watched folder for new ones (watch.rs); runs KataGo's contribute command, with the
+                 katagotraining.org password from the system's keychain (contribute.rs)
 resources/       bundled KataGo binaries (Windows, Linux; macOS is built by scripts/build-katago-macos.sh),
                  the default model and the KataGo config
 tests-ts/        unit tests (vitest), golden data generated from the Python implementation, test games

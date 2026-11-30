@@ -78,6 +78,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Getting games in | open, drag and drop, SGF on the clipboard | also OGS game and review links, all the games of OGS accounts, and a watched folder (Fox, Tygem) |
 | SGF markup and setup stones | not drawn, not editable | `TR` `SQ` `CR` `MA` `LB` are drawn; a position editor edits `AB` `AW` `AE` |
 | Unsaved work | lost when the window closes | asks before discarding; recovery snapshot on disk |
+| Contributing to KataGo's training | the password is kept as plain text in the settings, and the app is locked to the games until it restarts | the password is kept in the system's keychain; the games play in a tab of their own, and the other tabs stay open |
 | Keyboard shortcuts | changed by editing a theme file | rebound in the app (*Keyboard Shortcuts*) |
 | Without a mouse | shortcuts only: playing a move needs a click | every control and the board are reached with <kbd>Tab</kbd>; moves are played from the keyboard, and a screen reader hears the moves, KataGo's evaluation and the mistake deck's verdicts |
 | Tablets and phones | — | a web version (PWA) and an Android app (an APK with every release; iOS for the simulator only), that analyze with a desktop's KataGo over the network, or any KataGo server; tap twice to play |
@@ -86,7 +87,6 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 **What you give up, for now:**
 
 * **Older Macs:** Intel Macs and macOS 14 or earlier are not supported. v2.1.0 was the last Intel build.
-* **Distributed training:** you cannot contribute to KataGo's distributed training from the app.
 * **KataGo builds:** the settings download KataGo's CUDA, TensorRT and CPU (Eigen) builds on Windows and Linux, but
   not the AMD ROCm or Intel ONNX ones; choose those with *Browse…*. NVIDIA's CUDA, cuDNN and TensorRT are yours to
   install.
@@ -141,6 +141,7 @@ Why an agent gets further here than in KaTrain's codebase:
 | Talking to KataGo | `src/core/engine.ts` (the client); `src-tauri/src/engine.rs` (the process, a custom command, or a WebSocket) |
 | AIs, reports, the mistake deck, human review | `src/core/ai.ts`, `report.ts`, `deck.ts`, `humanReview.ts` |
 | Analyzing many games, rank estimates, OGS import | `src/core/batch.ts`, `library.ts`, `rankEstimate.ts`, `ogs.ts`; `src/state/library.ts` |
+| Contributing to KataGo's training | `src/core/contribute.ts` (KataGo's output, the games); `src/state/contribute.ts`; `src-tauri/src/contribute.rs` (the process, the keychain) |
 | App state and actions | `src/state/`. The UI and the tests import all of it from `src/state/store.ts` |
 | Components and styles | `src/ui/`, `src/ui/dialogs/`, `src/ui/styles.css` |
 | Keyboard shortcuts | `src/ui/shortcuts.ts` |
@@ -276,6 +277,18 @@ Katraineo speaks KataGo's **analysis engine** JSON protocol (not GTP). If KataGo
 server goes away, a dialog says what most likely went wrong (a missing program, file or library, a graphics card KataGo
 cannot use, a server that does not answer), shows the last lines KataGo printed, and offers *Try again*, the engine
 settings and the part of [ENGINE.md](ENGINE.md) about it. On Windows and Linux it also offers KataGo's CPU build.
+
+### Contributing to KataGo's training
+
+*Distributed Self-play Training* (desktop app) runs KataGo's `contribute` command for
+[KataGo's distributed training](https://katagotraining.org/): KataGo plays training games on your computer and uploads
+them to katagotraining.org, where they train KataGo's next networks. Enter your katagotraining.org account (the
+password is kept in the system's keychain: Keychain on macOS, Credential Manager on Windows, the Secret Service on
+Linux, never in the settings file) and how many games KataGo plays at once. The games come up in a tab of their own, a
+move every few seconds (the speed is chosen above the board), with KataGo's analysis of each position; the finished
+ones can be saved as SGF to a folder. Pause, *Finish and stop* (once the games under way are uploaded) and *Stop now*
+are above the board. The analysis engine stops while KataGo contributes, and starts again when contributing stops;
+closing the app stops contributing.
 
 ## <a name="ai"></a> Play & Train Against AI
 

@@ -36,6 +36,8 @@ export function offerEngineRecovery() {
 
 let transportKind = "";
 export async function startEngine() {
+  // KataGo contributes to its training meanwhile (src/state/contribute.ts), and starts the engine when it stops
+  if (get().contribute) return log("The analysis engine starts again once contributing stops", "info");
   const cfg = get().config;
   const kind = platform.transportKind(cfg.engine);
   if (!engine) {
@@ -60,6 +62,7 @@ export async function startEngine() {
 
 /** Restart KataGo with the current settings, then analyze what the old engine left unanalyzed. */
 export async function restartEngine() {
+  if (get().contribute) return setStatus(t("contribute:engine-waits"), "info");
   setStatus(t("restarting engine"), "info");
   await startEngine();
   const game = get().game;

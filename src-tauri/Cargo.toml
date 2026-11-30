@@ -40,6 +40,9 @@ sha2 = "0.10"
 tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-updater = "2"
+# the katagotraining.org password of the contribute mode, in the system's keychain (Keychain, Credential Manager,
+# the Secret Service)
+keyring = { version = "3.6", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 
 # Writes to the content:// (Android) and security-scoped (iOS) files that the system save dialog hands out.
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
