@@ -1246,6 +1246,16 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
+}
+
+.download-inline progress {
+  min-width: 0;
+}
+
+/* a field's input shrinks with a narrow dialog rather than run past its edge */
+.field-input {
+  min-width: 0;
 }
 
 /* the engine recovery dialog (src/ui/dialogs/EngineDialog.tsx) */

@@ -57,7 +57,10 @@ export interface Platform {
   cancelModelDownload(url: string): Promise<void>;
   onDownloadProgress(cb: (p: DownloadProgress) => void): Promise<() => void>;
   /** Download and unpack KataGo's CPU (Eigen) fallback binary (Windows/Linux). */
-  downloadEigenKatago(): Promise<string>;
+  /** Download KataGo's release build `build` ("cuda", "tensorrt", "eigenavx2", "eigen"); the path of its executable. */
+  downloadKatago(build: string): Promise<string>;
+  /** The executable of KataGo's release build `build`, when it has been downloaded. */
+  downloadedKatago(build: string): Promise<string | null>;
   onKatagoDownloadProgress(cb: (p: DownloadProgress) => void): Promise<() => void>;
   /** Open a native file picker and return the chosen path, or null if cancelled. */
   pickFile(opts?: { title?: string; filterName?: string; extensions?: string[] }): Promise<string | null>;
@@ -234,9 +237,13 @@ const tauriPlatform: Platform = {
     const { listen } = await import("@tauri-apps/api/event");
     return listen<DownloadProgress>("model-download", (e) => cb(e.payload));
   },
-  async downloadEigenKatago() {
+  async downloadKatago(build) {
     const { invoke } = await import("@tauri-apps/api/core");
-    return invoke<string>("download_eigen_katago");
+    return invoke<string>("download_katago", { build });
+  },
+  async downloadedKatago(build) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<string | null>("downloaded_katago", { build });
   },
   async onKatagoDownloadProgress(cb) {
     const { listen } = await import("@tauri-apps/api/event");
@@ -531,8 +538,11 @@ const browserPlatform: Platform = {
   async onDownloadProgress() {
     return () => {};
   },
-  async downloadEigenKatago() {
+  async downloadKatago() {
     throw new Error("KataGo downloads need the desktop app");
+  },
+  async downloadedKatago() {
+    return null;
   },
   async onKatagoDownloadProgress() {
     return () => {};
@@ -765,7 +775,8 @@ const mobilePlatform: Platform = {
   downloadModel: browserPlatform.downloadModel,
   cancelModelDownload: browserPlatform.cancelModelDownload,
   onDownloadProgress: browserPlatform.onDownloadProgress,
-  downloadEigenKatago: browserPlatform.downloadEigenKatago,
+  downloadKatago: browserPlatform.downloadKatago,
+  downloadedKatago: browserPlatform.downloadedKatago,
   onKatagoDownloadProgress: browserPlatform.onKatagoDownloadProgress,
   checkForUpdate: browserPlatform.checkForUpdate,
   installUpdate: browserPlatform.installUpdate,

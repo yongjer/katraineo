@@ -22,7 +22,7 @@ export function CpuFallback({ alert, onDownloaded }: { alert: boolean; onDownloa
     setError(null);
     setProgress({ name: "KataGo (CPU)", received: 0, total: null, done: false, error: null, path: null });
     try {
-      const path = await platform.downloadEigenKatago();
+      const path = await platform.downloadKatago("eigen");
       setProgress(null);
       onDownloaded(path);
     } catch (err) {

@@ -90,7 +90,9 @@ pub fn run() {
             #[cfg(desktop)]
             models::cancel_model_download,
             #[cfg(desktop)]
-            models::download_eigen_katago,
+            models::download_katago,
+            #[cfg(desktop)]
+            models::downloaded_katago,
             #[cfg(desktop)]
             updates::update_check,
             #[cfg(desktop)]

@@ -87,8 +87,9 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 
 * **Older Macs:** Intel Macs and macOS 14 or earlier are not supported. v2.1.0 was the last Intel build.
 * **Distributed training:** you cannot contribute to KataGo's distributed training from the app.
-* **KataGo builds:** the settings download only KataGo's CPU (Eigen) build, on Windows and Linux. Choose other builds with
-  *Browse…*.
+* **KataGo builds:** the settings download KataGo's CUDA, TensorRT and CPU (Eigen) builds on Windows and Linux, but
+  not the AMD ROCm or Intel ONNX ones; choose those with *Browse…*. NVIDIA's CUDA, cuDNN and TensorRT are yours to
+  install.
 * **Custom themes:** theme files change colors and choose among the built-in boards and stones
   ([THEMES.md](THEMES.md)), but not images: KaTrain's themes with their own board and stone pictures do not carry over.
 * **Translations:** in the nine languages other than English and Traditional Chinese, the text of the features added
@@ -260,9 +261,12 @@ Open *General & Engine Settings* (<kbd>F8</kbd>) to pick your engine backend:
 * **Local engine**: Select a custom KataGo executable or config file with the native *Browse…* picker, or open
   *Download Models* to fetch the human-like model, medium/large transformer models (`b10c512`, `b11c768`), and the
   latest/strongest distributed models from `katagotraining.org`.
-  * **No compatible GPU?** On Windows and Linux, click *Download CPU (Eigen) KataGo* in the Local engine tab to install
-    and switch to KataGo's CPU build automatically.
-  * For specialized accelerators (NVIDIA CUDA / TensorRT, AMD ROCm, Intel ONNX / DirectML), download a build from
+  * **KataGo build** (Windows and Linux): keep the bundled OpenCL build, or download one of KataGo's own: *NVIDIA CUDA*
+    (needs CUDA 12.8 and cuDNN 9.8 or later from NVIDIA; usually the fastest), *NVIDIA TensorRT* (CUDA 12.8 and
+    TensorRT 10.9), or a CPU build for a computer without a graphics card KataGo can use (*Eigen AVX2*, or *Eigen* for
+    any processor). Katraineo checks the download against KataGo's release, unpacks it in its data folder and switches
+    to it; switching back to the bundled build, or to a build downloaded before, needs no download.
+  * For other accelerators (AMD ROCm, Intel ONNX / DirectML), download a build from
     [KataGo releases](https://github.com/lightvector/KataGo/releases) and select it with *Browse…*.
 * **Remote engine**: Enter a `ws://` or `wss://` URL to a remote KataGo analysis WebSocket server. Katraineo
   automatically reconnects on disconnects and resumes pending queries.
@@ -445,8 +449,8 @@ A screen reader is told, as it happens:
 * **Analysis feels slow — how can I speed it up?**
   * Lower *Maximum visits* or *Maximum time* under *General & Engine Settings* (<kbd>F8</kbd>).
 * **KataGo crashes with out-of-memory or GPU errors — what should I do?**
-  * On Windows and Linux, click *Download CPU (Eigen) KataGo* under *General & Engine Settings* (<kbd>F8</kbd>) to run
-    without a GPU, or lower `nnMaxBatchSize` in your KataGo config file.
+  * On Windows and Linux, choose a CPU build as the *KataGo build* under *General & Engine Settings* (<kbd>F8</kbd>) to
+    run without a GPU, or lower `nnMaxBatchSize` in your KataGo config file.
   * Check *KataGo log* in the main menu for exact engine diagnostics, and see [ENGINE.md](ENGINE.md).
 * **Can I keep using KaTrain next to Katraineo?**
   * Yes. They are separate apps with separate settings, and both read and write the same SGF files.

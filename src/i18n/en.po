@@ -2404,3 +2404,48 @@ msgstr "A theme in the themes folder is named {name} already."
 
 msgid "theme:imported"
 msgstr "Imported the theme {name}."
+
+#. the KataGo build in the engine settings (Windows and Linux)
+msgid "engine:build"
+msgstr "KataGo build"
+
+msgid "engine:build:bundled"
+msgstr "Bundled (OpenCL)"
+
+msgid "engine:build:cuda"
+msgstr "NVIDIA CUDA"
+
+msgid "engine:build:tensorrt"
+msgstr "NVIDIA TensorRT"
+
+msgid "engine:build:eigenavx2"
+msgstr "CPU (Eigen AVX2)"
+
+msgid "engine:build:eigen"
+msgstr "CPU (Eigen, any processor)"
+
+#. a KataGo path that is none of the builds
+msgid "engine:build:custom"
+msgstr "Your own (the path below)"
+
+msgid "engine:build:custom:hint"
+msgstr "The KataGo at the path below."
+
+#. what each build needs
+msgid "engine:build:needs:bundled"
+msgstr "Any graphics card with OpenCL drivers. On an NVIDIA card, CUDA or TensorRT is faster."
+
+msgid "engine:build:needs:cuda"
+msgstr "An NVIDIA graphics card, with CUDA 12.8 and cuDNN 9.8 or later installed from NVIDIA. Usually the fastest."
+
+msgid "engine:build:needs:tensorrt"
+msgstr "An NVIDIA graphics card, with CUDA 12.8 and TensorRT 10.9 installed from NVIDIA. Starts slower than CUDA."
+
+msgid "engine:build:needs:eigenavx2"
+msgstr "No graphics card: a processor with AVX2 (most made since 2013). Much slower than a graphics card."
+
+msgid "engine:build:needs:eigen"
+msgstr "No graphics card, any processor: the slowest, for when Eigen AVX2 does not start."
+
+msgid "engine:build:download"
+msgstr "Download"
