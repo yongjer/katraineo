@@ -55,7 +55,8 @@ export interface EngineTransport {
   }): void;
 }
 
-export type LogLevel = "error" | "stderr" | "info" | "debug";
+/** "debug": the queries sent to KataGo and what became of them; "trace": also KataGo's answers (debug level 2). */
+export type LogLevel = "error" | "stderr" | "info" | "debug" | "trace";
 export type Logger = (message: string, level: LogLevel) => void;
 
 type AnalysisCallback = (result: KataGoResponse, partial: boolean) => void;
@@ -557,6 +558,7 @@ export class KataGoEngine {
       this.log(`Unexpected exception ${e} while processing KataGo output ${line}`, "error");
       return;
     }
+    this.log(`KataGo: ${line.length > 2000 ? `${line.slice(0, 2000)}…` : line}`, "trace");
     if (this.state === "starting") this.state = "ready";
     this.reconnectAttempts = 0; // the connection works
     if (!("id" in analysis)) {

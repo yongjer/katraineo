@@ -181,7 +181,9 @@ export const set = useStore.setState;
 // ---------------------------------------------------------------- logging & refresh
 export function log(message: string, level: LogLevel = "info") {
   if (level === "error") console.error(message);
-  if (level === "debug" && get().config.general.debug_level < 1) return;
+  // the debug level: 0 keeps neither, 1 the queries sent to KataGo, 2 also KataGo's answers
+  const debugLevel = get().config.general.debug_level;
+  if ((level === "debug" && debugLevel < 1) || (level === "trace" && debugLevel < 2)) return;
   set((s) => ({ logs: [...s.logs.slice(-499), { message, level }] }));
 }
 

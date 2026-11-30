@@ -1298,6 +1298,12 @@ button.primary:disabled {
   color: var(--muted);
 }
 
+.log-debug,
+.log-trace {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
 @media (max-width: 1100px) {
   .toggle kbd {
     display: none;

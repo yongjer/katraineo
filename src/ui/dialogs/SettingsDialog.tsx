@@ -125,6 +125,18 @@ export function SettingsDialog() {
           onChange={(ev) => edit((c) => void (c.general.touch_confirm = ev.target.checked))}
         />
       </Field>
+      <Field label={t("general:debug_level")} hint={t("debug:hint")}>
+        <select
+          value={draft.general.debug_level}
+          onChange={(ev) => edit((c) => void (c.general.debug_level = Number(ev.target.value)))}
+        >
+          {[0, 1, 2].map((level) => (
+            <option key={level} value={level}>
+              {t(`debug:${level}`)}
+            </option>
+          ))}
+        </select>
+      </Field>
       {platform.isDesktop && (
         <Field label={t("check for updates")}>
           <input
