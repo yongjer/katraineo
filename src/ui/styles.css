@@ -944,6 +944,14 @@ kbd {
   min-width: 0;
 }
 
+/* Lock AI hides the graph and the stats (src/state/lockAi.ts) */
+.graph.locked,
+.stats.locked {
+  display: block;
+  font-size: 12px;
+  padding: 10px 12px;
+}
+
 .stat-label {
   font-size: 11px;
   color: var(--muted);

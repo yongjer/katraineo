@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { t } from "../core/i18n";
-import { goTo, updateConfig, useStore } from "../state/store";
+import { aiLocked, goTo, updateConfig, useStore } from "../state/store";
 
 const W = 1000;
 const H = 300;
@@ -11,6 +11,7 @@ export function Graph() {
   const game = useStore((s) => s.game);
   const tick = useStore((s) => s.tick);
   const show = useStore((s) => s.config.ui.graph);
+  const locked = useStore(aiLocked);
   const ref = useRef<SVGSVGElement>(null);
 
   const data = useMemo(() => {
@@ -43,6 +44,12 @@ export function Graph() {
   }, [game, tick]);
 
   if (!game || !data) return null;
+  if (locked)
+    return (
+      <div className="graph panel locked">
+        <span className="muted">{t("lock:hidden")}</span>
+      </div>
+    );
   const { nodes, scorePath, winratePath, scoreRange, current, x } = data;
   const cn = game.currentNode;
 

@@ -13,7 +13,8 @@ import {
   copySgf,
   cycleFocusMode,
   pasteSgf,
-  quizHidesAnalysis,
+  analysisHiddenBy,
+  hiddenMessage,
   selfplayToEnd,
   toggleInsertMode,
   toggleSetup,
@@ -59,7 +60,8 @@ function oneLine(s: string) {
 export function TopBar() {
   const mode = useStore((s) => s.mode);
   const toggles = useStore((s) => s.config.ui[s.mode]);
-  const hidden = useStore((s) => quizHidesAnalysis(s.game));
+  const hiddenBy = useStore(analysisHiddenBy);
+  const hidden = !!hiddenBy;
   const recentFiles = useStore((s) => s.config.general.recent_files);
   const [menuOpen, setMenuOpen] = useState(false);
   const [extraOpen, setExtraOpen] = useState(false);
@@ -147,7 +149,7 @@ export function TopBar() {
             className={`toggle ${toggles[toggle] && !hidden ? "on" : ""}`}
             onClick={() => toggleControl(toggle)}
             disabled={hidden}
-            title={hidden ? t("deck:hidden") : `${oneLine(t(label))}${keyHint(key(action))}`}
+            title={hiddenBy ? t(hiddenMessage(hiddenBy)) : `${oneLine(t(label))}${keyHint(key(action))}`}
           >
             <span className="check">{toggles[toggle] && !hidden ? "●" : "○"}</span>
             {oneLine(t(label))}

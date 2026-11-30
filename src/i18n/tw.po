@@ -2270,3 +2270,14 @@ msgstr "送給 KataGo 的查詢"
 
 msgid "debug:2"
 msgstr "查詢和 KataGo 的回覆"
+
+#. a teaching setting (trainer/lock_ai)
+msgid "lock:ai"
+msgstr "對弈時鎖住 AI"
+
+msgid "lock:ai:hint"
+msgstr "在對弈模式中隱藏 KataGo 的推薦點、對每手的評估、目數、勝率和圖表，直到對局結束。分析模式則一直會顯示。"
+
+#. shown in place of KataGo's view while Lock AI hides it
+msgid "lock:hidden"
+msgstr "AI 已鎖住：對局結束後，或在分析模式中，才會顯示 KataGo 的分析。"

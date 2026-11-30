@@ -17,7 +17,7 @@ import { humanProfile, topHumanMoves } from "../core/humanReview";
 import { t, tf } from "../core/i18n";
 import { Move, type Coords } from "../core/move";
 import { formatVisits, varToGrid } from "../core/utils";
-import { addPvToTree, editAt, finishRegionSelect, playAt, quizHidesAnalysis, useStore } from "../state/store";
+import { addPvToTree, analysisHiddenBy, editAt, finishRegionSelect, playAt, useStore } from "../state/store";
 import { announce, pointText } from "./Announcer";
 import { ContextMenu } from "./ContextMenu";
 import { previewPv, shownMoves, usePvPreview, wheelPvDepth } from "./pvPreview";
@@ -85,8 +85,9 @@ export function Board() {
   const closeBoardMenu = useCallback(() => setBoardMenu(null), []);
   const key = useShortcutLabels();
 
-  // a position of the mistake deck shows none of KataGo's hints until a move is played and judged
-  const hideAnalysis = useStore((s) => quizHidesAnalysis(s.game));
+  // a position of the mistake deck shows none of KataGo's hints until a move is played and judged, and Lock AI none
+  // until the game is over
+  const hideAnalysis = useStore((s) => !!analysisHiddenBy(s));
   const toggles = hideAnalysis ? NO_TOGGLES : config.ui[mode];
   const trainer = config.trainer;
   const humanRank = config.ui.human_rank;

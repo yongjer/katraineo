@@ -279,6 +279,10 @@ settings and the part of [ENGINE.md](ENGINE.md) about it. On Windows and Linux i
 * In **Teaching** mode, Katraineo evaluates each move and automatically undoes major blunders so you can retry with
   immediate territory-loss feedback.
 * Against AI, *Undo* reverts both the AI's reply and your last move.
+* **Lock AI while playing** (in the teaching settings) hides KataGo's top moves, its evaluation of the moves, the score,
+  the win rate and the graph in Play mode until the game is over, so you play on your own judgment; Analysis mode, and
+  the end of the game, show it all. Starting a new game with *Clear cache* (in *New Game*) keeps the AI from replaying
+  the last game.
 * In Play mode, configure main time, byo-yomi, and minimum thinking time under *Timer Settings* (<kbd>F5</kbd>).
 
 ### Instant feedback dots
