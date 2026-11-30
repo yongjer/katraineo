@@ -44,7 +44,16 @@ export interface AppearanceSettings {
 export interface AppConfig {
   engine: EngineSettings;
   timer: TimerSettings;
-  game: { size: string; komi: number; handicap: number; rules: string; setup_move: number; setup_advantage: number };
+  game: {
+    size: string;
+    komi: number;
+    handicap: number;
+    rules: string;
+    /** clear KataGo's cache when a new game starts, so that the AI does not replay the last game */
+    clear_cache: boolean;
+    setup_move: number;
+    setup_advantage: number;
+  };
   trainer: TrainerSettings & { show_move_numbers: boolean; lock_ai: boolean };
   ai: Record<string, AiSettings>;
   general: {

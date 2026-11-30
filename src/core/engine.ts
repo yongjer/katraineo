@@ -294,6 +294,17 @@ export class KataGoEngine {
     this.stopPondering();
   }
 
+  /**
+   * Forget the positions KataGo has analyzed (its neural network cache), so that the AI does not play the last game
+   * again move for move. A KataGo server clears it for all its users.
+   */
+  clearCache() {
+    if (!this.isAlive) return;
+    const payload = JSON.stringify({ id: `CLEAR_CACHE:${++this.queryCounter}`, action: "clear_cache" });
+    this.log(`Clearing the cache: ${payload}`, "debug");
+    this.transport.send(payload).catch((e) => this.log(`Exception in writing to katago: ${e}`, "error"));
+  }
+
   /** Drop the queries of a game that is closed or replaced (its root node). */
   forgetGame(root: GameNode) {
     // oxlint-disable-next-line unicorn/no-useless-spread -- terminating a query removes it from the map
@@ -565,6 +576,7 @@ export class KataGoEngine {
       this.log(`Error without ID ${line} received from KataGo`, "error");
       return;
     }
+    if (analysis.action === "clear_cache") return this.log("KataGo cleared its cache", "debug");
     const queryId = analysis.id;
     const query = this.queries.get(queryId);
     if (!query) {
