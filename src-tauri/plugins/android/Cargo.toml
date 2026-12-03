@@ -1,13 +1,13 @@
 [package]
-name = "tauri-plugin-katraineo-share"
+name = "tauri-plugin-katraineo-android"
 version = "0.1.0"
-description = "Shares a file with another app, through Android's share sheet"
+description = "What the Android app needs from Android itself: the share sheet, and room for the system bars"
 authors = ["KaTrain contributors"]
 license = "MIT"
 edition = "2021"
 rust-version = "1.77.2"
 publish = false
-links = "tauri-plugin-katraineo-share"
+links = "tauri-plugin-katraineo-android"
 
 [build-dependencies]
 tauri-plugin = { version = "2", features = ["build"] }

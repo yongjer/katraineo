@@ -2280,7 +2280,7 @@ dependencies = [
  "tauri-plugin-clipboard-manager",
  "tauri-plugin-dialog",
  "tauri-plugin-fs",
- "tauri-plugin-katraineo-share",
+ "tauri-plugin-katraineo-android",
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
@@ -4624,7 +4624,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tauri-plugin-katraineo-share"
+name = "tauri-plugin-katraineo-android"
 version = "0.1.0"
 dependencies = [
  "serde",

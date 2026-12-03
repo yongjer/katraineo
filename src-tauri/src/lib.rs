@@ -63,7 +63,7 @@ pub fn run() {
     }
     #[cfg(target_os = "android")]
     {
-        builder = builder.plugin(tauri_plugin_katraineo_share::init());
+        builder = builder.plugin(tauri_plugin_katraineo_android::init());
     }
 
     let app = builder

@@ -104,6 +104,7 @@ async function step(name, run) {
     keep(`${file}-failed`);
     throw e;
   }
+  await sleep(2000); // the page has it before the screen does
   keep(file);
 }
 
@@ -136,6 +137,13 @@ await step("open a game record", async () => {
   start("-a", "android.intent.action.VIEW", "-d", uri, "-t", "application/x-go-sgf");
   await until("the game", async () => (await text()).includes("Downloaded"), 180_000);
   if (!(await text()).includes("李")) throw new Error("the game record was not read as UTF-8");
+});
+
+await step("stay clear of the system bars", async () => {
+  const [available, used] = await page("[screen.height, innerHeight]");
+  console.log(`  ${used} of ${available} px for the page`);
+  // the status bar has at least 24 px
+  if (used > available - 24) throw new Error("the page is behind the status bar");
 });
 
 await step("open a file of an unknown type", async () => {

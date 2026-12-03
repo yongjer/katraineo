@@ -460,6 +460,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # What Gradle downloads, from the last build of main: Maven Central at times answers a runner 429 Too Many Requests,
+      # and keeps doing so when the build tries again
+      - name: Restore what Gradle downloaded before
+        if: matrix.platform == 'android'
+        id: gradle
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json', 'src-tauri/Cargo.lock', 'src-tauri/plugins/android/android/build.gradle.kts') }}
+          restore-keys: gradle-
       # A debug APK, or for a release (and a preview of one) an optimized one: the debug build's Rust library is ten
       # times the size.
       - name: Build the Android app
@@ -472,13 +484,21 @@ jobs:
           npx tauri android init --ci
           flags=(--ci --apk --target aarch64 x86_64)
           if [ "$PROFILE" = debug ]; then flags+=(--debug); fi
-          # Gradle fetches its plugins from Maven Central, which at times answers 429 Too Many Requests: try again
+          # (the 429 above)
           for attempt in 1 2 3; do
             npx tauri android build "${flags[@]}" && break
             if [ "$attempt" = 3 ]; then exit 1; fi
             echo "::warning::The Android build failed (attempt $attempt), trying again in a minute"
             sleep 60
           done
+      - name: Keep what Gradle downloaded
+        if: matrix.platform == 'android' && github.ref == 'refs/heads/main' && steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
       # Android installs only signed apps. The release APK is signed with a key made for this run, as the debug APK is
       # with the runner's debug key: so a new version installs only after the old one is uninstalled.
       - name: Sign the Android app
