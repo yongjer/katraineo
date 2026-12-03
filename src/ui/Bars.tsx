@@ -273,24 +273,29 @@ export function ControlsBar() {
   const status = useStore((s) => s.status);
   const pondering = useStore((s) => s.pondering);
   useStore((s) => s.tick);
+  // the analysis engine is stopped on purpose while KataGo contributes to its training
+  const contributing = useStore((s) => !!s.contribute);
   const engine = getEngine();
   const remaining = engine?.queriesRemaining() ?? 0;
   let engineColor: string = THEME.engine.ready;
   let engineTitle = t("engine:ready");
-  const engineStopped = !engine || engine.state === "dead" || engine.state === "stopped";
-  if (engineStopped) {
+  const engineStopped = !contributing && (!engine || engine.state === "dead" || engine.state === "stopped");
+  if (contributing) {
+    engineColor = THEME.engine.pondering;
+    engineTitle = t("contribute:running");
+  } else if (engineStopped) {
     engineColor = THEME.engine.dead;
     engineTitle = `${engine?.lastError ?? t("engine:not-running")}\n${t("engine:restart:hint")}`;
-  } else if (engine.isReconnecting) {
+  } else if (engine?.isReconnecting) {
     engineColor = THEME.engine.busy;
     engineTitle = engine.connectionMessage ?? "";
   } else if (pondering) {
     engineColor = THEME.engine.pondering;
     engineTitle = t("engine:pondering");
-  } else if (engine.state === "starting" || remaining > 0) {
+  } else if (engine?.state === "starting" || remaining > 0) {
     engineColor = THEME.engine.busy;
     engineTitle =
-      engine.state === "starting" ? t("engine:starting") : t("engine:queries").replace("{count}", String(remaining));
+      engine?.state === "starting" ? t("engine:starting") : t("engine:queries").replace("{count}", String(remaining));
   }
   return (
     <footer className="controls">
@@ -338,7 +343,9 @@ export function ControlsBar() {
         style={{ background: engineColor }}
         title={engineTitle}
         aria-label={engineTitle}
-        onClick={() => (engineStopped && engine ? void restartEngine() : togglePondering())}
+        onClick={() =>
+          contributing ? openDialog("contribute") : engineStopped && engine ? void restartEngine() : togglePondering()
+        }
       />
     </footer>
   );

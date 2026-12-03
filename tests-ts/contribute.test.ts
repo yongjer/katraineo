@@ -172,6 +172,23 @@ describe("the games KataGo plays", () => {
     expect([...games.games.keys()]).toEqual(["A", "C", "D"]);
     expect(games.uploaded).toBe(1);
   });
+
+  it("keep their speed when KataGo says games are finished after they were shown", () => {
+    const games = new ContributeGames((root) => new Shown(root), 1);
+    let now = 0;
+    for (const id of ["A", "B", "C", "D"]) {
+      play(games, id, ["pass", "pass"], now);
+      while (!games.games.get(id)!.watched) games.advance((now += 1000), 1);
+    }
+    expect(games.games.size).toBe(3); // the first one was forgotten
+    play(games, "E", ["Q16", "D4"], now);
+    games.advance((now += 1000), 10);
+    expect(games.showing).toBe("E");
+    expect(games.advance((now += 5000), 10)).toBe(false); // the games already shown do not count
+    for (const id of ["A", "B", "C", "D"]) games.finish(id, true);
+    expect([...games.games.keys()]).toEqual(["E"]);
+    expect(games.uploaded).toBe(4);
+  });
 });
 
 // ---------------------------------------------------------------- the app, with a fake contribute process
@@ -182,6 +199,8 @@ const fake = vi.hoisted(() => ({
   stops: 0,
   keychain: {} as Record<string, string>,
   failStart: null as string | null,
+  /** KataGo prints this and exits before its start is reported */
+  exitAtOnce: null as string | null,
   engineStarts: 0,
   engineStops: 0,
   files: {} as Record<string, string>,
@@ -223,6 +242,10 @@ vi.mock("../src/state/platform", () => ({
         if (fake.failStart) throw new Error(fake.failStart);
         fake.launches.push(launch);
         fake.handlers = handlers;
+        if (fake.exitAtOnce) {
+          handlers.onStderr(fake.exitAtOnce);
+          handlers.onExit(1);
+        }
         return ["/bin/katago", "contribute", "-config", "/data/katago-contribute/contribute-1.cfg"];
       },
       async send(command: string) {
@@ -252,6 +275,7 @@ async function boot() {
     stops: 0,
     keychain: {},
     failStart: null,
+    exitAtOnce: null,
     engineStarts: 0,
     engineStops: 0,
     files: {},
@@ -385,6 +409,18 @@ describe("contributing", () => {
     store.updateConfig((c) => void (c.contribute.username = " "));
     expect(await store.startContributing("pw", false)).toBe(false);
     expect(state().status?.message).toBe("Enter your katagotraining.org username.");
+  });
+
+  it("has not started when KataGo exits at once", async () => {
+    const { store, state } = await boot();
+    vi.useFakeTimers({ now: 0 });
+    const startsBefore = fake.engineStarts;
+    fake.exitAtOnce = "Uncaught exception: Could not parse the config";
+    expect(await store.startContributing("pw", false)).toBe(false);
+    expect(state().contribute).toBeNull();
+    expect(state().status?.message).toBe("Contributing stopped: Could not parse the config");
+    expect(fake.engineStarts).toBe(startsBefore + 1);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("leaves the tab closed once the user closes it, until they want to watch again", async () => {
