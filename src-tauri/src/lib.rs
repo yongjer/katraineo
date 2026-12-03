@@ -4,6 +4,8 @@
 mod appimage;
 #[cfg(desktop)]
 mod contribute;
+#[cfg(desktop)]
+mod docker;
 mod engine;
 mod files;
 #[cfg(desktop)]
@@ -16,6 +18,11 @@ mod updates;
 mod watch;
 
 use tauri::{AppHandle, Emitter, Manager, RunEvent};
+
+/// Held by the tests that start programs. Starting one takes hold of the files that are being written at that moment, and
+/// a program that another test has just written cannot start until they are let go.
+#[cfg(all(test, unix))]
+static STARTS_PROGRAMS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Store a game record passed from the OS and notify the UI: its path (a double-click, a command line argument, or a
 /// second instance), or on phones and tablets the URI of what another app opened or shared with this one.

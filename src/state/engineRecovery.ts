@@ -16,6 +16,8 @@ export type EngineProblem =
   | "missing-file"
   /** KataGo could not load a library it needs (a DLL, a .so, a .dylib) */
   | "library"
+  /** Docker did not start KataGo's container */
+  | "docker"
   /** KataGo could not use the graphics card */
   | "gpu"
   /** anything else */
@@ -33,6 +35,10 @@ export interface EngineFailure {
 const NOT_FOUND =
   /KataGo executable not found|KataGo was not found|os error 2\b|cannot find the file specified|\bENOENT\b/i;
 const MISSING_FILE = /\b(model|config) not found at\b/i;
+/** What Docker says, and the NVIDIA Container Toolkit, and the exit status of `docker run` when it is Docker that failed. */
+const DOCKER =
+  /^docker: |Docker (does not answer|did not start)|for Docker:|Error response from daemon|nvidia-container|could not select device driver/im;
+const DOCKER_CODE = 125;
 const LIBRARY =
   /error while loading shared libraries|cannot open shared object|Library not loaded|image not found|\.dll\b|entry point/i;
 /**
@@ -49,6 +55,7 @@ export function classifyEngineProblem(f: EngineFailure, remoteEngineOnly: boolea
   const text = [f.error, ...f.lines].join("\n");
   if (NOT_FOUND.test(f.error)) return "not-found";
   if (MISSING_FILE.test(f.error)) return "missing-file";
+  if (f.exitCode === DOCKER_CODE || DOCKER.test(text)) return "docker";
   if ((f.exitCode !== null && LIBRARY_CODES.has(f.exitCode)) || LIBRARY.test(text)) return "library";
   if (GPU.test(text)) return "gpu";
   return "crashed";
@@ -85,13 +92,17 @@ export function engineHelpUrl(problem: EngineProblem, os: OperatingSystem): stri
     "not-found": os,
     library: os,
     "missing-file": "Models",
+    docker: "Docker",
     gpu: "CPU",
     crashed: "General",
   }[problem];
   return `${ENGINE_HELP_URL}#${anchor}`;
 }
 
-/** Whether downloading KataGo's CPU (Eigen) build may help: it needs no graphics card, and few libraries. */
-export function cpuBuildMayHelp(problem: EngineProblem): boolean {
-  return problem === "gpu" || problem === "library" || problem === "crashed" || problem === "not-found";
+/**
+ * Whether another build of KataGo may help: the CPU (Eigen) one, which needs no graphics card and few libraries, or the
+ * one for Docker, which has its libraries with it.
+ */
+export function anotherBuildMayHelp(problem: EngineProblem): boolean {
+  return ["docker", "gpu", "library", "crashed", "not-found"].includes(problem);
 }

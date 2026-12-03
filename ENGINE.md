@@ -14,6 +14,7 @@ If you find your problem is not in here, you can ask on the [Computer Go Communi
 * [macOS specific help](#Mac)
 * [Windows specific help](#Windows)
 * [Linux specific help](#Linux)
+    * [KataGo in Docker, for an NVIDIA card](#Docker)
 * [A KataGo server (remote engine)](#Remote)
 
 
@@ -31,7 +32,8 @@ and Linux, choose *CPU (Eigen AVX2)*, or *CPU (Eigen, any processor)* on an olde
 path to it.
 
 With an NVIDIA card, the *NVIDIA CUDA* and *NVIDIA TensorRT* builds there are faster than the bundled OpenCL one, once
-NVIDIA's CUDA and cuDNN (or TensorRT) are installed in the versions the setting names.
+NVIDIA's CUDA and cuDNN (or TensorRT) are installed in the versions the setting names. On Linux with Docker,
+[*NVIDIA CUDA (Docker)*](#Docker) needs neither.
 
 ### <a name="AMD"></a> AMD and Intel graphics cards
 
@@ -82,6 +84,33 @@ The bundled KataGo uses OpenCL. If it fails with a missing DLL, install the late
 The most common KataGo issue relates to incompatible library versions, leading to an "Error 127".
 A good alternative is to go [here](https://github.com/lightvector/KataGo) and compile KataGo yourself,
 or to install it from your distribution, and set the KataGo path to it.
+
+### <a name="Docker"></a> KataGo in Docker, for an NVIDIA card
+
+On a Linux computer with an NVIDIA card and Docker, *NVIDIA CUDA (Docker)* is one of the *KataGo builds* under *General &
+Engine Settings* (F8). *Download* fetches KataGo's CUDA build and the parts of CUDA 12.8 and cuDNN 9.8 it needs (1.0 GB,
+from GitHub and NVIDIA), checks them, and tries KataGo out in a container. Nothing is installed on your system. NVIDIA's
+libraries come under NVIDIA's license, which the download puts in its `licenses` folder.
+
+It needs, and the setting says which of these is missing:
+
+* **NVIDIA's driver**, version 570 or later: `nvidia-smi` shows it.
+* **Docker Engine**, running: `sudo systemctl start docker`. Docker Desktop cannot use the graphics card on Linux, and
+  Podman's `docker` command is not supported.
+* **Permission to use Docker:** `sudo usermod -aG docker $USER`, then log out and in again. Members of that group can do
+  anything on the computer that its administrator can.
+* **The [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)**,
+  which gives containers the graphics card. After installing it, run `sudo nvidia-ctk runtime configure --runtime=docker`
+  and `sudo systemctl restart docker`. `docker run --rm --gpus all ubuntu nvidia-smi` shows whether it works.
+
+Good to know:
+
+* The container sees KataGo's own folder, the model and the config file, and has no network, except while contributing to
+  KataGo's training. A config file that includes others, or that writes its log to a folder elsewhere, does not work there.
+* It stops when Katraineo stops KataGo, and when the app closes.
+* To remove it, choose another build, then delete the folder `katago-cudadocker` in
+  `~/.local/share/io.github.yongjer.katraineo`. What stays is the Ubuntu image it ran in (80 MB), which
+  `docker images --digests ubuntu` lists.
 
 ## <a name="Remote"></a> A KataGo server (remote engine)
 

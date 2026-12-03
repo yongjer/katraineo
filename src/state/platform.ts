@@ -4,6 +4,7 @@
 
 import { resolveEngineBackend, type EngineSettings, type EngineTransport } from "../core/engine";
 import { t } from "../core/i18n";
+import type { AvailableBuild } from "../core/katagoBuilds";
 import { VERSION } from "../core/constants";
 
 export interface OpenedFile {
@@ -86,8 +87,8 @@ export interface Platform {
   /** Cancel an in-flight model download, or one of a KataGo build (`katago-<build>.zip`). */
   cancelModelDownload(url: string): Promise<void>;
   onDownloadProgress(cb: (p: DownloadProgress) => void): Promise<() => void>;
-  /** The release builds of KataGo there are for this computer (src/core/katagoBuilds.ts), and their size in bytes. */
-  katagoBuilds(): Promise<{ id: string; size: number }[]>;
+  /** The release builds of KataGo there are for this computer (src/core/katagoBuilds.ts). */
+  katagoBuilds(): Promise<AvailableBuild[]>;
   /** Download and unpack KataGo's release build `build`; the path of its executable. */
   downloadKatago(build: string): Promise<string>;
   /** The executable of KataGo's release build `build`, when it has been downloaded. */
@@ -358,7 +359,7 @@ const tauriPlatform: Platform = {
   },
   async katagoBuilds() {
     const { invoke } = await import("@tauri-apps/api/core");
-    return invoke<{ id: string; size: number }[]>("katago_builds");
+    return invoke<AvailableBuild[]>("katago_builds");
   },
   async downloadKatago(build) {
     const { invoke } = await import("@tauri-apps/api/core");

@@ -66,9 +66,10 @@ src/assets/      sounds
 src-tauri/       Rust backend: runs KataGo (local process, custom command, or a WebSocket to a remote engine, the only
                  one on phones and tablets)
                  and streams its output as events; reads/writes files with encoding detection; stores the
-                 config and the app's data (library.json, deck.json); downloads models; lists folders of game records and
-                 scans a watched folder for new ones (watch.rs); runs KataGo's contribute command, with the
-                 katagotraining.org password from the system's keychain (contribute.rs)
+                 config and the app's data (library.json, deck.json); downloads models and
+                 KataGo builds (models.rs); sets up and runs KataGo's CUDA build in a Docker container (docker.rs);
+                 lists folders of game records and scans a watched folder for new ones (watch.rs); runs KataGo's
+                 contribute command, with the katagotraining.org password from the system's keychain (contribute.rs)
   plugins/android/ the Android app's share sheet, and room for the system bars (a Tauri plugin with a Kotlin class)
 resources/       bundled KataGo binaries (Windows, Linux; macOS is built by scripts/build-katago-macos.sh),
                  the default model and the KataGo config
@@ -121,6 +122,17 @@ to Git; run `npm run fetch:resources` once after cloning (CI caches them per `sc
 `scripts/build-katago-macos.sh` builds KataGo from source (Metal on Apple Silicon; OpenCL on Intel, which CI no longer builds) with its Homebrew
 libraries copied next to it, as CI does; run it once before `npm run tauri build` or `npm run tauri dev` on a Mac.
 Without a bundled KataGo the app falls back to one on `PATH` or in Homebrew's folders (`brew install katago`).
+
+KataGo's CUDA build in Docker (`src-tauri/src/docker.rs`) needs no image of its own. `<app data>/katago-cudadocker` has
+the unpacked KataGo and NVIDIA's libraries, from packages whose versions and SHA-256 are in the code, and is mounted into a
+plain Ubuntu container, with the model and the config file. Files Docker's daemon cannot read, such as those in the
+AppImage that Katraineo runs from, are copied to that folder first. KataGo is the container's, not the app's, process:
+stopping `docker run` leaves it running, so the container is removed as well. The test of the whole way, with a program in
+the place of KataGo, needs Docker, an NVIDIA card and the NVIDIA Container Toolkit, so CI does not run it:
+
+```sh
+cargo test --manifest-path src-tauri/Cargo.toml docker -- --ignored
+```
 
 On Linux the bundled `resources/KataGo/katago` is KataGo's own AppImage, so it needs FUSE (`libfuse2`). The packages
 install it in `usr/share/Katraineo` rather than with the other resources in `usr/lib/Katraineo`, because linuxdeploy (used

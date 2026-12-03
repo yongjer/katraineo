@@ -88,7 +88,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 
 * **Older Macs:** Intel Macs and macOS 14 or earlier are not supported. v2.1.0 was the last Intel build.
 * **KataGo builds:** the settings download KataGo's own builds on Windows and Linux, but NVIDIA's CUDA, cuDNN and
-  TensorRT, and AMD's ROCm on Linux, are yours to install.
+  TensorRT, and AMD's ROCm on Linux, are yours to install. On Linux with Docker, CUDA and cuDNN come with the download.
 * **Custom themes:** KaTrain's themes carry over ([THEMES.md](THEMES.md)) with their colors and their pictures of the
   board and stones, but not their sounds and fonts.
 * **Translations:** in the nine languages other than English and Traditional Chinese, the text of the features added
@@ -138,6 +138,7 @@ Why an agent gets further here than in KaTrain's codebase:
 | --- | --- |
 | Rules, SGF, the game tree and its analysis | `src/core/board.ts`, `sgf.ts`, `gameNode.ts`, `game.ts` |
 | Talking to KataGo | `src/core/engine.ts` (the client); `src-tauri/src/engine.rs` (the process, a custom command, or a WebSocket) |
+| KataGo's builds: their downloads, and the one in Docker | `src/core/katagoBuilds.ts`, `src/ui/dialogs/KatagoBuilds.tsx`; `src-tauri/src/models.rs`, `docker.rs` |
 | AIs, reports, the mistake deck, human review | `src/core/ai.ts`, `report.ts`, `deck.ts`, `humanReview.ts` |
 | Analyzing many games, rank estimates, OGS import | `src/core/batch.ts`, `library.ts`, `rankEstimate.ts`, `ogs.ts`; `src/state/library.ts` |
 | Contributing to KataGo's training | `src/core/contribute.ts` (KataGo's output, the games); `src/state/contribute.ts`; `src-tauri/src/contribute.rs` (the process, the keychain) |
@@ -266,11 +267,12 @@ Open *General & Engine Settings* (<kbd>F8</kbd>) to pick your engine backend:
   *Download Models* to fetch the human-like model, medium/large transformer models (`b10c512`, `b11c768`), and the
   latest/strongest distributed models from `katagotraining.org`.
   * **KataGo build** (Windows and Linux): keep the bundled OpenCL build, or download one of KataGo's own: *NVIDIA CUDA*
-    (needs CUDA 12.8 and cuDNN 9.8 or later from NVIDIA; usually the fastest), *NVIDIA TensorRT* (CUDA 12.8 and
-    TensorRT 10.9), *AMD ROCm* (on Windows one for each family of Radeon cards, with all it needs in it; on Linux with
+    (needs CUDA 12.8 and cuDNN 9.8 or later from NVIDIA; usually the fastest), on Linux *NVIDIA CUDA (Docker)* (the same
+    in a container that has what it needs: see [ENGINE.md](ENGINE.md#Docker)), *NVIDIA TensorRT* (CUDA 12.8 and TensorRT
+    10.9), *AMD ROCm* (on Windows one for each family of Radeon cards, with all it needs in it; on Linux with
     ROCm 7.14 from AMD), *Intel OpenVINO*, on Windows *DirectML* for any card with DirectX 12, or a CPU build for a
-    computer without a graphics card KataGo can use (*Eigen AVX2*, or *Eigen* for any processor). Katraineo checks the download against KataGo's release, unpacks it in its data folder and switches
-    to it; switching back to the bundled build, or to a build downloaded before, needs no download.
+    computer without a graphics card KataGo can use (*Eigen AVX2*, or *Eigen* for any processor). Katraineo checks the
+    download against KataGo's release, unpacks it in its data folder and switches to it; switching back to the bundled build, or to a build downloaded before, needs no download.
   * For another build, such as one for an older version of CUDA, download it from
     [KataGo releases](https://github.com/lightvector/KataGo/releases) and select it with *Browse…*.
 * **Remote engine**: Enter a `ws://` or `wss://` URL to a remote KataGo analysis WebSocket server. Katraineo

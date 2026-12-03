@@ -6,7 +6,7 @@
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, Command, Stdio};
+use std::process::{Child, ChildStdin, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
-use crate::{appimage, engine, models};
+use crate::{docker, engine, models};
 
 /// The keychain entries of the passwords: one for each katagotraining.org username.
 const KEYCHAIN_SERVICE: &str = "Katraineo (katagotraining.org)";
@@ -36,6 +36,7 @@ struct Running {
     generation: u64,
     child: Child,
     stdin: ChildStdin,
+    container: Option<docker::Container>,
 }
 
 /// What contributing needs from the frontend. Without a `password`, the one in the keychain. (Not Debug: it has the
@@ -212,7 +213,9 @@ pub async fn contribute_start(app: AppHandle, settings: ContributeLaunch) -> Res
     let home = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let dir = home.join("katago-contribute");
     fs::create_dir_all(&dir).map_err(|e| format!("Could not make {}: {e}", dir.display()))?;
-    let config = config_text(&username, &password, settings.max_games, settings.ownership, &home)?;
+    // in a container, KataGo's own folder is all it gets of the app's
+    let katago_home = docker::folder(&exe).unwrap_or(&home);
+    let config = config_text(&username, &password, settings.max_games, settings.ownership, katago_home)?;
     start_process(&app, &exe, &dir, &config)
 }
 
@@ -236,20 +239,19 @@ fn start_process<R: Runtime>(
     write_private(&config_path, config).map_err(|e| format!("Could not write {}: {e}", config_path.display()))?;
     let secret = Arc::new(SecretFile(Mutex::new(Some(config_path.clone()))));
 
-    let args: Vec<String> = vec![
+    let mut args: Vec<String> = vec![
         "contribute".into(),
         "-config".into(),
         config_path.to_string_lossy().into_owned(),
         "-base-dir".into(),
         dir.to_string_lossy().into_owned(),
     ];
-    let mut cmd = Command::new(exe);
-    cmd.args(&args);
-    appimage::restore_host_env(&mut cmd);
-    // KataGo looks for DLLs and certificates next to itself.
-    if let Some(parent) = exe.parent() {
-        cmd.current_dir(parent);
+    if let Some(folder) = docker::folder(exe) {
+        // its container has no certificates
+        args.extend(["-cacerts".into(), folder.join("cacert.pem").to_string_lossy().into_owned()]);
     }
+    let access = docker::Access { folders: vec![dir.into()], network: true, gpus: true, ..Default::default() };
+    let engine::KatagoCommand { command: mut cmd, shown, container } = engine::katago_command(exe, &args, access)?;
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(target_os = "windows")]
     {
@@ -257,9 +259,7 @@ fn start_process<R: Runtime>(
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    let mut display = vec![exe.to_string_lossy().into_owned()];
-    display.extend(args);
-    let mut child = cmd.spawn().map_err(|e| format!("Starting KataGo failed: {e} (command: {})", display.join(" ")))?;
+    let mut child = cmd.spawn().map_err(|e| format!("Starting KataGo failed: {e} (command: {})", shown.join(" ")))?;
     let stdin = child.stdin.take().ok_or("no stdin")?;
     let stdout = child.stdout.take().ok_or("no stdout")?;
     let stderr = child.stderr.take().ok_or("no stderr")?;
@@ -292,9 +292,9 @@ fn start_process<R: Runtime>(
         }
     });
 
-    *guard = Some(Running { generation, child, stdin });
+    *guard = Some(Running { generation, child, stdin, container });
     // shown in the log; the config file is the only place with the password
-    Ok(ContributeStarted { generation, command: display })
+    Ok(ContributeStarted { generation, command: shown })
 }
 
 /// Tell KataGo to pause, resume, quit once its games are finished, or quit now (forcequit).
@@ -341,7 +341,7 @@ fn stop<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
                         return;
                     }
                     if Instant::now() >= deadline {
-                        let _ = running.child.kill();
+                        docker::kill(&mut running.child, running.container.as_ref());
                         return;
                     }
                 }
@@ -355,19 +355,18 @@ fn stop<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
 /// Stop a run right away (another one starts): forcequit, a moment to stop, then kill.
 fn stop_now(mut running: Running) {
     let _ = writeln!(running.stdin, "forcequit").and_then(|_| running.stdin.flush());
-    wait_or_kill(&mut running.child, Duration::from_millis(500));
+    wait_or_kill(&mut running, Duration::from_millis(500));
 }
 
-fn wait_or_kill(child: &mut Child, timeout: Duration) {
+fn wait_or_kill(running: &mut Running, timeout: Duration) {
     let deadline = Instant::now() + timeout;
     while Instant::now() < deadline {
-        if matches!(child.try_wait(), Ok(Some(_))) {
+        if matches!(running.child.try_wait(), Ok(Some(_))) {
             return;
         }
         thread::sleep(Duration::from_millis(50));
     }
-    let _ = child.kill();
-    let _ = child.wait();
+    docker::kill(&mut running.child, running.container.as_ref());
 }
 
 /// The app quits: stop contributing, giving KataGo a moment to stop by itself.
@@ -376,7 +375,7 @@ pub fn shutdown<R: Runtime>(app: &AppHandle<R>) {
     let running = state.running.lock().ok().and_then(|mut g| g.take());
     if let Some(mut running) = running {
         let _ = writeln!(running.stdin, "forcequit").and_then(|_| running.stdin.flush());
-        wait_or_kill(&mut running.child, EXIT_TIMEOUT);
+        wait_or_kill(&mut running, EXIT_TIMEOUT);
     }
 }
 
@@ -416,6 +415,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         use std::sync::mpsc;
 
+        let _alone = crate::STARTS_PROGRAMS.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("katraineo-contribute-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
