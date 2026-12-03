@@ -970,8 +970,10 @@ kbd {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* as wide as their numbers need, at least; the labels are cut off before a number is */
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
   gap: 6px;
+  container-type: inline-size;
 }
 
 .stat {
@@ -990,6 +992,9 @@ kbd {
 }
 
 .stat-label {
+  /* no say in how wide the column is */
+  width: 0;
+  min-width: 100%;
   font-size: 11px;
   color: var(--muted);
   white-space: nowrap;
@@ -998,7 +1003,8 @@ kbd {
 }
 
 .stat-value {
-  font-size: 17px;
+  /* the four numbers at their longest (W 100.0%, W+123.4) fit a narrow panel */
+  font-size: clamp(12px, 4.5cqi, 17px);
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -2095,12 +2101,12 @@ button.primary.small {
   min-width: 0;
 }
 
-.stat-label {
+.stat-tile .stat-label {
   font-size: 12px;
   color: var(--muted);
 }
 
-.stat-value {
+.stat-tile .stat-value {
   font-size: 26px;
   font-weight: 600;
   line-height: 1.3;

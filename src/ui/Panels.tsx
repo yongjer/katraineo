@@ -12,6 +12,7 @@ import {
   type PlayerType,
 } from "../core/constants";
 import { t } from "../core/i18n";
+import { formatVisits } from "../core/utils";
 import { aiLocked, openDialog, setInfoTab, setNote, setPlayer, useStore } from "../state/store";
 import { HumanPanel } from "./HumanPanel";
 import { evalColor } from "./theme";
@@ -125,12 +126,14 @@ export function StatsPanel() {
       <div className="stat">
         <span className="stat-label">{pl !== null && pl < 0 ? t("stats:pointsgained") : t("stats:pointslost")}</span>
         <span className="stat-value" style={{ color: col ?? "var(--points-lost)" }}>
-          {pl !== null ? `${cn.move?.player ?? ""} ${Math.abs(pl).toFixed(1)}` : "…"}
+          {pl !== null ? `${cn.move ? t(`short color ${cn.move.player}`) : ""} ${Math.abs(pl).toFixed(1)}` : "…"}
         </span>
       </div>
       <div className="stat visits">
         <span className="stat-label">{t("top_move_visits")}</span>
-        <span className="stat-value">{visits || "…"}</span>
+        <span className="stat-value" title={visits ? String(visits) : undefined}>
+          {visits ? formatVisits(visits) : "…"}
+        </span>
       </div>
     </div>
   );
