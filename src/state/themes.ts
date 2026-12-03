@@ -5,11 +5,11 @@
 import { parseThemeFile, themeId } from "../core/themeFile";
 import { tf } from "../core/i18n";
 import { get, log, set, setStatus, type CustomTheme } from "./appState";
-import { BOARD_STYLES, STONE_STYLES } from "./config";
+import { BOARD_STYLES, STONE_MARKS, STONE_STYLES, TERRITORY_STYLES } from "./config";
 import { platform } from "./platform";
 
 const THEMES_FILE = "themes.json";
-const STYLES = { board: BOARD_STYLES, stones: STONE_STYLES };
+const STYLES = { board: BOARD_STYLES, stones: STONE_STYLES, territory: TERRITORY_STYLES, stoneMarks: STONE_MARKS };
 
 /** An imported theme file, as the app keeps it: its id (from its name), file name and text. */
 interface StoredTheme {

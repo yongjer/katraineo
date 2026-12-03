@@ -2,7 +2,14 @@
 
 import { useEffect } from "react";
 import { evaluationClass } from "../core/utils";
-import { BOARD_STYLES, STONE_STYLES, UI_THEMES, type AppearanceSettings } from "../state/config";
+import {
+  BOARD_STYLES,
+  STONE_MARKS,
+  STONE_STYLES,
+  TERRITORY_STYLES,
+  UI_THEMES,
+  type AppearanceSettings,
+} from "../state/config";
 import { useStore } from "../state/store";
 import type { CustomTheme } from "../state/appState";
 import { customTheme } from "../state/themes";
@@ -24,7 +31,12 @@ export const THEME = {
   passCircle: "rgba(115,13,115,0.7)",
   ownership: { B: "rgba(0,0,26,0.75)", W: "rgba(235,235,255,0.8)" },
   ownershipGamma: 1.33,
+  /** in the blocks style, how sure a point must be to be a side's */
+  blocksThreshold: 0.3,
   stoneMinAlpha: 0.85,
+  /** of a stone, in cells */
+  stoneRadius: 0.48,
+  /** of a mark that says whose a point or a stone is, of a stone's size */
   markSize: 0.42,
   hintsAlpha: 0.8,
   hintsLoAlpha: 0.6,
@@ -65,7 +77,7 @@ export function evalColor(
 }
 
 // ---------------------------------------------------------------- appearance (Settings → Appearance)
-export { BOARD_STYLES, STONE_STYLES, UI_THEMES };
+export { BOARD_STYLES, STONE_MARKS, STONE_STYLES, TERRITORY_STYLES, UI_THEMES };
 
 /**
  * The appearance settings, with unknown values (from a hand-edited config) replaced by the defaults. A theme file's
@@ -79,6 +91,8 @@ export function appearanceOf(a: Partial<AppearanceSettings> | undefined): Appear
     theme: typeof theme === "string" && /^custom:./.test(theme) ? theme : pick(theme, UI_THEMES),
     board: pick(a?.board, BOARD_STYLES),
     stones: pick(a?.stones, STONE_STYLES),
+    territory: pick(a?.territory, TERRITORY_STYLES),
+    stoneMarks: pick(a?.stoneMarks, STONE_MARKS),
   };
 }
 

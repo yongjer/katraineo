@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isThemeColor, parseThemeFile, themeId } from "../src/core/themeFile";
-import { BOARD_STYLES, STONE_STYLES } from "../src/state/config";
+import { BOARD_STYLES, STONE_MARKS, STONE_STYLES, TERRITORY_STYLES } from "../src/state/config";
 
-const STYLES = { board: BOARD_STYLES, stones: STONE_STYLES };
+const STYLES = { board: BOARD_STYLES, stones: STONE_STYLES, territory: TERRITORY_STYLES, stoneMarks: STONE_MARKS };
 
 const fake = vi.hoisted(() => ({
   data: {} as Record<string, string>,
@@ -48,6 +48,8 @@ describe("a theme file", () => {
       base: "sepia",
       board: "marble",
       stones: "flat",
+      territory: "marks",
+      stoneMarks: "some",
       colors: {
         bg: "#123",
         box: "rgb(10, 20, 30)",
@@ -66,11 +68,13 @@ describe("a theme file", () => {
       name: "Mine",
       base: "dark",
       stones: "flat",
+      territory: "marks",
       colors: { bg: "#123", box: "rgb(10, 20, 30)", text: "hsl(200deg 10% 90% / 0.9)" },
     });
     expect(warnings).toEqual([
       'base: "sepia" is not one of dark, light',
       'board: "marble" is not one of classic, wood, light, gray',
+      'stoneMarks: "some" is not one of weak, all, none',
       'colors.muted: "url(https://example.com/x.png)" is not a color',
       'colors.accent: "red; background: url(x)" is not a color',
       'colors.danger: "tomato" is not a color',

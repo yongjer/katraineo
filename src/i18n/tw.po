@@ -2513,3 +2513,39 @@ msgstr "{seconds} 秒/步"
 #. menu item and shortcut: turns the view of the board
 msgid "analysis:rotate"
 msgstr "旋轉棋盤"
+
+#. how the expected territory is drawn on the board
+msgid "appearance:territory"
+msgstr "預估地盤"
+
+#. smooth colors
+msgid "appearance:territory:blended"
+msgstr "漸層色塊"
+
+#. colored squares
+msgid "appearance:territory:shaded"
+msgstr "深淺方格"
+
+#. a small square on each point
+msgid "appearance:territory:marks"
+msgstr "交叉點標記"
+
+#. whole areas in one color
+msgid "appearance:territory:blocks"
+msgstr "實心區塊"
+
+#. squares on the stones in the color of the player expected to own the point
+msgid "appearance:stone-marks"
+msgstr "棋子標記"
+
+msgid "appearance:stone-marks:hint"
+msgstr "顯示預估地盤時，在棋子上以方塊標出該點預計歸屬的一方。"
+
+msgid "appearance:stone-marks:weak"
+msgstr "預計會死的棋子"
+
+msgid "appearance:stone-marks:all"
+msgstr "所有棋子"
+
+msgid "appearance:stone-marks:none"
+msgstr "不標記"

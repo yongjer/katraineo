@@ -1,7 +1,7 @@
 # Theme files
 
 A theme file changes the colors of Katraineo: the windows and panels, the board, the graph, and the evaluation of the
-moves (the dots and the top moves). It can also choose a board and a stone style. [`themes/forest.json`](themes/forest.json)
+moves (the dots and the top moves). It can also choose a board and a stone style, and how the territory is shown. [`themes/forest.json`](themes/forest.json)
 is an example to start from.
 
 ## Using a theme
@@ -17,7 +17,7 @@ is an example to start from.
   * Linux: in `~/.local/share/`.
 
 Theme files are listed after *Dark*, *Light* and *System*, by name, and apply when you press *Apply*. Choosing one that
-names a board or stone style chooses those too; you can change them afterwards.
+names a board or stone style, or how the territory is shown, chooses those too; you can change them afterwards.
 
 ## The format
 
@@ -47,6 +47,8 @@ Every key is optional:
 | `base` | `dark` (the default) or `light`: the built-in theme whose colors it starts from. Its colors are the ones it does not set. |
 | `board` | A board style: `classic`, `wood`, `light` or `gray`. |
 | `stones` | A stone style: `classic`, `slate-shell` or `flat`. |
+| `territory` | How the expected territory is drawn: `blended`, `shaded`, `marks` or `blocks`. |
+| `stoneMarks` | Which stones get a mark that says whose they are: `weak` (those expected to die), `all` or `none`. |
 | `colors` | Colors by name, from the list below. |
 | `eval` | Six colors for the evaluation of a move, from the worst mistake to the best move (the classes of *point loss threshold* in the teacher settings). They replace the normal colors while the theme is chosen; the colorblind-friendly palette stays as it is. |
 

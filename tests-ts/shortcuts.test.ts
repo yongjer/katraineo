@@ -186,7 +186,13 @@ describe("saved shortcuts and appearance", () => {
 
   it("reads the appearance, with the defaults for what is missing", () => {
     const config = parseSavedConfig(JSON.stringify({ ui: { appearance: { board: "wood" } } }));
-    expect(config.ui.appearance).toEqual({ theme: "dark", board: "wood", stones: "classic" });
+    expect(config.ui.appearance).toEqual({
+      theme: "dark",
+      board: "wood",
+      stones: "classic",
+      territory: "blended",
+      stoneMarks: "weak",
+    });
     expect(parseSavedConfig(null).shortcuts).toEqual({});
   });
 });
