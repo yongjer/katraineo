@@ -2968,3 +2968,47 @@ msgstr "공유하지 못했습니다: {error}"
 #, fuzzy
 msgid "import:not-shared"
 msgstr "기보도, 기보 링크도 아닙니다: {contents}"
+
+#, fuzzy
+msgid "engine:build:cudadocker"
+msgstr "NVIDIA CUDA(Docker)"
+
+#, fuzzy
+msgid "engine:build:needs:cudadocker"
+msgstr "NVIDIA 그래픽 카드. NVIDIA CUDA와 같은 KataGo를 CUDA와 cuDNN이 들어 있는 Docker 컨테이너에서 실행합니다. 따로 설치할 것이 없습니다. 디스크를 2.3 GB 차지합니다."
+
+#, fuzzy
+msgid "engine:docker:driver"
+msgstr "NVIDIA 그래픽 드라이버 570 이상이 필요합니다. 설치하거나 업데이트한 뒤 컴퓨터를 다시 시작하세요."
+
+#, fuzzy
+msgid "engine:docker:daemon"
+msgstr "Docker가 설치되어 있지만 실행 중이 아닙니다. Docker를 시작한 뒤(sudo systemctl start docker) 설정을 다시 여세요."
+
+#, fuzzy
+msgid "engine:docker:permission"
+msgstr "Docker를 사용할 권한이 없습니다. docker 그룹에 자신을 추가한 뒤(sudo usermod -aG docker $USER) 로그아웃했다가 다시 로그인하세요."
+
+#, fuzzy
+msgid "engine:docker:desktop"
+msgstr "Linux의 Docker Desktop은 그래픽 카드를 사용할 수 없습니다. 대신 Docker Engine을 설치하세요."
+
+#, fuzzy
+msgid "engine:docker:toolkit"
+msgstr "Docker가 그래픽 카드를 사용하려면 NVIDIA Container Toolkit이 필요합니다. 설치하고 Docker를 다시 시작한 뒤 설정을 다시 여세요."
+
+#, fuzzy
+msgid "engine:docker:setup"
+msgstr "컨테이너를 준비하는 중…"
+
+#, fuzzy
+msgid "engine:docker:offer"
+msgstr "이 컴퓨터에는 NVIDIA 그래픽 카드와 Docker가 있습니다. KataGo의 빠른 CUDA 버전을 필요한 것이 모두 들어 있는 컨테이너에서 실행할 수 있습니다."
+
+#, fuzzy
+msgid "engine:docker:offer:button"
+msgstr "Docker에 KataGo 설치하기"
+
+#, fuzzy
+msgid "engine:problem:docker"
+msgstr "Docker가 KataGo 컨테이너를 시작하지 못했습니다. Docker가 실행 중이고 사용할 권한이 있는지, NVIDIA 드라이버가 정상인지(nvidia-smi), NVIDIA Container Toolkit이 설치되어 있는지 확인하세요."

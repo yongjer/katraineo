@@ -3069,3 +3069,47 @@ msgstr "Teilen fehlgeschlagen: {error}"
 #, fuzzy
 msgid "import:not-shared"
 msgstr "Weder eine Partie noch ein Link zu einer: {contents}"
+
+#, fuzzy
+msgid "engine:build:cudadocker"
+msgstr "NVIDIA CUDA (Docker)"
+
+#, fuzzy
+msgid "engine:build:needs:cudadocker"
+msgstr "Eine NVIDIA-Grafikkarte. Dasselbe KataGo wie NVIDIA CUDA, in einem Docker-Container, der CUDA und cuDNN enthält: Sonst muss nichts installiert werden. Belegt 2,3 GB auf der Festplatte."
+
+#, fuzzy
+msgid "engine:docker:driver"
+msgstr "Es braucht den Grafiktreiber von NVIDIA ab Version 570: Installiere oder aktualisiere ihn und starte den Computer neu."
+
+#, fuzzy
+msgid "engine:docker:daemon"
+msgstr "Docker ist installiert, läuft aber nicht. Starte es (sudo systemctl start docker) und öffne dann die Einstellungen erneut."
+
+#, fuzzy
+msgid "engine:docker:permission"
+msgstr "Du darfst Docker nicht verwenden. Füge dich zu seiner Gruppe hinzu (sudo usermod -aG docker $USER), melde dich dann ab und wieder an."
+
+#, fuzzy
+msgid "engine:docker:desktop"
+msgstr "Docker Desktop kann unter Linux die Grafikkarte nicht verwenden. Installiere stattdessen Docker Engine."
+
+#, fuzzy
+msgid "engine:docker:toolkit"
+msgstr "Ohne das NVIDIA Container Toolkit kann Docker die Grafikkarte nicht verwenden: Installiere es, starte Docker neu und öffne dann die Einstellungen erneut."
+
+#, fuzzy
+msgid "engine:docker:setup"
+msgstr "Container wird eingerichtet…"
+
+#, fuzzy
+msgid "engine:docker:offer"
+msgstr "Dieser Computer hat eine NVIDIA-Grafikkarte und Docker: KataGos schnelle CUDA-Version kann in einem Container laufen, der alles Nötige enthält."
+
+#, fuzzy
+msgid "engine:docker:offer:button"
+msgstr "KataGo in Docker einrichten"
+
+#, fuzzy
+msgid "engine:problem:docker"
+msgstr "Docker konnte den Container von KataGo nicht starten. Prüfe, ob Docker läuft und du es verwenden darfst, ob der NVIDIA-Treiber funktioniert (nvidia-smi) und ob das NVIDIA Container Toolkit installiert ist."
