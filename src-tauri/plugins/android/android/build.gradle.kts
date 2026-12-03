@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.yongjer.katraineo.share"
+    namespace = "io.github.yongjer.katraineo.platform"
     compileSdk = 36
 
     defaultConfig {
