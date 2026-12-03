@@ -174,8 +174,11 @@ export class ContributeGames<G extends { setCurrentNode(node: GameNode): void }>
   finish(gameId: string, uploaded: boolean): ContributeGame<G> | null {
     if (uploaded) this.uploaded++;
     const entry = this.games.get(gameId);
-    if (entry) entry.finished = true;
-    return entry ?? null;
+    if (!entry) return null;
+    entry.finished = true;
+    // shown to its last pass before KataGo said so: nothing of it is left to show
+    if (entry.watched) this.games.delete(gameId);
+    return entry;
   }
 
   /**
@@ -187,7 +190,7 @@ export class ContributeGames<G extends { setCurrentNode(node: GameNode): void }>
     const shown = this.shownGame;
     if (shown) {
       if (shown.shown < shown.line.length - 1) {
-        const crowded = this.games.size > 2 * this.maxGames;
+        const crowded = this.waiting >= 2 * this.maxGames;
         if (!crowded && now - this.lastAdvance < speed * 1000) return false;
         shown.shown++;
         shown.game.setCurrentNode(shown.line[shown.shown]);

@@ -95,7 +95,13 @@ export async function startContributing(password: string | null, remember: boole
     },
   });
   await getEngine()?.shutdown();
-  const handlers: ContributeHandlers = { onStdout: onLine, onStderr: onLine, onExit };
+  // KataGo can be gone (a bad config) before its start is reported
+  let exited: Promise<void> | null = null;
+  const handlers: ContributeHandlers = {
+    onStdout: onLine,
+    onStderr: onLine,
+    onExit: (code) => void (exited = onExit(code)),
+  };
   try {
     const command = await api.start(
       {
@@ -111,6 +117,10 @@ export async function startContributing(password: string | null, remember: boole
   } catch (e) {
     await stopped();
     setStatus(tf("contribute:failed", { error: e instanceof Error ? e.message : String(e) }), "error");
+    return false;
+  }
+  if (exited) {
+    await exited;
     return false;
   }
   timer ??= setInterval(tick, TICK_MS);
