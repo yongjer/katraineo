@@ -2690,3 +2690,41 @@ msgstr "Sharing failed: {error}"
 #. a text from another app
 msgid "import:not-shared"
 msgstr "Not a game record, or a link to one: {contents}"
+
+#. KataGo's CUDA build in a Docker container (Linux with an NVIDIA card)
+msgid "engine:build:cudadocker"
+msgstr "NVIDIA CUDA (Docker)"
+
+msgid "engine:build:needs:cudadocker"
+msgstr "An NVIDIA graphics card. The same KataGo as NVIDIA CUDA, in a Docker container that has CUDA and cuDNN: there is nothing else to install. It takes 2.3 GB on the disk."
+
+#. what it lacks on this computer
+msgid "engine:docker:driver"
+msgstr "It needs NVIDIA's graphics driver, version 570 or later: install or update it, and restart the computer."
+
+msgid "engine:docker:daemon"
+msgstr "Docker is installed, but does not run. Start it (sudo systemctl start docker), then open the settings again."
+
+msgid "engine:docker:permission"
+msgstr "Docker does not let you use it. Add yourself to its group (sudo usermod -aG docker $USER), then log out and in again."
+
+msgid "engine:docker:desktop"
+msgstr "Docker Desktop cannot use the graphics card on Linux. Install Docker Engine instead."
+
+msgid "engine:docker:toolkit"
+msgstr "Docker cannot use the graphics card without the NVIDIA Container Toolkit: install it, restart Docker, then open the settings again."
+
+#. after its download
+msgid "engine:docker:setup"
+msgstr "Setting up the container…"
+
+#. when another KataGo has failed
+msgid "engine:docker:offer"
+msgstr "This computer has an NVIDIA graphics card and Docker: KataGo's fast CUDA build can run in a container that has all it needs."
+
+msgid "engine:docker:offer:button"
+msgstr "Set up KataGo in Docker"
+
+#. KataGo's container did not start
+msgid "engine:problem:docker"
+msgstr "Docker could not start KataGo's container. Check that Docker runs and lets you use it, that NVIDIA's driver works (nvidia-smi), and that the NVIDIA Container Toolkit is installed."

@@ -5,8 +5,8 @@
 import { useEffect, useState } from "react";
 import { t } from "../../core/i18n";
 import {
+  anotherBuildMayHelp,
   classifyEngineProblem,
-  cpuBuildMayHelp,
   engineFailure,
   engineHelpUrl,
   operatingSystem,
@@ -15,7 +15,7 @@ import { platform } from "../../state/platform";
 import { getEngine, openDialog, restartEngine, setStatus, updateConfig, useStore } from "../../state/store";
 import { IS_MAC } from "../theme";
 import { Modal } from "./common";
-import { CpuFallback } from "./CpuFallback";
+import { KatagoFallback } from "./KatagoFallback";
 
 export function EngineDialog() {
   useStore((s) => s.tick);
@@ -40,7 +40,7 @@ export function EngineDialog() {
     void platform
       .openUrl(engineHelpUrl(problem, operatingSystem(navigator.userAgent)))
       .catch((e) => setStatus(String(e), "error"));
-  const offerCpuBuild = platform.isDesktop && !IS_MAC && !engine.isRemote && cpuBuildMayHelp(problem);
+  const offerBuilds = platform.isDesktop && !IS_MAC && !engine.isRemote && anotherBuildMayHelp(problem);
   // without a server to connect to, trying again cannot help: the settings come first
   const settingsFirst = problem === "no-server";
   const footer = (
@@ -68,9 +68,9 @@ export function EngineDialog() {
           <>
             <p className="engine-recovery-error">{failure.error}</p>
             <p>{t(`engine:problem:${problem}`)}</p>
-            {offerCpuBuild && (
-              <CpuFallback
-                alert
+            {offerBuilds && (
+              <KatagoFallback
+                path={engine.settings.katago}
                 onDownloaded={(path) => {
                   setRetrying(true);
                   // a new KataGo path restarts the engine

@@ -12,7 +12,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tokio::io::AsyncWriteExt;
 
-use crate::paths;
+use crate::{docker, paths};
 
 /// Downloads in flight, keyed by file name -> cancellation flag, so a second click does not start
 /// the same download twice and the UI can cancel an active transfer cleanly.
@@ -57,24 +57,29 @@ struct Asset {
     sha256: &'static str,
 }
 
+const CUDA_VERSION: &str = "v1.18.2";
+const CUDA_LINUX: Asset = Asset {
+    part: "cuda12.8-cudnn9.8.0",
+    size: 51_350_638,
+    sha256: "2cb197fc9bc2050f29112abb5b83cdbad63936cb4605d6e199772aedc9806c02",
+};
+
 /// KataGo releases these for x64 Windows and Linux only. CUDA comes from v1.18.2, a release of the CUDA backend alone.
-/// ROCm for Windows brings AMD's libraries along, in an archive for each family of graphics cards.
+/// ROCm for Windows brings AMD's libraries along, in an archive for each family of graphics cards. The build for Docker
+/// is the same CUDA one, with the libraries it needs (docker.rs).
 const KATAGO_BUILDS: &[Release] = &[
     Release {
         id: "cuda",
-        version: "v1.18.2",
+        version: CUDA_VERSION,
         windows: Some(Asset {
             part: "cuda12.8-cudnn9.8.0",
             size: 10_173_580,
             sha256: "69a94227afaaf268634134805b9469f9f482760ee6c986d315d89525de0eefa2",
         }),
-        linux: Some(Asset {
-            part: "cuda12.8-cudnn9.8.0",
-            size: 51_350_638,
-            sha256: "2cb197fc9bc2050f29112abb5b83cdbad63936cb4605d6e199772aedc9806c02",
-        }),
+        linux: Some(CUDA_LINUX),
         onnx_provider: None,
     },
+    Release { id: "cudadocker", version: CUDA_VERSION, windows: None, linux: Some(CUDA_LINUX), onnx_provider: None },
     Release {
         id: "tensorrt",
         version: "v1.18.1",
@@ -236,22 +241,38 @@ pub fn katago_build(os: &str, arch: &str, id: &str) -> Option<KatagoBuild> {
     })
 }
 
-/// A build there is for this computer, and how large its download is.
+/// A build there is for this computer, how large its download is, and what is missing to run it, if that is known.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct AvailableBuild {
     id: &'static str,
     size: u64,
+    problem: Option<docker::Problem>,
 }
 
-fn available_builds(os: &str, arch: &str) -> Vec<AvailableBuild> {
-    let available = |b: &Release| Some(AvailableBuild { id: b.id, size: katago_build(os, arch, b.id)?.size });
+/// `in_docker` is what docker.rs says about this computer.
+fn available_builds(os: &str, arch: &str, in_docker: Option<Result<(), docker::Problem>>) -> Vec<AvailableBuild> {
+    let available = |b: &Release| {
+        let size = katago_build(os, arch, b.id)?.size;
+        Some(if b.id == docker::BUILD {
+            let libraries: u64 = docker::PACKAGES.iter().map(|p| p.size).sum();
+            AvailableBuild { id: b.id, size: size + libraries, problem: in_docker?.err() }
+        } else {
+            AvailableBuild { id: b.id, size, problem: None }
+        })
+    };
     KATAGO_BUILDS.iter().filter_map(available).collect()
 }
 
 /// The builds of KataGo that can be downloaded for this computer.
 #[tauri::command]
-pub fn katago_builds() -> Vec<AvailableBuild> {
-    available_builds(std::env::consts::OS, std::env::consts::ARCH)
+pub async fn katago_builds() -> Result<Vec<AvailableBuild>, String> {
+    // (asks Docker, which may take its time)
+    let in_docker = blocking(|| Ok(docker::offer())).await?;
+    Ok(available_builds(std::env::consts::OS, std::env::consts::ARCH, in_docker))
+}
+
+async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string())?
 }
 
 /// The ONNX Runtime provider of the downloaded build that `exe` is of, by its folder, if it is such a build.
@@ -415,7 +436,11 @@ pub async fn download_model(
         }
         active.insert(file_name.clone(), cancel.clone());
     }
-    let result = do_download(&app, "model-download", &name, &url, &download_dir(&app)?, &file_name, &cancel).await;
+    let transfer = Transfer { event: "model-download", name: &name, before: 0, total: None };
+    let result = match download_dir(&app) {
+        Ok(dir) => do_download(&app, &transfer, &url, &dir, &file_name, &cancel).await,
+        Err(e) => Err(e),
+    };
     if let Ok(mut active) = state.0.lock() {
         active.remove(&file_name);
     }
@@ -457,7 +482,6 @@ pub fn downloaded_katago(app: AppHandle, build: String) -> Result<Option<String>
 pub async fn download_katago(app: AppHandle, state: State<'_, Downloads>, build: String) -> Result<String, String> {
     let spec = this_build(&build)?;
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join(&spec.dir);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("Could not create {}: {e}", dir.display()))?;
     let exe_path = dir.join(spec.exe_name);
     let key = format!("{}.zip", spec.dir);
     let cancel = Arc::new(AtomicBool::new(false));
@@ -469,28 +493,12 @@ pub async fn download_katago(app: AppHandle, state: State<'_, Downloads>, build:
         active.insert(key.clone(), cancel.clone());
     }
     let name = spec.label.clone();
-    let zip_result = do_download(&app, "katago-download", &name, &spec.url, &dir, &key, &cancel).await;
-    let result = match zip_result {
-        Ok(zip_path) => {
-            let zip_path = PathBuf::from(zip_path);
-            let damaged = format!("The download of {name} is damaged: it is not the file KataGo released");
-            // (up to 1.8 GB)
-            let unpacked = tauri::async_runtime::spawn_blocking(move || {
-                let unpacked = match file_sha256(&zip_path) {
-                    Ok(sum) if sum == spec.sha256 => extract_katago_zip(&zip_path, &dir, spec.exe_name),
-                    Ok(_) => Err(damaged),
-                    Err(e) => Err(e),
-                };
-                let _ = std::fs::remove_file(&zip_path);
-                unpacked
-            });
-            unpacked
-                .await
-                .map_err(|e| e.to_string())
-                .and_then(|unpacked| unpacked.map(|()| exe_path.to_string_lossy().into_owned()))
-        }
-        Err(e) => Err(e),
+    let downloaded = if build == docker::BUILD {
+        download_for_docker(&app, &spec, &dir, &cancel).await
+    } else {
+        download_build(&app, &spec, &dir, &cancel).await
     };
+    let result = downloaded.map(|()| exe_path.to_string_lossy().into_owned());
     if let Ok(mut active) = state.0.lock() {
         active.remove(&key);
     }
@@ -506,6 +514,103 @@ pub async fn download_katago(app: AppHandle, state: State<'_, Downloads>, build:
         Err(e) => report(true, false, Some(e.clone()), None),
     }
     result
+}
+
+fn damaged(name: &str) -> String {
+    format!("The download of {name} is damaged: it is not the file that was released")
+}
+
+/// Download a build and unpack it into `dir`.
+async fn download_build(app: &AppHandle, spec: &KatagoBuild, dir: &Path, cancel: &AtomicBool) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("Could not create {}: {e}", dir.display()))?;
+    let transfer = Transfer { event: "katago-download", name: &spec.label, before: 0, total: None };
+    let zip_path = PathBuf::from(do_download(app, &transfer, &spec.url, dir, "katago.zip", cancel).await?);
+    let (dir, sha256, exe_name, damaged) = (dir.to_path_buf(), spec.sha256, spec.exe_name, damaged(&spec.label));
+    // (up to 1.8 GB)
+    blocking(move || {
+        let unpacked = match file_sha256(&zip_path) {
+            Ok(sum) if sum == sha256 => extract_katago_zip(&zip_path, &dir, exe_name),
+            Ok(_) => Err(damaged),
+            Err(e) => Err(e),
+        };
+        let _ = std::fs::remove_file(&zip_path);
+        unpacked
+    })
+    .await
+}
+
+/// Download a build and the libraries it needs, and set it up for its container (docker.rs), in a folder next to `dir`
+/// that becomes `dir` once KataGo starts in it. When that fails, the files that came are kept for another try.
+async fn download_for_docker(
+    app: &AppHandle,
+    spec: &KatagoBuild,
+    dir: &Path,
+    cancel: &Arc<AtomicBool>,
+) -> Result<(), String> {
+    let new = dir.with_extension("new");
+    let packages = new.join("packages");
+    std::fs::create_dir_all(&packages).map_err(|e| format!("Could not create {}: {e}", packages.display()))?;
+    let downloaded = async {
+        // first, as it says whether Docker works at all
+        let cancel_pull = cancel.clone();
+        blocking(move || docker::pull(&cancel_pull)).await?;
+        let mut files = vec![(spec.url.clone(), "katago.zip", spec.size, spec.sha256)];
+        files.extend(docker::PACKAGES.iter().map(|p| (p.url(), p.file, p.size, p.sha256)));
+        let total = files.iter().map(|(_, _, size, _)| size).sum();
+        let mut before = 0;
+        for (url, file, size, sha256) in files {
+            let path = packages.join(file);
+            let is_there = |path: PathBuf| blocking(move || Ok(path.is_file() && file_sha256(&path)? == sha256));
+            if !is_there(path.clone()).await? {
+                let transfer = Transfer { event: "katago-download", name: &spec.label, before, total: Some(total) };
+                do_download(app, &transfer, &url, &packages, file, cancel).await?;
+                if !is_there(path.clone()).await? {
+                    let _ = std::fs::remove_file(&path);
+                    return Err(damaged(file));
+                }
+            }
+            before += size;
+        }
+        Ok(())
+    };
+    if let Err(e) = downloaded.await {
+        if e == "cancelled" {
+            let _ = std::fs::remove_dir_all(&new);
+        }
+        return Err(e);
+    }
+    let (dir, exe_name) = (dir.to_path_buf(), spec.exe_name);
+    blocking(move || set_up_for_docker(&new, &dir, exe_name)).await
+}
+
+/// Set the build for Docker up in `new`, which has what was downloaded in `packages`, and put it in the place of `dir`.
+fn set_up_for_docker(new: &Path, dir: &Path, exe_name: &str) -> Result<(), String> {
+    let set_up = || -> io::Result<Result<(), String>> {
+        // what an earlier try left
+        for entry in std::fs::read_dir(new)? {
+            let entry = entry?;
+            if entry.file_name() == "packages" {
+                continue;
+            } else if entry.file_type()?.is_dir() {
+                std::fs::remove_dir_all(entry.path())?;
+            } else {
+                std::fs::remove_file(entry.path())?;
+            }
+        }
+        let done =
+            extract_katago_zip(&new.join("packages/katago.zip"), new, exe_name).and_then(|()| docker::set_up(new));
+        if done.is_ok() {
+            for unpacked in ["packages", "files"] {
+                std::fs::remove_dir_all(new.join(unpacked))?;
+            }
+            if dir.exists() {
+                std::fs::remove_dir_all(dir)?;
+            }
+            std::fs::rename(new, dir)?;
+        }
+        Ok(done)
+    };
+    set_up().map_err(|e| format!("Could not set up {}: {e}", dir.display()))?
 }
 
 /// Unpack a KataGo release archive into `dest_dir`, with its folders (ROCm's libraries look for their files next to
@@ -543,15 +648,43 @@ fn extract_katago_zip(zip_path: &Path, dest_dir: &Path, exe_name: &str) -> Resul
     Ok(())
 }
 
+/// What the progress events of a download say: for a file that is not the only one, with the size of those before it,
+/// and of all.
+struct Transfer<'a> {
+    event: &'a str,
+    name: &'a str,
+    before: u64,
+    total: Option<u64>,
+}
+
+impl Transfer<'_> {
+    fn report(&self, app: &AppHandle, received: u64, size: Option<u64>) {
+        let (received, total) = (self.before + received, self.total.or(size));
+        let _ = app.emit(
+            self.event,
+            Progress {
+                name: self.name.into(),
+                received,
+                total,
+                done: false,
+                cancelled: false,
+                error: None,
+                path: None,
+            },
+        );
+    }
+}
+
+/// Download `url` to the file `file_name` in `dir`; its path.
 async fn do_download(
     app: &AppHandle,
-    event: &str,
-    name: &str,
+    transfer: &Transfer<'_>,
     url: &str,
     dir: &Path,
     file_name: &str,
     cancel: &AtomicBool,
 ) -> Result<String, String> {
+    let name = transfer.name;
     let target = dir.join(file_name);
     let part = dir.join(format!("{file_name}.part"));
     let res = client()?.get(url).send().await.map_err(|e| format!("Download of {name} failed: {e}"))?;
@@ -582,10 +715,7 @@ async fn do_download(
         received += chunk.len() as u64;
         if received - last_report > 1 << 20 {
             last_report = received;
-            let _ = app.emit(
-                event,
-                Progress { name: name.into(), received, total, done: false, cancelled: false, error: None, path: None },
-            );
+            transfer.report(app, received, total);
         }
     }
     if cancel.load(Ordering::Relaxed) {
@@ -595,10 +725,7 @@ async fn do_download(
     }
     file.flush().await.map_err(|e| e.to_string())?;
     drop(file);
-    let _ = app.emit(
-        event,
-        Progress { name: name.into(), received, total, done: false, cancelled: false, error: None, path: None },
-    );
+    transfer.report(app, received, total);
     tokio::fs::rename(&part, &target).await.map_err(|e| format!("Could not move {}: {e}", part.display()))?;
     Ok(target.to_string_lossy().into_owned())
 }
@@ -641,8 +768,16 @@ mod tests {
         ] {
             assert_eq!(katago_build(os, arch, id), None, "{os} {arch} {id}");
         }
+        // the one for Docker is the same, in a folder of its own
+        let in_docker = katago_build("linux", "x86_64", docker::BUILD).unwrap();
+        assert_eq!((&in_docker.url, in_docker.sha256), (&cuda.url, cuda.sha256));
+        assert_eq!(
+            docker::folder(&Path::new("/data").join(&in_docker.dir).join("katago")),
+            Some(Path::new("/data/katago-cudadocker"))
+        );
         // each a different SHA-256, written as GitHub lists it
-        let assets: Vec<&Asset> = KATAGO_BUILDS.iter().flat_map(|b| [&b.windows, &b.linux]).flatten().collect();
+        let others = KATAGO_BUILDS.iter().filter(|b| b.id != docker::BUILD);
+        let assets: Vec<&Asset> = others.flat_map(|b| [&b.windows, &b.linux]).flatten().collect();
         let mut sums: Vec<&str> = assets.iter().map(|a| a.sha256).collect();
         assert!(sums
             .iter()
@@ -654,7 +789,7 @@ mod tests {
 
     #[test]
     fn lists_the_builds_there_are_for_a_system() {
-        let ids = |os, arch| available_builds(os, arch).iter().map(|b| b.id).collect::<Vec<_>>();
+        let ids = |os, arch| available_builds(os, arch, None).iter().map(|b| b.id).collect::<Vec<_>>();
         assert_eq!(ids("linux", "x86_64"), ["cuda", "tensorrt", "rocm", "openvino", "eigenavx2", "eigen"]);
         assert_eq!(
             ids("windows", "x86_64"),
@@ -671,9 +806,24 @@ mod tests {
                 "eigen"
             ]
         );
-        assert_eq!(available_builds("macos", "aarch64"), []);
-        assert_eq!(available_builds("windows", "aarch64"), []);
-        assert_eq!(available_builds("linux", "x86_64")[2], AvailableBuild { id: "rocm", size: 85_571_470 });
+        assert_eq!(available_builds("macos", "aarch64", None), []);
+        assert_eq!(available_builds("windows", "aarch64", None), []);
+        let rocm = AvailableBuild { id: "rocm", size: 85_571_470, problem: None };
+        assert_eq!(available_builds("linux", "x86_64", None)[2], rocm);
+    }
+
+    #[test]
+    fn offers_the_build_for_docker_where_there_are_docker_and_an_nvidia_card() {
+        let offered =
+            |os, in_docker| available_builds(os, "x86_64", in_docker).into_iter().find(|b| b.id == docker::BUILD);
+        // KataGo and NVIDIA's libraries
+        let build = |problem| AvailableBuild { id: docker::BUILD, size: 1_046_844_802, problem };
+        assert_eq!(offered("linux", None), None);
+        assert_eq!(offered("linux", Some(Ok(()))), Some(build(None)));
+        let toolkit = docker::Problem::Toolkit;
+        assert_eq!(offered("linux", Some(Err(toolkit))), Some(build(Some(toolkit))));
+        assert_eq!(offered("windows", Some(Ok(()))), None);
+        assert_eq!(available_builds("linux", "x86_64", Some(Ok(())))[1].id, docker::BUILD);
     }
 
     #[test]

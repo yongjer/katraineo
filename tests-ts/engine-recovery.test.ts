@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EngineTransport } from "../src/core/engine";
 import {
+  anotherBuildMayHelp,
   classifyEngineProblem,
-  cpuBuildMayHelp,
   engineHelpUrl,
   operatingSystem,
   type EngineFailure,
@@ -71,11 +71,31 @@ describe("what went wrong with KataGo", () => {
     );
   });
 
-  it("offers KataGo's CPU build where it may help", () => {
-    expect(cpuBuildMayHelp("gpu")).toBe(true);
-    expect(cpuBuildMayHelp("library")).toBe(true);
-    expect(cpuBuildMayHelp("missing-file")).toBe(false);
-    expect(cpuBuildMayHelp("remote")).toBe(false);
+  it("tells what Docker says from what KataGo says in its container", () => {
+    for (const line of [
+      'docker: Error response from daemon: could not select device driver "" with capabilities: [[gpu]]',
+      "nvidia-container-cli: initialization error: load library failed: libnvidia-ml.so.1: cannot open shared object file",
+      "nvidia-container-cli: requirement error: unsatisfied condition: cuda>=12.8, please update your driver",
+    ])
+      expect(problem({ error: "Engine died unexpectedly (status 1)", exitCode: 1, lines: [line] })).toBe("docker");
+    expect(problem({ error: "Engine died unexpectedly (status 125)", exitCode: 125 })).toBe("docker");
+    expect(
+      problem({ error: "Starting KataGo failed: Docker does not answer: permission denied while trying to connect" }),
+    ).toBe("docker");
+    // KataGo's own failures there
+    const katago = "/home/me/.local/share/io.github.yongjer.katraineo/katago-cudadocker/katago";
+    const lines = [`${katago}: error while loading shared libraries: libcudnn.so.9: cannot open shared object file`];
+    expect(problem({ error: "Engine died unexpectedly (status 127)", exitCode: 127, lines })).toBe("library");
+    expect(problem({ error: "Engine died unexpectedly (status 1)", exitCode: 1, lines: ["CUDA: out of memory"] })).toBe(
+      "gpu",
+    );
+  });
+
+  it("offers another build of KataGo where it may help", () => {
+    for (const p of ["docker", "gpu", "library", "crashed", "not-found"] as const)
+      expect([p, anotherBuildMayHelp(p)]).toEqual([p, true]);
+    for (const p of ["missing-file", "remote", "no-server"] as const)
+      expect([p, anotherBuildMayHelp(p)]).toEqual([p, false]);
   });
 
   it("links to the part of ENGINE.md about it", () => {
@@ -88,6 +108,7 @@ describe("what went wrong with KataGo", () => {
     expect(engineHelpUrl("not-found", mac)).toBe(`${help}#Mac`);
     expect(engineHelpUrl("gpu", linux)).toBe(`${help}#CPU`);
     expect(engineHelpUrl("remote", linux)).toBe(`${help}#Remote`);
+    expect(engineHelpUrl("docker", linux)).toBe(`${help}#Docker`);
     expect(engineHelpUrl("crashed", linux)).toBe(`${help}#General`);
   });
 });

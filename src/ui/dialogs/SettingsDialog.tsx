@@ -30,8 +30,8 @@ import {
 import { Field, Modal, NumberInput } from "./common";
 import { STYLE_KEYS } from "../../core/themeFile";
 import { customTheme, importTheme, loadThemes, removeTheme } from "../../state/themes";
-import { CpuFallback } from "./CpuFallback";
 import { KatagoBuildField } from "./KatagoBuilds";
+import { KatagoFallback } from "./KatagoFallback";
 
 export function SettingsDialog() {
   const config = useStore((s) => s.config);
@@ -286,7 +286,7 @@ export function SettingsDialog() {
       {backend === "local" && (
         <>
           {platform.isDesktop && !IS_MAC && localEngineDead && (
-            <CpuFallback alert onDownloaded={(path) => edit((c) => void (c.engine.katago = path))} />
+            <KatagoFallback path={e.katago} onDownloaded={(path) => edit((c) => void (c.engine.katago = path))} />
           )}
           {platform.isDesktop && !IS_MAC && (
             <KatagoBuildField path={e.katago} onPath={(path) => edit((c) => void (c.engine.katago = path))} />

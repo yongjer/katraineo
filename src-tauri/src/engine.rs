@@ -22,7 +22,7 @@ use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::Message;
 
 #[cfg(desktop)]
-use crate::{appimage, models, paths};
+use crate::{appimage, docker, models, paths};
 
 #[derive(Default)]
 pub struct EngineState {
@@ -35,6 +35,7 @@ enum Running {
     Process {
         child: Child,
         stdin: ChildStdin,
+        container: Option<docker::Container>,
     },
     Remote {
         sender: mpsc::UnboundedSender<String>,
@@ -154,8 +155,34 @@ pub fn katago_exe(app: &AppHandle, katago: &str) -> Result<PathBuf, String> {
     Ok(exe)
 }
 
+/// How KataGo is started: the command, its text for the log, and the container when KataGo runs in one.
 #[cfg(desktop)]
-fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<(Command, Vec<String>), String> {
+pub struct KatagoCommand {
+    pub command: Command,
+    pub shown: Vec<String>,
+    pub container: Option<docker::Container>,
+}
+
+/// The KataGo at `exe` with `args`. The one for Docker runs in a container, with `access` to the computer.
+#[cfg(desktop)]
+pub fn katago_command(exe: &Path, args: &[String], access: docker::Access) -> Result<KatagoCommand, String> {
+    if let Some(folder) = docker::folder(exe) {
+        let (command, shown, container) = docker::command(folder, exe, args, &access)?;
+        return Ok(KatagoCommand { command, shown, container: Some(container) });
+    }
+    let mut command = Command::new(exe);
+    command.args(args);
+    appimage::restore_host_env(&mut command);
+    // KataGo looks for DLLs and certificates next to itself.
+    if let Some(dir) = exe.parent() {
+        command.current_dir(dir);
+    }
+    let shown = [path_str(exe)].into_iter().chain(args.iter().cloned()).collect();
+    Ok(KatagoCommand { command, shown, container: None })
+}
+
+#[cfg(desktop)]
+fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<KatagoCommand, String> {
     let data_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&data_dir).map_err(|e| format!("Could not create {}: {e}", data_dir.display()))?;
 
@@ -172,48 +199,47 @@ fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<(Command, Vec
         };
         appimage::restore_host_env(&mut cmd);
         cmd.current_dir(&data_dir);
-        return Ok((cmd, vec![cmdline]));
+        return Ok(KatagoCommand { command: cmd, shown: vec![cmdline], container: None });
     }
 
     let exe = katago_exe(app, &launch.katago)?;
-    let model = paths::resolve_resource(app, &launch.model);
-    if !model.is_file() {
-        return Err(format!("KataGo model not found at {}", model.display()));
-    }
-    let config = paths::resolve_resource(app, &launch.config);
-    if !config.is_file() {
-        return Err(format!("KataGo config not found at {}", config.display()));
-    }
+    let container = docker::folder(&exe);
+    let mut files = Vec::new();
+    let mut file = |path: &str, what: &str, role: &str| {
+        let file = paths::resolve_resource(app, path);
+        if !file.is_file() {
+            return Err(format!("{what} not found at {}", file.display()));
+        }
+        let file = match container {
+            Some(folder) => docker::reachable(&file, folder, role)?,
+            None => file,
+        };
+        files.push(file.clone());
+        Ok(file)
+    };
+    let model = file(&launch.model, "KataGo model", "model")?;
+    let config = file(&launch.config, "KataGo config", "config")?;
 
     let mut args: Vec<String> = vec!["analysis".into(), "-model".into(), path_str(&model)];
     if !launch.humanlike_model.trim().is_empty() {
-        let human = paths::resolve_resource(app, launch.humanlike_model.trim());
-        if human.is_file() {
-            args.extend(["-human-model".into(), path_str(&human)]);
-        } else {
-            return Err(format!("Human-like model not found at {}", human.display()));
-        }
+        let human = file(launch.humanlike_model.trim(), "Human-like model", "human-model")?;
+        args.extend(["-human-model".into(), path_str(&human)]);
     }
     args.extend([
         "-config".into(),
         path_str(&config),
         "-override-config".into(),
-        format!("homeDataDir={}", path_str(&data_dir)),
+        format!("homeDataDir={}", path_str(container.unwrap_or(&data_dir))),
     ]);
     let config_text = std::fs::read(&config).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
     for setting in models::build_overrides(&exe, &config_text) {
         args.extend(["-override-config".into(), setting]);
     }
-    let mut cmd = Command::new(&exe);
-    cmd.args(&args);
-    appimage::restore_host_env(&mut cmd);
-    // KataGo looks for DLLs and certificates next to itself.
-    if let Some(dir) = exe.parent() {
-        cmd.current_dir(dir);
+    if container.is_some() {
+        // when the app crashes: KataGo would first finish what it was asked, with the graphics card busy all along
+        args.push("-quit-without-waiting".into());
     }
-    let mut display = vec![path_str(&exe)];
-    display.extend(args);
-    Ok((cmd, display))
+    katago_command(&exe, &args, docker::Access { files, gpus: true, ..Default::default() })
 }
 
 #[cfg(desktop)]
@@ -224,10 +250,7 @@ fn path_str(p: &Path) -> String {
 fn kill(running: &mut Option<Running>) {
     match running.take() {
         #[cfg(desktop)]
-        Some(Running::Process { mut child, .. }) => {
-            let _ = child.kill();
-            let _ = child.wait();
-        }
+        Some(Running::Process { mut child, container, .. }) => docker::kill(&mut child, container.as_ref()),
         // Dropping the sender makes the writer send a close frame; the reader stops right away.
         Some(Running::Remote { reader, .. }) => reader.abort(),
         None => {}
@@ -271,7 +294,7 @@ fn start_local(app: &AppHandle, settings: &EngineLaunch) -> Result<StartResult, 
     kill(&mut guard);
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
 
-    let (mut cmd, display) = build_command(app, settings)?;
+    let KatagoCommand { command: mut cmd, shown, container } = build_command(app, settings)?;
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(target_os = "windows")]
     {
@@ -279,7 +302,7 @@ fn start_local(app: &AppHandle, settings: &EngineLaunch) -> Result<StartResult, 
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    let mut child = cmd.spawn().map_err(|e| format!("Starting KataGo failed: {e} (command: {})", display.join(" ")))?;
+    let mut child = cmd.spawn().map_err(|e| format!("Starting KataGo failed: {e} (command: {})", shown.join(" ")))?;
     let stdin = child.stdin.take().ok_or("no stdin")?;
     let stdout = child.stdout.take().ok_or("no stdout")?;
     let stderr = child.stderr.take().ok_or("no stderr")?;
@@ -319,8 +342,8 @@ fn start_local(app: &AppHandle, settings: &EngineLaunch) -> Result<StartResult, 
         }
     });
 
-    *guard = Some(Running::Process { child, stdin });
-    Ok(StartResult { generation, command: display, remote: false })
+    *guard = Some(Running::Process { child, stdin, container });
+    Ok(StartResult { generation, command: shown, remote: false })
 }
 
 /// Connect to a remote KataGo analysis engine that speaks the same JSON lines over a WebSocket.
