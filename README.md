@@ -62,7 +62,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 - teaching mode, the point-loss dots, the performance report and the tsumego frame;
 - nearly all of the keyboard shortcuts.
 
-**What changes**, compared as of KaTrain 1.20.0 and Katraineo 2.4.0:
+**What changes**, compared as of KaTrain 1.20.0 and Katraineo 2.5.0:
 
 | | KaTrain | Katraineo |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Keyboard shortcuts | changed by editing a theme file | rebound in the app (*Keyboard Shortcuts*) |
 | Without a mouse | shortcuts only: playing a move needs a click | every control and the board are reached with <kbd>Tab</kbd>; moves are played from the keyboard, and a screen reader hears the moves, KataGo's evaluation and the mistake deck's verdicts |
 | Tablets and phones | — | a web version (PWA) and an Android app (an APK with every release; iOS for the simulator only), that analyze with a desktop's KataGo over the network, or any KataGo server; tap twice to play |
-| Checks for contributors | pytest, ruff | `tsc`, oxlint, Prettier, ~300 unit tests in seconds, `cargo test` and clippy, and WebDriver tests of the Windows and Linux installers on every PR |
+| Checks for contributors | pytest, ruff | `tsc`, oxlint, Prettier, ~400 unit tests in seconds, `cargo test` and clippy, and end-to-end tests of the Windows and Linux installers and the Android app on every PR |
 
 **What you give up, for now:**
 
