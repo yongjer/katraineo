@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parsePo } from "../src/core/i18n";
-import { KATAGO_BUILDS, katagoBuildOf } from "../src/core/katagoBuilds";
+import { canContributeWith, KATAGO_BUILDS, katagoBuildOf } from "../src/core/katagoBuilds";
 
 describe("the KataGo build of a path", () => {
   it("is the bundled one for a blank path or the bundled KataGo", () => {
@@ -19,6 +19,7 @@ describe("the KataGo build of a path", () => {
       katagoBuildOf("C:\\Users\\me\\AppData\\Roaming\\io.github.yongjer.katraineo\\katago-tensorrt\\katago.exe"),
     ).toBe("tensorrt");
     expect(katagoBuildOf("/data/katago-eigen/katago")).toBe("eigen");
+    expect(katagoBuildOf("D:\\katago-rocm120x\\katago.exe")).toBe("rocm120x");
     expect(katagoBuildOf("/data/katago-eigenavx2/katago")).toBe("eigenavx2");
   });
 
@@ -44,11 +45,20 @@ describe("the KataGo build of a path", () => {
 
   it("matches the builds the desktop app downloads", () => {
     const rust = readFileSync(join(__dirname, "../src-tauri/src/models.rs"), "utf-8");
-    const table = rust.slice(
-      rust.indexOf("const KATAGO_BUILDS"),
-      rust.indexOf("];", rust.indexOf("const KATAGO_BUILDS")),
-    );
-    const downloadable = [...table.matchAll(/^\s+"([a-z0-9]+)",\n\s+"v\d/gm)].map((m) => m[1]);
-    expect(downloadable).toEqual(KATAGO_BUILDS.filter((b) => b !== "bundled"));
+    const start = rust.indexOf("const KATAGO_BUILDS");
+    const table = rust.slice(start, rust.indexOf("\n];", start));
+    const releases = table.split(/^ {4}Release \{$/m).slice(1);
+    const id = (release: string) => /\bid: "([a-z0-9]+)"/.exec(release)?.[1];
+    expect(releases.map(id)).toEqual(KATAGO_BUILDS.filter((b) => b !== "bundled"));
+    // KataGo's ONNX Runtime builds are the ones that cannot contribute
+    const onnx = releases.filter((release) => /onnx_provider: Some/.test(release)).map(id);
+    expect(onnx).toEqual(KATAGO_BUILDS.filter((b) => !canContributeWith(`/data/katago-${b}/katago`)));
+  });
+
+  it("can contribute to KataGo's training unless it is an ONNX Runtime build", () => {
+    expect(canContributeWith("")).toBe(true);
+    expect(canContributeWith("/opt/katago")).toBe(true);
+    expect(canContributeWith("/data/katago-rocm/katago")).toBe(true);
+    expect(canContributeWith("C:\\data\\katago-directml\\katago.exe")).toBe(false);
   });
 });

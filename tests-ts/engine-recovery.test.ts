@@ -61,6 +61,11 @@ describe("what went wrong with KataGo", () => {
     expect(problem({ error: "Engine died unexpectedly (status 1)", exitCode: 1, lines: ["CL_INVALID_VALUE"] })).toBe(
       "gpu",
     );
+    for (const line of [
+      "terminate called: ROCm backend: no ROCm-capable device is detected",
+      "ONNX backend: OpenVINO provider rejected its options",
+    ])
+      expect(problem({ error: "Engine died unexpectedly (status 1)", exitCode: 1, lines: [line] })).toBe("gpu");
     expect(problem({ error: "Engine died unexpectedly (status 134)", exitCode: 134, lines: ["Aborted"] })).toBe(
       "crashed",
     );

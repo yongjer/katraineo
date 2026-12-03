@@ -1,4 +1,5 @@
-//! KataGo model files, and downloads of KataGo's release builds (CUDA, TensorRT, and the CPU builds).
+//! KataGo model files, and downloads of KataGo's release builds (CUDA, TensorRT, ROCm, ONNX Runtime and the CPU
+//! builds).
 
 use std::collections::{BTreeSet, HashMap};
 use std::io;
@@ -37,46 +38,177 @@ struct Progress {
     path: Option<String>,
 }
 
-/// The KataGo release builds the engine settings can download (src/ui/dialogs/KatagoBuilds.tsx), besides the bundled
-/// one (OpenCL; Metal on macOS): id, release, the build's part of the asset name, and the SHA-256 that GitHub lists for
-/// the Windows and the Linux asset. KataGo releases these for x64 Windows and Linux only. CUDA comes from v1.18.2, a
-/// release of the CUDA backend alone.
-const KATAGO_BUILDS: &[(&str, &str, &str, &str, &str)] = &[
-    (
-        "cuda",
-        "v1.18.2",
-        "cuda12.8-cudnn9.8.0",
-        "69a94227afaaf268634134805b9469f9f482760ee6c986d315d89525de0eefa2",
-        "2cb197fc9bc2050f29112abb5b83cdbad63936cb4605d6e199772aedc9806c02",
-    ),
-    (
-        "tensorrt",
-        "v1.18.1",
-        "trt10.9.0-cuda12.8",
-        "49b7229803b2ccee5205cc9d1f7b1a37790469405324de5e5acaafe7a8a9172a",
-        "dbf9d2929f980f15fcec3be598f052f9c9ae6ac1e1ac33c120e9c4df40facfe6",
-    ),
-    (
-        "eigenavx2",
-        "v1.18.1",
-        "eigenavx2",
-        "0d62ffa41ee04dd89dd1b80fe45e306c837231cb1e2dccb4f5780d0ca7c313db",
-        "33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79",
-    ),
-    (
-        "eigen",
-        "v1.18.1",
-        "eigen",
-        "074485cf150c38aa3bb14ac9f54f2952ffefbceb44673709bbb8a83650bf95d6",
-        "993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811",
-    ),
+/// A release build of KataGo that the engine settings can download (src/ui/dialogs/KatagoBuilds.tsx), besides the
+/// bundled one (OpenCL; Metal on macOS).
+struct Release {
+    /// as in src/core/katagoBuilds.ts
+    id: &'static str,
+    version: &'static str,
+    windows: Option<Asset>,
+    linux: Option<Asset>,
+    /// what runs the network in an ONNX Runtime build, which does not start unless it is told
+    onnx_provider: Option<&'static str>,
+}
+
+/// The file of a release for a system: the build's part of its name, and the size and the SHA-256 that GitHub lists.
+struct Asset {
+    part: &'static str,
+    size: u64,
+    sha256: &'static str,
+}
+
+/// KataGo releases these for x64 Windows and Linux only. CUDA comes from v1.18.2, a release of the CUDA backend alone.
+/// ROCm for Windows brings AMD's libraries along, in an archive for each family of graphics cards.
+const KATAGO_BUILDS: &[Release] = &[
+    Release {
+        id: "cuda",
+        version: "v1.18.2",
+        windows: Some(Asset {
+            part: "cuda12.8-cudnn9.8.0",
+            size: 10_173_580,
+            sha256: "69a94227afaaf268634134805b9469f9f482760ee6c986d315d89525de0eefa2",
+        }),
+        linux: Some(Asset {
+            part: "cuda12.8-cudnn9.8.0",
+            size: 51_350_638,
+            sha256: "2cb197fc9bc2050f29112abb5b83cdbad63936cb4605d6e199772aedc9806c02",
+        }),
+        onnx_provider: None,
+    },
+    Release {
+        id: "tensorrt",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "trt10.9.0-cuda12.8",
+            size: 8_375_820,
+            sha256: "49b7229803b2ccee5205cc9d1f7b1a37790469405324de5e5acaafe7a8a9172a",
+        }),
+        linux: Some(Asset {
+            part: "trt10.9.0-cuda12.8",
+            size: 43_122_191,
+            sha256: "dbf9d2929f980f15fcec3be598f052f9c9ae6ac1e1ac33c120e9c4df40facfe6",
+        }),
+        onnx_provider: None,
+    },
+    Release {
+        id: "rocm",
+        version: "v1.18.1",
+        windows: None,
+        linux: Some(Asset {
+            part: "rocm7.14.0",
+            size: 85_571_470,
+            sha256: "f392514b335489a1a99158171f2dd6b00aee5cfcec31f097d59e098f1cf100b4",
+        }),
+        onnx_provider: None,
+    },
+    Release {
+        id: "rocm103x",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "rocm7.13-gfx103X",
+            size: 217_380_864,
+            sha256: "1786cf55cd474cc240c12f65ba2d9971e35f8d057bd019ae570ec615476c9d59",
+        }),
+        linux: None,
+        onnx_provider: None,
+    },
+    Release {
+        id: "rocm110x",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "rocm7.13-gfx110X",
+            size: 221_478_994,
+            sha256: "2b89770a36dafe66ed90731aceb7f6f84ba082f50da39b9ef0d606c4d2af481a",
+        }),
+        linux: None,
+        onnx_provider: None,
+    },
+    Release {
+        id: "rocm1151",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "rocm7.13-gfx1151",
+            size: 176_153_193,
+            sha256: "e9c7496825ed88c8312191e6df4ae185e0363014fe6e689856da2144743ec142",
+        }),
+        linux: None,
+        onnx_provider: None,
+    },
+    Release {
+        id: "rocm120x",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "rocm7.13-gfx120X",
+            size: 556_862_129,
+            sha256: "f98f20b204d2ebb996959764e94453ccf996099ea6f46f377d6649180c5c38b3",
+        }),
+        linux: None,
+        onnx_provider: None,
+    },
+    Release {
+        id: "openvino",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "onnx-openvino2026.2.1",
+            size: 86_695_392,
+            sha256: "3bde52d034e59949d8527cfafdff5a854425048faca0a448788766dfd79bd039",
+        }),
+        linux: Some(Asset {
+            part: "onnx-openvino",
+            size: 120_160_187,
+            sha256: "e8884c576117f901d96184c9158db21c17a012a7b3093964a65aaf79fe0b87f9",
+        }),
+        onnx_provider: Some("openvino"),
+    },
+    Release {
+        id: "directml",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "onnx1.24.4-directml",
+            size: 23_584_379,
+            sha256: "cc5ab3923344a2c35b023307794850b5453f1f7ebbd80b7372bf4485d9ce37ee",
+        }),
+        linux: None,
+        onnx_provider: Some("directml"),
+    },
+    Release {
+        id: "eigenavx2",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "eigenavx2",
+            size: 5_899_607,
+            sha256: "0d62ffa41ee04dd89dd1b80fe45e306c837231cb1e2dccb4f5780d0ca7c313db",
+        }),
+        linux: Some(Asset {
+            part: "eigenavx2",
+            size: 41_821_245,
+            sha256: "33e79780dbe3bf6ee859e16f64952cdfc90f7210c8f71ad978ffcba85ad20d79",
+        }),
+        onnx_provider: None,
+    },
+    Release {
+        id: "eigen",
+        version: "v1.18.1",
+        windows: Some(Asset {
+            part: "eigen",
+            size: 5_903_072,
+            sha256: "074485cf150c38aa3bb14ac9f54f2952ffefbceb44673709bbb8a83650bf95d6",
+        }),
+        linux: Some(Asset {
+            part: "eigen",
+            size: 41_780_528,
+            sha256: "993b642601e806037003d11e43775e7b4fc65281aed9b9469b7122f18fc16811",
+        }),
+        onnx_provider: None,
+    },
 ];
 
-/// A KataGo build to download: from where, its SHA-256, the executable in it, and the folder of the app data folder it
-/// goes to.
+/// A KataGo build to download: from where, its size and SHA-256, the executable in it, and the folder of the app data
+/// folder it goes to.
 #[derive(Debug, PartialEq)]
 pub struct KatagoBuild {
     pub url: String,
+    pub size: u64,
     pub sha256: &'static str,
     pub exe_name: &'static str,
     pub dir: String,
@@ -85,21 +217,63 @@ pub struct KatagoBuild {
 
 /// The build `id` of KataGo for `os` and `arch` (as std::env::consts names them), or None when KataGo has none.
 pub fn katago_build(os: &str, arch: &str, id: &str) -> Option<KatagoBuild> {
-    let (_, version, build, windows, linux) = KATAGO_BUILDS.iter().find(|b| b.0 == id)?;
-    let (os_tag, sha256, exe_name) = match (os, arch) {
-        ("windows", "x86_64") => ("windows", *windows, "katago.exe"),
-        ("linux", "x86_64") => ("linux", *linux, "katago"),
+    let release = KATAGO_BUILDS.iter().find(|b| b.id == id)?;
+    let (asset, exe_name) = match (os, arch) {
+        ("windows", "x86_64") => (release.windows.as_ref()?, "katago.exe"),
+        ("linux", "x86_64") => (release.linux.as_ref()?, "katago"),
         _ => return None,
     };
+    let (version, part) = (release.version, asset.part);
     Some(KatagoBuild {
         url: format!(
-            "https://github.com/lightvector/KataGo/releases/download/{version}/katago-{version}-{build}-{os_tag}-x64.zip"
+            "https://github.com/lightvector/KataGo/releases/download/{version}/katago-{version}-{part}-{os}-x64.zip"
         ),
-        sha256,
+        size: asset.size,
+        sha256: asset.sha256,
         exe_name,
         dir: format!("katago-{id}"),
-        label: format!("KataGo {version} ({build})"),
+        label: format!("KataGo {version} ({part})"),
     })
+}
+
+/// A build there is for this computer, and how large its download is.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct AvailableBuild {
+    id: &'static str,
+    size: u64,
+}
+
+fn available_builds(os: &str, arch: &str) -> Vec<AvailableBuild> {
+    let available = |b: &Release| Some(AvailableBuild { id: b.id, size: katago_build(os, arch, b.id)?.size });
+    KATAGO_BUILDS.iter().filter_map(available).collect()
+}
+
+/// The builds of KataGo that can be downloaded for this computer.
+#[tauri::command]
+pub fn katago_builds() -> Vec<AvailableBuild> {
+    available_builds(std::env::consts::OS, std::env::consts::ARCH)
+}
+
+/// The ONNX Runtime provider of the downloaded build that `exe` is of, by its folder, if it is such a build.
+pub fn onnx_provider(exe: &Path) -> Option<&'static str> {
+    let folder = exe.parent()?.file_name()?.to_str()?;
+    KATAGO_BUILDS.iter().find(|b| folder.strip_prefix("katago-") == Some(b.id))?.onnx_provider
+}
+
+/// What KataGo's configuration has to be given for the build that `exe` is of, as "key=value": an ONNX Runtime build
+/// needs to know what to run on, and compiles the network for it at every start unless it has a folder to keep that
+/// in. What the user's `config` sets stays as it is.
+pub fn build_overrides(exe: &Path, config: &str) -> Vec<String> {
+    let Some(provider) = onnx_provider(exe) else { return Vec::new() };
+    let is_set = |key: &str| {
+        config.lines().any(|line| line.trim_start().strip_prefix(key).is_some_and(|l| l.trim_start().starts_with('=')))
+    };
+    let mut settings = vec![("onnxProvider", provider)];
+    if provider == "openvino" {
+        // (relative to KataGo's folder, in which it is started)
+        settings.push(("onnxOpenVINOCacheDir", "openvino-cache"));
+    }
+    settings.into_iter().filter(|(key, _)| !is_set(key)).map(|(key, value)| format!("{key}={value}")).collect()
 }
 
 /// The SHA-256 of a file, in lower-case hex.
@@ -299,13 +473,21 @@ pub async fn download_katago(app: AppHandle, state: State<'_, Downloads>, build:
     let result = match zip_result {
         Ok(zip_path) => {
             let zip_path = PathBuf::from(zip_path);
-            let unpacked = match file_sha256(&zip_path) {
-                Ok(sum) if sum == spec.sha256 => extract_katago_zip(&zip_path, &dir, spec.exe_name),
-                Ok(_) => Err(format!("The download of {name} is damaged: it is not the file KataGo released")),
-                Err(e) => Err(e),
-            };
-            let _ = std::fs::remove_file(&zip_path);
-            unpacked.map(|()| exe_path.to_string_lossy().into_owned())
+            let damaged = format!("The download of {name} is damaged: it is not the file KataGo released");
+            // (up to 1.8 GB)
+            let unpacked = tauri::async_runtime::spawn_blocking(move || {
+                let unpacked = match file_sha256(&zip_path) {
+                    Ok(sum) if sum == spec.sha256 => extract_katago_zip(&zip_path, &dir, spec.exe_name),
+                    Ok(_) => Err(damaged),
+                    Err(e) => Err(e),
+                };
+                let _ = std::fs::remove_file(&zip_path);
+                unpacked
+            });
+            unpacked
+                .await
+                .map_err(|e| e.to_string())
+                .and_then(|unpacked| unpacked.map(|()| exe_path.to_string_lossy().into_owned()))
         }
         Err(e) => Err(e),
     };
@@ -326,36 +508,37 @@ pub async fn download_katago(app: AppHandle, state: State<'_, Downloads>, build:
     result
 }
 
-/// Extract the KataGo binary and its companion DLLs/certs from a KataGo release zip archive.
+/// Unpack a KataGo release archive into `dest_dir`, with its folders (ROCm's libraries look for their files next to
+/// them), but without the readme and the example configurations. The executable comes last: when it is there, so is
+/// everything it needs.
 fn extract_katago_zip(zip_path: &Path, dest_dir: &Path, exe_name: &str) -> Result<(), String> {
     let file = std::fs::File::open(zip_path).map_err(|e| format!("Could not open {}: {e}", zip_path.display()))?;
     let mut archive = zip::ZipArchive::new(file).map_err(|e| format!("Invalid KataGo archive: {e}"))?;
-    let mut found_exe = false;
-    for i in 0..archive.len() {
-        let mut entry = archive.by_index(i).map_err(|e| e.to_string())?;
-        let Some(name) = entry.enclosed_name().and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
-        else {
-            continue;
-        };
-        let keep = name == exe_name || name.ends_with(".dll") || name == "cacert.pem";
-        if !keep || entry.is_dir() {
+    let exe = archive.index_for_name(exe_name).ok_or_else(|| format!("Archive did not contain {exe_name}"))?;
+    for i in (0..archive.len()).filter(|&i| i != exe).chain([exe]) {
+        let mut entry = archive.by_index(i).map_err(|e| format!("Invalid KataGo archive: {e}"))?;
+        // (None for a path out of the folder)
+        let Some(name) = entry.enclosed_name() else { continue };
+        let unused = name.extension().is_some_and(|x| x == "cfg" || x == "txt");
+        if entry.is_dir() || unused {
             continue;
         }
         let target = dest_dir.join(&name);
-        let mut out =
-            std::fs::File::create(&target).map_err(|e| format!("Could not create {}: {e}", target.display()))?;
-        io::copy(&mut entry, &mut out).map_err(|e| format!("Could not extract {name}: {e}"))?;
-        #[cfg(unix)]
-        if name == exe_name {
-            use std::os::unix::fs::PermissionsExt;
-            let _ = std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o755));
+        if let Some(folder) = target.parent() {
+            std::fs::create_dir_all(folder).map_err(|e| format!("Could not create {}: {e}", folder.display()))?;
         }
-        if name == exe_name {
-            found_exe = true;
+        let written = if i == exe { dest_dir.join(format!("{exe_name}.part")) } else { target.clone() };
+        std::fs::File::create(&written)
+            .and_then(|mut out| io::copy(&mut entry, &mut out))
+            .map_err(|e| format!("Could not write {}: {e}", written.display()))?;
+        if i == exe {
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(&written, std::fs::Permissions::from_mode(0o755));
+            }
+            std::fs::rename(&written, &target).map_err(|e| format!("Could not write {}: {e}", target.display()))?;
         }
-    }
-    if !found_exe {
-        return Err(format!("Archive did not contain {exe_name}"));
     }
     Ok(())
 }
@@ -412,6 +595,10 @@ async fn do_download(
     }
     file.flush().await.map_err(|e| e.to_string())?;
     drop(file);
+    let _ = app.emit(
+        event,
+        Progress { name: name.into(), received, total, done: false, cancelled: false, error: None, path: None },
+    );
     tokio::fs::rename(&part, &target).await.map_err(|e| format!("Could not move {}: {e}", part.display()))?;
     Ok(target.to_string_lossy().into_owned())
 }
@@ -442,20 +629,71 @@ mod tests {
         assert!(eigen.url.ends_with("/v1.18.1/katago-v1.18.1-eigen-windows-x64.zip"));
         assert_eq!(eigen.dir, "katago-eigen");
         assert!(katago_build("linux", "x86_64", "eigenavx2").unwrap().url.ends_with("-eigenavx2-linux-x64.zip"));
+        let rocm = katago_build("windows", "x86_64", "rocm120x").unwrap();
+        assert!(rocm.url.ends_with("/katago-v1.18.1-rocm7.13-gfx120X-windows-x64.zip"));
         // none for macOS, other processors, or builds there are none of
-        for (os, arch, id) in
-            [("macos", "aarch64", "cuda"), ("linux", "aarch64", "cuda"), ("linux", "x86_64", "opencl")]
-        {
+        for (os, arch, id) in [
+            ("macos", "aarch64", "cuda"),
+            ("linux", "aarch64", "cuda"),
+            ("linux", "x86_64", "opencl"),
+            ("linux", "x86_64", "directml"),
+            ("windows", "x86_64", "rocm"),
+        ] {
             assert_eq!(katago_build(os, arch, id), None, "{os} {arch} {id}");
         }
         // each a different SHA-256, written as GitHub lists it
-        let mut sums: Vec<&str> = KATAGO_BUILDS.iter().flat_map(|b| [b.3, b.4]).collect();
+        let assets: Vec<&Asset> = KATAGO_BUILDS.iter().flat_map(|b| [&b.windows, &b.linux]).flatten().collect();
+        let mut sums: Vec<&str> = assets.iter().map(|a| a.sha256).collect();
         assert!(sums
             .iter()
             .all(|s| s.len() == 64 && s.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())));
         sums.sort_unstable();
         sums.dedup();
-        assert_eq!(sums.len(), KATAGO_BUILDS.len() * 2);
+        assert_eq!(sums.len(), assets.len());
+    }
+
+    #[test]
+    fn lists_the_builds_there_are_for_a_system() {
+        let ids = |os, arch| available_builds(os, arch).iter().map(|b| b.id).collect::<Vec<_>>();
+        assert_eq!(ids("linux", "x86_64"), ["cuda", "tensorrt", "rocm", "openvino", "eigenavx2", "eigen"]);
+        assert_eq!(
+            ids("windows", "x86_64"),
+            [
+                "cuda",
+                "tensorrt",
+                "rocm103x",
+                "rocm110x",
+                "rocm1151",
+                "rocm120x",
+                "openvino",
+                "directml",
+                "eigenavx2",
+                "eigen"
+            ]
+        );
+        assert_eq!(available_builds("macos", "aarch64"), []);
+        assert_eq!(available_builds("windows", "aarch64"), []);
+        assert_eq!(available_builds("linux", "x86_64")[2], AvailableBuild { id: "rocm", size: 85_571_470 });
+    }
+
+    #[test]
+    fn tells_the_onnx_builds_what_to_run_on() {
+        let exe = |build: &str| PathBuf::from(format!("/data/katago-{build}/katago"));
+        let commented = "# onnxProvider = cuda\nnumSearchThreads = 8\nonnxProviderX = 1\n";
+        assert_eq!(
+            build_overrides(&exe("openvino"), commented),
+            ["onnxProvider=openvino", "onnxOpenVINOCacheDir=openvino-cache"]
+        );
+        assert_eq!(build_overrides(&exe("directml"), ""), ["onnxProvider=directml"]);
+        // what the user's configuration says stays
+        assert_eq!(
+            build_overrides(&exe("openvino"), "  onnxProvider=cpu\r\n"),
+            ["onnxOpenVINOCacheDir=openvino-cache"]
+        );
+        // the others have no such settings, and KataGo says so of settings it does not know
+        for other in [exe("cuda"), exe("rocm"), exe("onnx"), PathBuf::from("/opt/katago"), PathBuf::from("katago")] {
+            assert!(build_overrides(&other, "").is_empty(), "{}", other.display());
+        }
     }
 
     #[test]
@@ -466,28 +704,65 @@ mod tests {
         let _ = std::fs::remove_file(&path);
     }
 
-    #[test]
-    fn extracts_katago_binary_and_dlls_only() {
-        let dir = std::env::temp_dir().join(format!("katraineo-zip-test-{}", std::process::id()));
+    /// A zip of `files` in a new folder; the folder and the zip.
+    fn test_zip(name: &str, files: &[(&str, &[u8])]) -> (PathBuf, PathBuf) {
+        let dir = std::env::temp_dir().join(format!("katraineo-zip-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::create_dir_all(dir.join("katago-x")).unwrap();
         let zip_path = dir.join("test.zip");
-        {
-            let f = std::fs::File::create(&zip_path).unwrap();
-            let mut w = zip::ZipWriter::new(f);
-            let opts = zip::write::SimpleFileOptions::default();
-            w.start_file("katago.exe", opts).unwrap();
-            io::Write::write_all(&mut w, b"exe").unwrap();
-            w.start_file("z.dll", opts).unwrap();
-            io::Write::write_all(&mut w, b"dll").unwrap();
-            w.start_file("README.txt", opts).unwrap();
-            io::Write::write_all(&mut w, b"ignore").unwrap();
-            w.finish().unwrap();
+        let mut w = zip::ZipWriter::new(std::fs::File::create(&zip_path).unwrap());
+        for (name, contents) in files {
+            w.start_file(*name, zip::write::SimpleFileOptions::default()).unwrap();
+            io::Write::write_all(&mut w, contents).unwrap();
         }
-        extract_katago_zip(&zip_path, &dir, "katago.exe").unwrap();
-        assert_eq!(std::fs::read(dir.join("katago.exe")).unwrap(), b"exe");
-        assert_eq!(std::fs::read(dir.join("z.dll")).unwrap(), b"dll");
-        assert!(!dir.join("README.txt").exists());
+        w.finish().unwrap();
+        (dir, zip_path)
+    }
+
+    #[test]
+    fn unpacks_katago_with_its_folders() {
+        let (dir, zip_path) = test_zip(
+            "folders",
+            &[
+                ("katago.exe", b"exe"),
+                ("README.txt", b"not needed"),
+                ("default_gtp.cfg", b"not needed"),
+                ("z.dll", b"dll"),
+                ("cacert.pem", b"pem"),
+                ("rocblas/library/gfx1100/a.dat", b"dat"),
+                ("../outside.dll", b"not in the folder"),
+            ],
+        );
+        let to = dir.join("katago-x");
+        std::fs::write(to.join("katago.exe"), b"an older one").unwrap();
+        extract_katago_zip(&zip_path, &to, "katago.exe").unwrap();
+        for (name, contents) in
+            [("katago.exe", "exe"), ("z.dll", "dll"), ("cacert.pem", "pem"), ("rocblas/library/gfx1100/a.dat", "dat")]
+        {
+            assert_eq!(std::fs::read_to_string(to.join(name)).unwrap(), contents, "{name}");
+        }
+        let mut names: Vec<_> =
+            std::fs::read_dir(&to).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        names.sort();
+        assert_eq!(names, ["cacert.pem", "katago.exe", "rocblas", "z.dll"]);
+        assert!(!dir.join("outside.dll").exists());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn leaves_no_executable_when_unpacking_fails() {
+        // a file where a folder has to go
+        let (dir, zip_path) = test_zip("fails", &[("katago", b"exe"), ("lib/a.dat", b"dat")]);
+        let to = dir.join("katago-x");
+        std::fs::write(to.join("lib"), b"in the way").unwrap();
+        assert!(extract_katago_zip(&zip_path, &to, "katago").is_err());
+        assert!(!to.join("katago").exists());
+        let (other, zip_path) = test_zip("no-exe", &[("readme", b"")]);
+        assert_eq!(
+            extract_katago_zip(&zip_path, &other, "katago.exe").unwrap_err(),
+            "Archive did not contain katago.exe"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&other);
     }
 }

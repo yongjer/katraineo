@@ -22,7 +22,7 @@ use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::Message;
 
 #[cfg(desktop)]
-use crate::{appimage, paths};
+use crate::{appimage, models, paths};
 
 #[derive(Default)]
 pub struct EngineState {
@@ -200,6 +200,10 @@ fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<(Command, Vec
         "-override-config".into(),
         format!("homeDataDir={}", path_str(&data_dir)),
     ]);
+    let config_text = std::fs::read(&config).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+    for setting in models::build_overrides(&exe, &config_text) {
+        args.extend(["-override-config".into(), setting]);
+    }
     let mut cmd = Command::new(&exe);
     cmd.args(&args);
     appimage::restore_host_env(&mut cmd);

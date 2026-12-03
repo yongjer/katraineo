@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { t } from "../../core/i18n";
+import { canContributeWith } from "../../core/katagoBuilds";
 import { CONTRIBUTE_SIGNUP_URL } from "../../core/links";
 import type { ContributeSettings } from "../../state/config";
 import { platform } from "../../state/platform";
@@ -21,6 +22,7 @@ import { Field, Modal, NumberInput } from "./common";
 export function ContributeDialog() {
   const status = useStore((s) => s.contribute);
   const saved = useStore((s) => s.config.contribute);
+  const canContribute = useStore((s) => canContributeWith(s.config.engine.katago));
   const [settings, setSettings] = useState<ContributeSettings>(() => structuredClone(saved));
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
@@ -103,13 +105,22 @@ export function ContributeDialog() {
           <button className="text-button" onClick={close}>
             {t("unsaved:cancel")}
           </button>
-          <button className="primary" disabled={starting || folderMissing} onClick={() => void start()}>
+          <button
+            className="primary"
+            disabled={starting || folderMissing || !canContribute}
+            onClick={() => void start()}
+          >
             {t("contribute:start")}
           </button>
         </div>
       }
     >
       <p className="dialog-note contribute-note">{t("contribute:intro")}</p>
+      {!canContribute && (
+        <p className="batch-error" role="alert">
+          {t("contribute:onnx")}
+        </p>
+      )}
       <h3>{t("contribute:login")}</h3>
       <Field label={t("contribute:username")}>
         <span className="input-with-browse">
