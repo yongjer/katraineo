@@ -438,9 +438,7 @@ msgstr ""
 "d'une animation"
 
 msgid "general:debug_level"
-msgstr ""
-"Niveau de débogage \n"
-"affiché dans la console"
+msgstr "Niveau de débogage"
 
 msgid "general:debug_level:hint"
 msgstr ""
@@ -2549,3 +2547,493 @@ msgstr "Partie"
 #, fuzzy
 msgid "dialog:failed"
 msgstr "Impossible d'ouvrir cette fenêtre : {error}"
+
+# Added with Katraineo 2.4.0 and 2.5.0, as machine-assisted drafts like those of 2.3.0 above.
+
+#, fuzzy
+msgid "engine:remote_url:mobile"
+msgstr "L'adresse qu'affiche katago-ws-server.mjs sur votre ordinateur, comme ws://192.168.1.20:8766/?token=…. Copiez-la sur cet appareil et collez-la ici : un téléphone ou une tablette ne peut pas faire tourner KataGo."
+
+#, fuzzy
+msgid "settings:stored:browser"
+msgstr "Les paramètres sont enregistrés dans ce navigateur."
+
+#, fuzzy
+msgid "settings:stored:app"
+msgstr "Les paramètres sont enregistrés dans l'espace de stockage de l'application."
+
+#, fuzzy
+msgid "engine:recovery:title"
+msgstr "KataGo n'est pas en marche"
+
+#, fuzzy
+msgid "engine:recovery:retry"
+msgstr "Réessayer"
+
+#, fuzzy
+msgid "engine:recovery:help"
+msgstr "Dépannage"
+
+#, fuzzy
+msgid "engine:recovery:lines"
+msgstr "Les derniers messages de KataGo"
+
+#, fuzzy
+msgid "engine:problem:no-server"
+msgstr "Katraineo a besoin ici d'un serveur KataGo : saisissez son adresse dans les paramètres du moteur. Sur votre ordinateur, katago-ws-server.mjs (dans le zip de la version web) partage son KataGo et affiche l'adresse à utiliser."
+
+#, fuzzy
+msgid "engine:problem:remote"
+msgstr "Le serveur KataGo n'a pas répondu. Vérifiez qu'il est toujours en marche, que son adresse et son jeton sont corrects, et que cet appareil peut l'atteindre (sur le même réseau, à l'adresse que le serveur affiche). Une page ouverte en https ne peut se connecter qu'à un serveur wss://."
+
+#, fuzzy
+msgid "engine:problem:not-found"
+msgstr "Il n'y a pas de programme KataGo à l'endroit indiqué dans les paramètres du moteur : choisissez-le de nouveau avec « Parcourir… »."
+
+#, fuzzy
+msgid "engine:problem:missing-file"
+msgstr "Un fichier dont KataGo a besoin, son modèle ou sa configuration, n'est pas à l'endroit indiqué dans les paramètres du moteur : choisissez-le de nouveau."
+
+#, fuzzy
+msgid "engine:problem:library"
+msgstr "KataGo n'a pas pu charger une bibliothèque dont il a besoin. Sous Windows, installez la dernière version de Microsoft Visual C++ Redistributable. Sous Linux, installez KataGo depuis votre distribution, ou utilisez sa version CPU. Sous macOS, installez-le avec Homebrew (brew install katago) et choisissez-le dans les paramètres du moteur."
+
+#, fuzzy
+msgid "engine:problem:gpu"
+msgstr "KataGo n'a pas pu utiliser la carte graphique. Mettez à jour le pilote graphique, vérifiez ce que demande la version de KataGo choisie dans les paramètres du moteur, ou utilisez la version CPU, qui se passe de carte graphique mais est plus lente."
+
+#, fuzzy
+msgid "engine:problem:crashed"
+msgstr "KataGo s'est arrêté de façon inattendue. Ses derniers messages sont ci-dessous, et tout se trouve dans le journal de KataGo. Réessayez, ou modifiez les paramètres du moteur : un modèle trop gros pour cet ordinateur, ou trop de threads, peut en être la cause."
+
+#, fuzzy
+msgid "engine:remote_url:web"
+msgstr "L'adresse d'un serveur KataGo, comme katago-ws-server.mjs sur votre ordinateur (voir « Web version » dans le README) : un navigateur ne peut pas faire tourner KataGo. Une page ouverte en https ne peut se connecter qu'à une adresse wss://."
+
+#, fuzzy
+msgid "menu:issues"
+msgstr "Aide et signalement de bugs"
+
+#, fuzzy
+msgid "debug:hint"
+msgstr "Ce que le journal de KataGo (dans le menu principal) garde des échanges avec KataGo. Activez-le pour signaler un problème."
+
+#, fuzzy
+msgid "debug:0"
+msgstr "Désactivé"
+
+#, fuzzy
+msgid "debug:1"
+msgstr "Requêtes envoyées à KataGo"
+
+#, fuzzy
+msgid "debug:2"
+msgstr "Requêtes et réponses de KataGo"
+
+#, fuzzy
+msgid "lock:ai"
+msgstr "Verrouiller l'IA pendant la partie"
+
+#, fuzzy
+msgid "lock:ai:hint"
+msgstr "En mode Partie, masquer les coups recommandés par KataGo, son évaluation des coups, le score, le pronostic et le graphique jusqu'à la fin de la partie. Le mode Analyse les montre toujours."
+
+#, fuzzy
+msgid "lock:hidden"
+msgstr "IA verrouillée : l'avis de KataGo s'affiche à la fin de la partie, ou en mode Analyse."
+
+#, fuzzy
+msgid "gameinfo:black"
+msgstr "Noir"
+
+#, fuzzy
+msgid "gameinfo:white"
+msgstr "Blanc"
+
+#, fuzzy
+msgid "gameinfo:name"
+msgstr "Nom"
+
+#, fuzzy
+msgid "gameinfo:rank"
+msgstr "Niveau"
+
+#, fuzzy
+msgid "gameinfo:title"
+msgstr "Nom de la partie"
+
+#, fuzzy
+msgid "gameinfo:hint"
+msgstr "Modifier les règles ou le komi relance l'analyse de toute la partie."
+
+#, fuzzy
+msgid "gameinfo:reanalyzing"
+msgstr "Règles ou komi modifiés : toute la partie est de nouveau analysée."
+
+#, fuzzy
+msgid "theme:files"
+msgstr "Importez un fichier de thème (.json, ou .zip avec des images) de Katraineo ou de KaTrain pour changer les couleurs de l'application et du goban, ou les images du goban et des pierres."
+
+#, fuzzy
+msgid "theme:folder"
+msgstr "Importez un fichier de thème (.json, ou .zip avec des images) de Katraineo ou de KaTrain, ou placez-le dans {folder} : il change les couleurs de l'application et du goban, ou les images du goban et des pierres."
+
+#, fuzzy
+msgid "theme:missing"
+msgstr "{name} (introuvable)"
+
+#, fuzzy
+msgid "theme:import"
+msgstr "Importer…"
+
+#, fuzzy
+msgid "theme:remove"
+msgstr "Supprimer"
+
+#, fuzzy
+msgid "theme:reload"
+msgstr "Relire les fichiers de thème"
+
+#, fuzzy
+msgid "theme:failed"
+msgstr "Impossible de lire le thème {file} : {error}"
+
+#, fuzzy
+msgid "theme:taken"
+msgstr "Un thème du dossier des thèmes s'appelle déjà {name}."
+
+#, fuzzy
+msgid "theme:imported"
+msgstr "Thème {name} importé."
+
+#, fuzzy
+msgid "engine:build"
+msgstr "Version de KataGo"
+
+#, fuzzy
+msgid "engine:build:bundled"
+msgstr "Incluse (OpenCL)"
+
+#, fuzzy
+msgid "engine:build:cuda"
+msgstr "NVIDIA CUDA"
+
+#, fuzzy
+msgid "engine:build:tensorrt"
+msgstr "NVIDIA TensorRT"
+
+#, fuzzy
+msgid "engine:build:eigenavx2"
+msgstr "CPU (Eigen AVX2)"
+
+#, fuzzy
+msgid "engine:build:eigen"
+msgstr "CPU (Eigen, tout processeur)"
+
+#, fuzzy
+msgid "engine:build:custom"
+msgstr "La vôtre (chemin ci-dessous)"
+
+#, fuzzy
+msgid "engine:build:custom:hint"
+msgstr "Le KataGo du chemin ci-dessous."
+
+#, fuzzy
+msgid "engine:build:needs:bundled"
+msgstr "Toute carte graphique avec des pilotes OpenCL. Sur une carte NVIDIA, CUDA ou TensorRT est plus rapide ; sur une carte AMD, ROCm ; et sur une carte Intel, OpenVINO."
+
+#, fuzzy
+msgid "engine:build:needs:cuda"
+msgstr "Une carte graphique NVIDIA, avec CUDA 12.8 et cuDNN 9.8 ou plus récent installés depuis NVIDIA. En général la plus rapide."
+
+#, fuzzy
+msgid "engine:build:needs:tensorrt"
+msgstr "Une carte graphique NVIDIA, avec CUDA 12.8 et TensorRT 10.9 installés depuis NVIDIA. Démarre plus lentement que CUDA."
+
+#, fuzzy
+msgid "engine:build:needs:eigenavx2"
+msgstr "Sans carte graphique : un processeur avec AVX2 (la plupart depuis 2013). Beaucoup plus lente qu'une carte graphique."
+
+#, fuzzy
+msgid "engine:build:needs:eigen"
+msgstr "Sans carte graphique, avec n'importe quel processeur : la plus lente, pour les cas où Eigen AVX2 ne démarre pas."
+
+#, fuzzy
+msgid "engine:build:download"
+msgstr "Télécharger"
+
+#, fuzzy
+msgid "contribute:running"
+msgstr "Participation à l'entraînement de KataGo"
+
+#, fuzzy
+msgid "contribute:intro"
+msgstr "KataGo joue des parties d'entraînement sur cet ordinateur et les envoie à katagotraining.org, où elles servent à entraîner ses prochains réseaux. Il vous faut un compte sur ce site. Les parties s'affichent dans leur propre onglet pendant qu'elles se jouent."
+
+#, fuzzy
+msgid "contribute:password:hint"
+msgstr "Conservé dans le trousseau du système, jamais dans le fichier des paramètres."
+
+#, fuzzy
+msgid "contribute:password:saved"
+msgstr "Le trousseau contient le mot de passe de ce compte : laissez ce champ vide pour l'utiliser."
+
+#, fuzzy
+msgid "contribute:remember"
+msgstr "Retenir le mot de passe dans le trousseau"
+
+#, fuzzy
+msgid "contribute:forget"
+msgstr "Oublier"
+
+#, fuzzy
+msgid "contribute:password-forgotten"
+msgstr "Le mot de passe a été retiré du trousseau."
+
+#, fuzzy
+msgid "contribute:keychain-failed"
+msgstr "Le trousseau du système n'a pas pu être utilisé : {error}"
+
+#, fuzzy
+msgid "contribute:games"
+msgstr "Parties"
+
+#, fuzzy
+msgid "contribute:savepath"
+msgstr "Dossier des SGF"
+
+#, fuzzy
+msgid "contribute:savepath:hint"
+msgstr "Enregistrer chaque partie terminée au format SGF, avec l'analyse de KataGo."
+
+#, fuzzy
+msgid "contribute:engine-note"
+msgstr "Le moteur d'analyse s'arrête pendant la participation, et redémarre ensuite."
+
+#, fuzzy
+msgid "contribute:no-username"
+msgstr "Saisissez votre identifiant katagotraining.org."
+
+#, fuzzy
+msgid "contribute:no-password"
+msgstr "Saisissez votre mot de passe katagotraining.org."
+
+#, fuzzy
+msgid "contribute:starting"
+msgstr "Démarrage de KataGo…"
+
+#, fuzzy
+msgid "contribute:failed"
+msgstr "La participation n'a pas pu démarrer : {error}"
+
+#, fuzzy
+msgid "contribute:server-error"
+msgstr "La participation s'est arrêtée : {error}"
+
+#, fuzzy
+msgid "contribute:crashed"
+msgstr "KataGo a cessé de participer de façon inattendue (code de sortie {code}). Le journal de KataGo en dit plus."
+
+#, fuzzy
+msgid "contribute:stopped"
+msgstr "Participation terminée. Parties envoyées : {count}."
+
+#, fuzzy
+msgid "contribute:engine-waits"
+msgstr "Le moteur d'analyse redémarre à la fin de la participation."
+
+#, fuzzy
+msgid "contribute:game"
+msgstr "Partie d'entraînement {id}"
+
+#, fuzzy
+msgid "contribute:watch"
+msgstr "Regarder"
+
+#, fuzzy
+msgid "contribute:pause"
+msgstr "Suspendre"
+
+#, fuzzy
+msgid "contribute:resume"
+msgstr "Reprendre"
+
+#, fuzzy
+msgid "contribute:paused"
+msgstr "En pause"
+
+#, fuzzy
+msgid "contribute:finish"
+msgstr "Finir et arrêter"
+
+#, fuzzy
+msgid "contribute:finish:hint"
+msgstr "Arrêter une fois les parties en cours terminées et envoyées (cela peut prendre un moment)"
+
+#, fuzzy
+msgid "contribute:finishing"
+msgstr "Fin des parties en cours avant l'arrêt…"
+
+#, fuzzy
+msgid "contribute:stop"
+msgstr "Arrêter tout de suite"
+
+#, fuzzy
+msgid "contribute:stop:hint"
+msgstr "Arrêter tout de suite : les parties en cours ne sont pas envoyées"
+
+#, fuzzy
+msgid "contribute:stopping"
+msgstr "Arrêt en cours…"
+
+#, fuzzy
+msgid "contribute:stats"
+msgstr "Envoyées : {uploaded} · {moves} coups/min · {visits} visites/s"
+
+#, fuzzy
+msgid "contribute:shown"
+msgstr "Partie {id}, coup {move}"
+
+#, fuzzy
+msgid "contribute:result"
+msgstr "résultat {result}"
+
+#, fuzzy
+msgid "contribute:waiting"
+msgstr "encore {count} à montrer"
+
+#, fuzzy
+msgid "contribute:seconds"
+msgstr "{seconds} s/coup"
+
+#, fuzzy
+msgid "analysis:rotate"
+msgstr "Tourner le goban"
+
+#, fuzzy
+msgid "appearance:territory"
+msgstr "Prévisions territoriales"
+
+#, fuzzy
+msgid "appearance:territory:blended"
+msgstr "Couleurs fondues"
+
+#, fuzzy
+msgid "appearance:territory:shaded"
+msgstr "Carrés ombrés"
+
+#, fuzzy
+msgid "appearance:territory:marks"
+msgstr "Marques sur les intersections"
+
+#, fuzzy
+msgid "appearance:territory:blocks"
+msgstr "Blocs pleins"
+
+#, fuzzy
+msgid "appearance:stone-marks"
+msgstr "Marques sur les pierres"
+
+#, fuzzy
+msgid "appearance:stone-marks:hint"
+msgstr "Quand les prévisions territoriales sont affichées : un carré de la couleur du joueur à qui l'intersection devrait revenir."
+
+#, fuzzy
+msgid "appearance:stone-marks:weak"
+msgstr "Pierres qui devraient mourir"
+
+#, fuzzy
+msgid "appearance:stone-marks:all"
+msgstr "Toutes les pierres"
+
+#, fuzzy
+msgid "appearance:stone-marks:none"
+msgstr "Aucune"
+
+#, fuzzy
+msgid "appearance:board:theme"
+msgstr "L'image du thème"
+
+#, fuzzy
+msgid "appearance:stones:theme"
+msgstr "Les images du thème"
+
+#, fuzzy
+msgid "theme:imported-partly"
+msgstr "Thème {name} importé. Éléments ignorés : {count} (voir le journal de KataGo)."
+
+#, fuzzy
+msgid "engine:build:rocm"
+msgstr "AMD ROCm"
+
+#, fuzzy
+msgid "engine:build:rocm103x"
+msgstr "Radeon RX 6000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm110x"
+msgstr "Radeon RX 7000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm1151"
+msgstr "Ryzen AI Max (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm120x"
+msgstr "Radeon RX 9000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:openvino"
+msgstr "Intel OpenVINO"
+
+#, fuzzy
+msgid "engine:build:directml"
+msgstr "DirectML"
+
+#, fuzzy
+msgid "engine:build:needs:rocm"
+msgstr "Une carte graphique AMD, avec ROCm 7.14 installé depuis AMD. Beaucoup plus rapide qu'OpenCL. Le premier démarrage avec un modèle peut prendre une minute."
+
+#, fuzzy
+msgid "engine:build:needs:rocm103x"
+msgstr "Une Radeon RX 6000 ou une autre carte RDNA 2, avec un pilote AMD récent. Beaucoup plus rapide qu'OpenCL. Le premier démarrage avec un modèle peut prendre une minute."
+
+#, fuzzy
+msgid "engine:build:needs:rocm110x"
+msgstr "Une Radeon RX 7000 ou une autre carte RDNA 3, y compris dans un processeur (Radeon 780M), avec un pilote AMD récent. Beaucoup plus rapide qu'OpenCL. Le premier démarrage avec un modèle peut prendre une minute."
+
+#, fuzzy
+msgid "engine:build:needs:rocm1151"
+msgstr "Un processeur Ryzen AI Max, avec un pilote AMD récent. Beaucoup plus rapide qu'OpenCL. Le premier démarrage avec un modèle peut prendre une minute."
+
+#, fuzzy
+msgid "engine:build:needs:rocm120x"
+msgstr "Une Radeon RX 9000 ou une autre carte RDNA 4, avec un pilote AMD récent. Beaucoup plus rapide qu'OpenCL. Le premier démarrage avec un modèle peut prendre une minute."
+
+#, fuzzy
+msgid "engine:build:needs:openvino"
+msgstr "Une carte graphique Intel, y compris dans un processeur, avec le pilote d'Intel (sous Linux, son pilote OpenCL). Ne permet pas de participer à l'entraînement de KataGo."
+
+#, fuzzy
+msgid "engine:build:needs:directml"
+msgstr "Toute carte graphique avec DirectX 12 : pour les cas où ni les versions prévues pour votre carte ni OpenCL ne fonctionnent. Ne permet pas de participer à l'entraînement de KataGo."
+
+#, fuzzy
+msgid "engine:build:unpacking"
+msgstr "Décompression…"
+
+#, fuzzy
+msgid "contribute:onnx"
+msgstr "Les versions OpenVINO et DirectML de KataGo ne permettent pas de participer : choisissez une autre version de KataGo dans les paramètres du moteur."
+
+#, fuzzy
+msgid "menu:share"
+msgstr "Partager…"
+
+#, fuzzy
+msgid "share:failed"
+msgstr "Échec du partage : {error}"
+
+#, fuzzy
+msgid "import:not-shared"
+msgstr "Ni une partie, ni un lien vers une partie : {contents}"

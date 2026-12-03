@@ -424,7 +424,7 @@ msgid "general:anim_pv_time"
 msgstr "手順アニメーションの一手毎の時間"
 
 msgid "general:debug_level"
-msgstr "コンソールのデバッグレベル"
+msgstr "デバッグレベル"
 
 msgid "general:debug_level:hint"
 msgstr "エラーを報告する際は1に設定を"
@@ -2541,3 +2541,493 @@ msgstr "全局"
 #, fuzzy
 msgid "dialog:failed"
 msgstr "このウィンドウを開けませんでした：{error}"
+
+# Added with Katraineo 2.4.0 and 2.5.0, as machine-assisted drafts like those of 2.3.0 above.
+
+#, fuzzy
+msgid "engine:remote_url:mobile"
+msgstr "パソコンで katago-ws-server.mjs を実行すると表示されるアドレスです。例：ws://192.168.1.20:8766/?token=…。この端末にコピーして、ここに貼り付けてください：スマートフォンやタブレットでは KataGo を実行できません。"
+
+#, fuzzy
+msgid "settings:stored:browser"
+msgstr "設定はこのブラウザーに保存されます。"
+
+#, fuzzy
+msgid "settings:stored:app"
+msgstr "設定はこのアプリの保存領域に保存されます。"
+
+#, fuzzy
+msgid "engine:recovery:title"
+msgstr "KataGo が動いていません"
+
+#, fuzzy
+msgid "engine:recovery:retry"
+msgstr "再試行"
+
+#, fuzzy
+msgid "engine:recovery:help"
+msgstr "トラブルシューティング"
+
+#, fuzzy
+msgid "engine:recovery:lines"
+msgstr "KataGo の最後の出力"
+
+#, fuzzy
+msgid "engine:problem:no-server"
+msgstr "ここでは KataGo サーバーが必要です：エンジン設定にそのアドレスを入力してください。パソコンの katago-ws-server.mjs（ウェブ版の zip の中）が、そのパソコンの KataGo を共有し、使うアドレスを表示します。"
+
+#, fuzzy
+msgid "engine:problem:remote"
+msgstr "KataGo サーバーが応答しません。サーバーがまだ動いているか、アドレスとトークンが正しいか、この端末から接続できるか（同じネットワークで、サーバーが表示するアドレス）を確認してください。https で開いたページは wss:// のサーバーにしか接続できません。"
+
+#, fuzzy
+msgid "engine:problem:not-found"
+msgstr "エンジン設定の場所に KataGo のプログラムがありません：そこで「参照…」から選び直してください。"
+
+#, fuzzy
+msgid "engine:problem:missing-file"
+msgstr "KataGo に必要なファイル（モデルまたは設定ファイル）がエンジン設定の場所にありません：そこで選び直してください。"
+
+#, fuzzy
+msgid "engine:problem:library"
+msgstr "KataGo が必要なライブラリを読み込めませんでした。Windows では最新の Microsoft Visual C++ 再頒布可能パッケージをインストールしてください。Linux ではディストリビューションの KataGo をインストールするか、CPU 版を使ってください。macOS では Homebrew でインストールし（brew install katago）、エンジン設定で選んでください。"
+
+#, fuzzy
+msgid "engine:problem:gpu"
+msgstr "KataGo がグラフィックカードを使えませんでした。グラフィックドライバーを更新するか、エンジン設定で選んだ KataGo の版に必要なものを確認するか、グラフィックカードが不要で低速な CPU 版を使ってください。"
+
+#, fuzzy
+msgid "engine:problem:crashed"
+msgstr "KataGo が予期せず止まりました。最後の出力は下に、すべての出力は KataGo ログにあります。再試行するか、エンジン設定を変更してください：このパソコンには大きすぎるモデルや、多すぎるスレッドが原因で止まることがあります。"
+
+#, fuzzy
+msgid "engine:remote_url:web"
+msgstr "パソコンの katago-ws-server.mjs など、KataGo サーバーのアドレスです（README の「Web version」を参照）：ブラウザーでは KataGo を実行できません。https で開いたページは wss:// のアドレスにしか接続できません。"
+
+#, fuzzy
+msgid "menu:issues"
+msgstr "サポートと不具合の報告"
+
+#, fuzzy
+msgid "debug:hint"
+msgstr "KataGo とのやり取りをどこまで KataGo ログ（メインメニュー）に残すか。不具合を報告するときは有効にしてください。"
+
+#, fuzzy
+msgid "debug:0"
+msgstr "オフ"
+
+#, fuzzy
+msgid "debug:1"
+msgstr "KataGo への問い合わせ"
+
+#, fuzzy
+msgid "debug:2"
+msgstr "問い合わせと KataGo の回答"
+
+#, fuzzy
+msgid "lock:ai"
+msgstr "対局中は AI をロック"
+
+#, fuzzy
+msgid "lock:ai:hint"
+msgstr "対局モードでは、KataGo の上位候補、着手の評価、目差、勝率、グラフを終局まで隠します。分析モードでは常に表示します。"
+
+#, fuzzy
+msgid "lock:hidden"
+msgstr "AI をロック中：KataGo の見方は、終局後か分析モードで表示されます。"
+
+#, fuzzy
+msgid "gameinfo:black"
+msgstr "黒"
+
+#, fuzzy
+msgid "gameinfo:white"
+msgstr "白"
+
+#, fuzzy
+msgid "gameinfo:name"
+msgstr "名前"
+
+#, fuzzy
+msgid "gameinfo:rank"
+msgstr "棋力"
+
+#, fuzzy
+msgid "gameinfo:title"
+msgstr "対局名"
+
+#, fuzzy
+msgid "gameinfo:hint"
+msgstr "ルールやコミを変えると、対局全体を分析し直します。"
+
+#, fuzzy
+msgid "gameinfo:reanalyzing"
+msgstr "ルールまたはコミが変わりました：対局全体を分析し直しています。"
+
+#, fuzzy
+msgid "theme:files"
+msgstr "Katraineo または KaTrain のテーマファイル（.json、または画像入りの .zip）を取り込んで、アプリと碁盤の色や、碁盤と碁石の画像を変更できます。"
+
+#, fuzzy
+msgid "theme:folder"
+msgstr "Katraineo または KaTrain のテーマファイル（.json、または画像入りの .zip）を取り込むか、{folder} に置いてください：アプリと碁盤の色や、碁盤と碁石の画像を変更できます。"
+
+#, fuzzy
+msgid "theme:missing"
+msgstr "{name}（見つかりません）"
+
+#, fuzzy
+msgid "theme:import"
+msgstr "取り込む…"
+
+#, fuzzy
+msgid "theme:remove"
+msgstr "削除"
+
+#, fuzzy
+msgid "theme:reload"
+msgstr "テーマファイルを読み直す"
+
+#, fuzzy
+msgid "theme:failed"
+msgstr "テーマ {file} を読み込めません：{error}"
+
+#, fuzzy
+msgid "theme:taken"
+msgstr "テーマフォルダーに {name} という名前のテーマがすでにあります。"
+
+#, fuzzy
+msgid "theme:imported"
+msgstr "テーマ {name} を取り込みました。"
+
+#, fuzzy
+msgid "engine:build"
+msgstr "KataGo の版"
+
+#, fuzzy
+msgid "engine:build:bundled"
+msgstr "同梱（OpenCL）"
+
+#, fuzzy
+msgid "engine:build:cuda"
+msgstr "NVIDIA CUDA"
+
+#, fuzzy
+msgid "engine:build:tensorrt"
+msgstr "NVIDIA TensorRT"
+
+#, fuzzy
+msgid "engine:build:eigenavx2"
+msgstr "CPU（Eigen AVX2）"
+
+#, fuzzy
+msgid "engine:build:eigen"
+msgstr "CPU（Eigen、すべてのプロセッサー）"
+
+#, fuzzy
+msgid "engine:build:custom"
+msgstr "自分で用意したもの（下のパス）"
+
+#, fuzzy
+msgid "engine:build:custom:hint"
+msgstr "下のパスにある KataGo。"
+
+#, fuzzy
+msgid "engine:build:needs:bundled"
+msgstr "OpenCL ドライバーのあるグラフィックカードならどれでも。NVIDIA のカードでは CUDA か TensorRT、AMD のカードでは ROCm、Intel のカードでは OpenVINO のほうが高速です。"
+
+#, fuzzy
+msgid "engine:build:needs:cuda"
+msgstr "NVIDIA のグラフィックカードと、NVIDIA からインストールした CUDA 12.8 および cuDNN 9.8 以降。たいてい最も高速です。"
+
+#, fuzzy
+msgid "engine:build:needs:tensorrt"
+msgstr "NVIDIA のグラフィックカードと、NVIDIA からインストールした CUDA 12.8 および TensorRT 10.9。起動は CUDA より時間がかかります。"
+
+#, fuzzy
+msgid "engine:build:needs:eigenavx2"
+msgstr "グラフィックカード不要：AVX2 対応のプロセッサー（2013 年以降のほとんど）。グラフィックカードよりずっと低速です。"
+
+#, fuzzy
+msgid "engine:build:needs:eigen"
+msgstr "グラフィックカード不要、プロセッサーも問いません：最も低速で、Eigen AVX2 が起動しないとき用です。"
+
+#, fuzzy
+msgid "engine:build:download"
+msgstr "ダウンロード"
+
+#, fuzzy
+msgid "contribute:running"
+msgstr "KataGo の訓練に協力中"
+
+#, fuzzy
+msgid "contribute:intro"
+msgstr "KataGo がこのパソコンで訓練用の対局を打ち、katagotraining.org にアップロードします。対局は KataGo の次のネットワークの訓練に使われます。katagotraining.org のアカウントが必要です。対局は、打っている間、専用のタブに表示されます。"
+
+#, fuzzy
+msgid "contribute:password:hint"
+msgstr "システムのキーチェーンに保存され、設定ファイルには保存されません。"
+
+#, fuzzy
+msgid "contribute:password:saved"
+msgstr "キーチェーンにこのアカウントのパスワードがあります：空のままにするとそれを使います。"
+
+#, fuzzy
+msgid "contribute:remember"
+msgstr "パスワードをキーチェーンに記憶"
+
+#, fuzzy
+msgid "contribute:forget"
+msgstr "忘れる"
+
+#, fuzzy
+msgid "contribute:password-forgotten"
+msgstr "パスワードをキーチェーンから削除しました。"
+
+#, fuzzy
+msgid "contribute:keychain-failed"
+msgstr "システムのキーチェーンを使えませんでした：{error}"
+
+#, fuzzy
+msgid "contribute:games"
+msgstr "対局"
+
+#, fuzzy
+msgid "contribute:savepath"
+msgstr "SGF のフォルダー"
+
+#, fuzzy
+msgid "contribute:savepath:hint"
+msgstr "終わった対局を KataGo の分析付きで SGF に保存します。"
+
+#, fuzzy
+msgid "contribute:engine-note"
+msgstr "協力している間は分析エンジンを止め、協力をやめると再び起動します。"
+
+#, fuzzy
+msgid "contribute:no-username"
+msgstr "katagotraining.org のユーザ名を入力してください。"
+
+#, fuzzy
+msgid "contribute:no-password"
+msgstr "katagotraining.org のパスワードを入力してください。"
+
+#, fuzzy
+msgid "contribute:starting"
+msgstr "KataGo を起動中…"
+
+#, fuzzy
+msgid "contribute:failed"
+msgstr "協力を開始できませんでした：{error}"
+
+#, fuzzy
+msgid "contribute:server-error"
+msgstr "協力を停止しました：{error}"
+
+#, fuzzy
+msgid "contribute:crashed"
+msgstr "KataGo が予期せず協力を停止しました（終了コード {code}）。詳しくは KataGo ログをご覧ください。"
+
+#, fuzzy
+msgid "contribute:stopped"
+msgstr "協力を停止しました。アップロードした対局：{count}。"
+
+#, fuzzy
+msgid "contribute:engine-waits"
+msgstr "協力をやめると、分析エンジンが再び起動します。"
+
+#, fuzzy
+msgid "contribute:game"
+msgstr "訓練対局 {id}"
+
+#, fuzzy
+msgid "contribute:watch"
+msgstr "見る"
+
+#, fuzzy
+msgid "contribute:pause"
+msgstr "一時停止"
+
+#, fuzzy
+msgid "contribute:resume"
+msgstr "再開"
+
+#, fuzzy
+msgid "contribute:paused"
+msgstr "一時停止中"
+
+#, fuzzy
+msgid "contribute:finish"
+msgstr "打ち終えて停止"
+
+#, fuzzy
+msgid "contribute:finish:hint"
+msgstr "進行中の対局が終わり、アップロードされたら停止します（時間がかかることがあります）"
+
+#, fuzzy
+msgid "contribute:finishing"
+msgstr "進行中の対局を打ち終えてから停止します…"
+
+#, fuzzy
+msgid "contribute:stop"
+msgstr "今すぐ停止"
+
+#, fuzzy
+msgid "contribute:stop:hint"
+msgstr "今すぐ停止：進行中の対局はアップロードされません"
+
+#, fuzzy
+msgid "contribute:stopping"
+msgstr "停止中…"
+
+#, fuzzy
+msgid "contribute:stats"
+msgstr "アップロード済み：{uploaded} · {moves} 手/分 · {visits} 探索/秒"
+
+#, fuzzy
+msgid "contribute:shown"
+msgstr "対局 {id}、{move} 手目"
+
+#, fuzzy
+msgid "contribute:result"
+msgstr "結果 {result}"
+
+#, fuzzy
+msgid "contribute:waiting"
+msgstr "ほかに {count} 局が表示待ち"
+
+#, fuzzy
+msgid "contribute:seconds"
+msgstr "{seconds} 秒/手"
+
+#, fuzzy
+msgid "analysis:rotate"
+msgstr "碁盤を回転"
+
+#, fuzzy
+msgid "appearance:territory"
+msgstr "地合推定"
+
+#, fuzzy
+msgid "appearance:territory:blended"
+msgstr "なめらかな色"
+
+#, fuzzy
+msgid "appearance:territory:shaded"
+msgstr "濃淡の四角"
+
+#, fuzzy
+msgid "appearance:territory:marks"
+msgstr "交点の印"
+
+#, fuzzy
+msgid "appearance:territory:blocks"
+msgstr "塗りつぶし"
+
+#, fuzzy
+msgid "appearance:stone-marks"
+msgstr "碁石の印"
+
+#, fuzzy
+msgid "appearance:stone-marks:hint"
+msgstr "地合推定の表示中、その点がどちらのものになりそうかを、その色の四角で示します。"
+
+#, fuzzy
+msgid "appearance:stone-marks:weak"
+msgstr "死にそうな石"
+
+#, fuzzy
+msgid "appearance:stone-marks:all"
+msgstr "すべての石"
+
+#, fuzzy
+msgid "appearance:stone-marks:none"
+msgstr "なし"
+
+#, fuzzy
+msgid "appearance:board:theme"
+msgstr "テーマの画像"
+
+#, fuzzy
+msgid "appearance:stones:theme"
+msgstr "テーマの画像"
+
+#, fuzzy
+msgid "theme:imported-partly"
+msgstr "テーマ {name} を取り込みました。取り込まなかった項目：{count}（KataGo ログを参照）。"
+
+#, fuzzy
+msgid "engine:build:rocm"
+msgstr "AMD ROCm"
+
+#, fuzzy
+msgid "engine:build:rocm103x"
+msgstr "Radeon RX 6000（ROCm）"
+
+#, fuzzy
+msgid "engine:build:rocm110x"
+msgstr "Radeon RX 7000（ROCm）"
+
+#, fuzzy
+msgid "engine:build:rocm1151"
+msgstr "Ryzen AI Max（ROCm）"
+
+#, fuzzy
+msgid "engine:build:rocm120x"
+msgstr "Radeon RX 9000（ROCm）"
+
+#, fuzzy
+msgid "engine:build:openvino"
+msgstr "Intel OpenVINO"
+
+#, fuzzy
+msgid "engine:build:directml"
+msgstr "DirectML"
+
+#, fuzzy
+msgid "engine:build:needs:rocm"
+msgstr "AMD のグラフィックカードと、AMD からインストールした ROCm 7.14。OpenCL よりずっと高速です。モデルごとに最初の起動には 1 分ほどかかることがあります。"
+
+#, fuzzy
+msgid "engine:build:needs:rocm103x"
+msgstr "Radeon RX 6000 などの RDNA 2 のカードと、新しい AMD ドライバー。OpenCL よりずっと高速です。モデルごとに最初の起動には 1 分ほどかかることがあります。"
+
+#, fuzzy
+msgid "engine:build:needs:rocm110x"
+msgstr "Radeon RX 7000 などの RDNA 3 のカード（プロセッサー内蔵の Radeon 780M なども）と、新しい AMD ドライバー。OpenCL よりずっと高速です。モデルごとに最初の起動には 1 分ほどかかることがあります。"
+
+#, fuzzy
+msgid "engine:build:needs:rocm1151"
+msgstr "Ryzen AI Max プロセッサーと、新しい AMD ドライバー。OpenCL よりずっと高速です。モデルごとに最初の起動には 1 分ほどかかることがあります。"
+
+#, fuzzy
+msgid "engine:build:needs:rocm120x"
+msgstr "Radeon RX 9000 などの RDNA 4 のカードと、新しい AMD ドライバー。OpenCL よりずっと高速です。モデルごとに最初の起動には 1 分ほどかかることがあります。"
+
+#, fuzzy
+msgid "engine:build:needs:openvino"
+msgstr "Intel のグラフィックカード（プロセッサー内蔵も可）と、Intel のドライバー（Linux では OpenCL ドライバー）。KataGo の訓練には協力できません。"
+
+#, fuzzy
+msgid "engine:build:needs:directml"
+msgstr "DirectX 12 対応のグラフィックカードならどれでも：カード用の版も OpenCL も動かないとき用です。KataGo の訓練には協力できません。"
+
+#, fuzzy
+msgid "engine:build:unpacking"
+msgstr "展開中…"
+
+#, fuzzy
+msgid "contribute:onnx"
+msgstr "KataGo の OpenVINO 版と DirectML 版では協力できません：エンジン設定で別の KataGo の版を選んでください。"
+
+#, fuzzy
+msgid "menu:share"
+msgstr "共有…"
+
+#, fuzzy
+msgid "share:failed"
+msgstr "共有に失敗しました：{error}"
+
+#, fuzzy
+msgid "import:not-shared"
+msgstr "棋譜でも、棋譜へのリンクでもありません：{contents}"

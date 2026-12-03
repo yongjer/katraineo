@@ -208,7 +208,7 @@ language to `LANGUAGES` in `src/ui/i18nLoader.ts`.
 New text goes into `en.po` and `tw.po` with the feature; text a language lacks shows in English.
 `npm run i18n:missing` (also printed by CI) lists, per language, the msgids it lacks and its drafts: entries marked
 `#, fuzzy`, which the app shows like any other, but which no native speaker has reviewed yet. The text added to the nine
-other languages for 2.3.0 is such drafts. To review one, correct its `msgstr` if needed and delete its `#, fuzzy` line.
+other languages since 2.3.0 is such drafts. To review one, correct its `msgstr` if needed and delete its `#, fuzzy` line.
 `tests-ts/translations.test.ts` checks that no language has a msgid that `en.po` lacks, and that every translation
 fills in the same `{}` values as the English text.
 

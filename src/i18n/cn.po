@@ -388,7 +388,7 @@ msgid "general:anim_pv_time"
 msgstr "动画中两手棋时间间隔"
 
 msgid "general:debug_level"
-msgstr "控制台中的调试级别"
+msgstr "调试级别"
 
 msgid "general:debug_level:hint"
 msgstr "报错显示为1"
@@ -2488,3 +2488,493 @@ msgstr "全局"
 #, fuzzy
 msgid "dialog:failed"
 msgstr "无法打开这个窗口：{error}"
+
+# Added with Katraineo 2.4.0 and 2.5.0, as machine-assisted drafts like those of 2.3.0 above.
+
+#, fuzzy
+msgid "engine:remote_url:mobile"
+msgstr "在电脑上运行 katago-ws-server.mjs 时显示的地址，例如 ws://192.168.1.20:8766/?token=…。把它复制到这台设备并粘贴到这里：手机和平板无法自己运行 KataGo。"
+
+#, fuzzy
+msgid "settings:stored:browser"
+msgstr "设置保存在这个浏览器中。"
+
+#, fuzzy
+msgid "settings:stored:app"
+msgstr "设置保存在这个应用自己的存储空间中。"
+
+#, fuzzy
+msgid "engine:recovery:title"
+msgstr "KataGo 没有在运行"
+
+#, fuzzy
+msgid "engine:recovery:retry"
+msgstr "重试"
+
+#, fuzzy
+msgid "engine:recovery:help"
+msgstr "疑难解答"
+
+#, fuzzy
+msgid "engine:recovery:lines"
+msgstr "KataGo 最后的输出"
+
+#, fuzzy
+msgid "engine:problem:no-server"
+msgstr "这里需要一台 KataGo 服务器：请在引擎设置中输入它的地址。电脑上的 katago-ws-server.mjs（在网页版的 zip 里）可以共享电脑的 KataGo，并会显示要用的地址。"
+
+#, fuzzy
+msgid "engine:problem:remote"
+msgstr "KataGo 服务器没有响应。请确认服务器还在运行、地址和 token 正确，而且这台设备能连接到它（在同一网络，用服务器显示的地址）。以 https 打开的网页只能连接 wss:// 服务器。"
+
+#, fuzzy
+msgid "engine:problem:not-found"
+msgstr "引擎设置指定的位置没有 KataGo 程序：请在那里用“浏览…”重新选择。"
+
+#, fuzzy
+msgid "engine:problem:missing-file"
+msgstr "KataGo 需要的文件（模型或配置文件）不在引擎设置指定的位置：请在那里重新选择。"
+
+#, fuzzy
+msgid "engine:problem:library"
+msgstr "KataGo 无法加载它需要的库。Windows 请安装最新的 Microsoft Visual C++ 可再发行组件；Linux 请从发行版安装 KataGo，或改用 CPU 版；macOS 请用 Homebrew 安装（brew install katago），再到引擎设置中选择它。"
+
+#, fuzzy
+msgid "engine:problem:gpu"
+msgstr "KataGo 无法使用显卡。请更新显卡驱动、确认引擎设置中所选 KataGo 版本的要求，或改用不需要显卡、但比较慢的 KataGo CPU 版。"
+
+#, fuzzy
+msgid "engine:problem:crashed"
+msgstr "KataGo 意外停止了。下面是它最后的输出，完整内容在 KataGo 日志里。请重试，或修改引擎设置：模型对这台电脑太大、或线程太多，都可能让它停止。"
+
+#, fuzzy
+msgid "engine:remote_url:web"
+msgstr "KataGo 服务器的地址，例如电脑上的 katago-ws-server.mjs（见 README 的“Web version”）：浏览器无法自己运行 KataGo。以 https 打开的网页只能连接 wss:// 地址。"
+
+#, fuzzy
+msgid "menu:issues"
+msgstr "支持与问题反馈"
+
+#, fuzzy
+msgid "debug:hint"
+msgstr "KataGo 日志（在主菜单）要保留多少与 KataGo 之间的通信。反馈问题时请打开。"
+
+#, fuzzy
+msgid "debug:0"
+msgstr "关闭"
+
+#, fuzzy
+msgid "debug:1"
+msgstr "发给 KataGo 的查询"
+
+#, fuzzy
+msgid "debug:2"
+msgstr "查询和 KataGo 的回复"
+
+#, fuzzy
+msgid "lock:ai"
+msgstr "下棋时锁定 AI"
+
+#, fuzzy
+msgid "lock:ai:hint"
+msgstr "在下棋模式中隐藏 KataGo 的最佳选点、对每手棋的评价、目差、胜率和图表，直到对局结束。分析模式则始终显示。"
+
+#, fuzzy
+msgid "lock:hidden"
+msgstr "AI 已锁定：对局结束后，或在分析模式中，才会显示 KataGo 的分析。"
+
+#, fuzzy
+msgid "gameinfo:black"
+msgstr "黑棋"
+
+#, fuzzy
+msgid "gameinfo:white"
+msgstr "白棋"
+
+#, fuzzy
+msgid "gameinfo:name"
+msgstr "名字"
+
+#, fuzzy
+msgid "gameinfo:rank"
+msgstr "段级"
+
+#, fuzzy
+msgid "gameinfo:title"
+msgstr "对局名称"
+
+#, fuzzy
+msgid "gameinfo:hint"
+msgstr "更改规则或贴目会重新分析整盘棋。"
+
+#, fuzzy
+msgid "gameinfo:reanalyzing"
+msgstr "规则或贴目已更改：正在重新分析整盘棋。"
+
+#, fuzzy
+msgid "theme:files"
+msgstr "导入 Katraineo 或 KaTrain 的主题文件（.json，或带图片的 .zip），可更改程序和棋盘的颜色，或棋盘和棋子的图片。"
+
+#, fuzzy
+msgid "theme:folder"
+msgstr "导入 Katraineo 或 KaTrain 的主题文件（.json，或带图片的 .zip），或放进 {folder}：可更改程序和棋盘的颜色，或棋盘和棋子的图片。"
+
+#, fuzzy
+msgid "theme:missing"
+msgstr "{name}（找不到）"
+
+#, fuzzy
+msgid "theme:import"
+msgstr "导入…"
+
+#, fuzzy
+msgid "theme:remove"
+msgstr "移除"
+
+#, fuzzy
+msgid "theme:reload"
+msgstr "重新读取主题文件"
+
+#, fuzzy
+msgid "theme:failed"
+msgstr "无法读取主题 {file}：{error}"
+
+#, fuzzy
+msgid "theme:taken"
+msgstr "主题文件夹里已有名为 {name} 的主题。"
+
+#, fuzzy
+msgid "theme:imported"
+msgstr "已导入主题 {name}。"
+
+#, fuzzy
+msgid "engine:build"
+msgstr "KataGo 版本"
+
+#, fuzzy
+msgid "engine:build:bundled"
+msgstr "内置（OpenCL）"
+
+#, fuzzy
+msgid "engine:build:cuda"
+msgstr "NVIDIA CUDA"
+
+#, fuzzy
+msgid "engine:build:tensorrt"
+msgstr "NVIDIA TensorRT"
+
+#, fuzzy
+msgid "engine:build:eigenavx2"
+msgstr "CPU（Eigen AVX2）"
+
+#, fuzzy
+msgid "engine:build:eigen"
+msgstr "CPU（Eigen，任何处理器）"
+
+#, fuzzy
+msgid "engine:build:custom"
+msgstr "自己的（下方路径）"
+
+#, fuzzy
+msgid "engine:build:custom:hint"
+msgstr "使用下方路径的 KataGo。"
+
+#, fuzzy
+msgid "engine:build:needs:bundled"
+msgstr "任何有 OpenCL 驱动的显卡。NVIDIA 显卡改用 CUDA 或 TensorRT、AMD 显卡改用 ROCm、Intel 显卡改用 OpenVINO 会更快。"
+
+#, fuzzy
+msgid "engine:build:needs:cuda"
+msgstr "NVIDIA 显卡，并从 NVIDIA 安装 CUDA 12.8 与 cuDNN 9.8 或更高版本。通常最快。"
+
+#, fuzzy
+msgid "engine:build:needs:tensorrt"
+msgstr "NVIDIA 显卡，并从 NVIDIA 安装 CUDA 12.8 与 TensorRT 10.9。启动比 CUDA 慢。"
+
+#, fuzzy
+msgid "engine:build:needs:eigenavx2"
+msgstr "不用显卡：需支持 AVX2 的处理器（2013 年以后的大多数处理器）。比显卡慢很多。"
+
+#, fuzzy
+msgid "engine:build:needs:eigen"
+msgstr "不用显卡，任何处理器都行：最慢，用于 Eigen AVX2 无法启动时。"
+
+#, fuzzy
+msgid "engine:build:download"
+msgstr "下载"
+
+#, fuzzy
+msgid "contribute:running"
+msgstr "正在为 KataGo 训练做贡献"
+
+#, fuzzy
+msgid "contribute:intro"
+msgstr "KataGo 会在这台电脑上下训练对局，并上传到 katagotraining.org，用来训练 KataGo 的下一代网络。需要先在该网站注册账号。对局进行时会显示在专门的标签页中。"
+
+#, fuzzy
+msgid "contribute:password:hint"
+msgstr "保存在系统钥匙串，不会写入设置文件。"
+
+#, fuzzy
+msgid "contribute:password:saved"
+msgstr "钥匙串已有此账号的密码：留空即可使用。"
+
+#, fuzzy
+msgid "contribute:remember"
+msgstr "在钥匙串中记住密码"
+
+#, fuzzy
+msgid "contribute:forget"
+msgstr "忘记"
+
+#, fuzzy
+msgid "contribute:password-forgotten"
+msgstr "已从钥匙串移除密码。"
+
+#, fuzzy
+msgid "contribute:keychain-failed"
+msgstr "无法使用系统钥匙串：{error}"
+
+#, fuzzy
+msgid "contribute:games"
+msgstr "对局"
+
+#, fuzzy
+msgid "contribute:savepath"
+msgstr "SGF 文件夹"
+
+#, fuzzy
+msgid "contribute:savepath:hint"
+msgstr "将每局下完的对局连同 KataGo 的分析保存为 SGF。"
+
+#, fuzzy
+msgid "contribute:engine-note"
+msgstr "KataGo 贡献时会停止分析引擎，停止贡献后再重新启动。"
+
+#, fuzzy
+msgid "contribute:no-username"
+msgstr "请输入 katagotraining.org 的账号。"
+
+#, fuzzy
+msgid "contribute:no-password"
+msgstr "请输入 katagotraining.org 的密码。"
+
+#, fuzzy
+msgid "contribute:starting"
+msgstr "正在启动 KataGo…"
+
+#, fuzzy
+msgid "contribute:failed"
+msgstr "无法开始贡献：{error}"
+
+#, fuzzy
+msgid "contribute:server-error"
+msgstr "已停止贡献：{error}"
+
+#, fuzzy
+msgid "contribute:crashed"
+msgstr "KataGo 意外停止贡献（退出代码 {code}）。详情请见 KataGo 日志。"
+
+#, fuzzy
+msgid "contribute:stopped"
+msgstr "已停止贡献。已上传对局：{count}。"
+
+#, fuzzy
+msgid "contribute:engine-waits"
+msgstr "停止贡献后，分析引擎会重新启动。"
+
+#, fuzzy
+msgid "contribute:game"
+msgstr "训练对局 {id}"
+
+#, fuzzy
+msgid "contribute:watch"
+msgstr "观看"
+
+#, fuzzy
+msgid "contribute:pause"
+msgstr "暂停"
+
+#, fuzzy
+msgid "contribute:resume"
+msgstr "继续"
+
+#, fuzzy
+msgid "contribute:paused"
+msgstr "已暂停"
+
+#, fuzzy
+msgid "contribute:finish"
+msgstr "下完后停止"
+
+#, fuzzy
+msgid "contribute:finish:hint"
+msgstr "等进行中的对局下完并上传后再停止（可能需要一段时间）"
+
+#, fuzzy
+msgid "contribute:finishing"
+msgstr "正在下完进行中的对局，之后停止…"
+
+#, fuzzy
+msgid "contribute:stop"
+msgstr "立即停止"
+
+#, fuzzy
+msgid "contribute:stop:hint"
+msgstr "立即停止：进行中的对局不会上传"
+
+#, fuzzy
+msgid "contribute:stopping"
+msgstr "正在停止…"
+
+#, fuzzy
+msgid "contribute:stats"
+msgstr "已上传：{uploaded} · 每分钟 {moves} 手 · 每秒计算量 {visits}"
+
+#, fuzzy
+msgid "contribute:shown"
+msgstr "对局 {id}，第 {move} 手"
+
+#, fuzzy
+msgid "contribute:result"
+msgstr "结果 {result}"
+
+#, fuzzy
+msgid "contribute:waiting"
+msgstr "还有 {count} 局待显示"
+
+#, fuzzy
+msgid "contribute:seconds"
+msgstr "{seconds} 秒/手"
+
+#, fuzzy
+msgid "analysis:rotate"
+msgstr "旋转棋盘"
+
+#, fuzzy
+msgid "appearance:territory"
+msgstr "形势判断"
+
+#, fuzzy
+msgid "appearance:territory:blended"
+msgstr "渐变色块"
+
+#, fuzzy
+msgid "appearance:territory:shaded"
+msgstr "深浅方格"
+
+#, fuzzy
+msgid "appearance:territory:marks"
+msgstr "交叉点标记"
+
+#, fuzzy
+msgid "appearance:territory:blocks"
+msgstr "实心方块"
+
+#, fuzzy
+msgid "appearance:stone-marks"
+msgstr "棋子标记"
+
+#, fuzzy
+msgid "appearance:stone-marks:hint"
+msgstr "显示形势判断时，在棋子上用方块标出该点预计归属的一方。"
+
+#, fuzzy
+msgid "appearance:stone-marks:weak"
+msgstr "预计会死的棋子"
+
+#, fuzzy
+msgid "appearance:stone-marks:all"
+msgstr "所有棋子"
+
+#, fuzzy
+msgid "appearance:stone-marks:none"
+msgstr "不标记"
+
+#, fuzzy
+msgid "appearance:board:theme"
+msgstr "主题的图片"
+
+#, fuzzy
+msgid "appearance:stones:theme"
+msgstr "主题的图片"
+
+#, fuzzy
+msgid "theme:imported-partly"
+msgstr "已导入主题 {name}。略过 {count} 项（见 KataGo 日志）。"
+
+#, fuzzy
+msgid "engine:build:rocm"
+msgstr "AMD ROCm"
+
+#, fuzzy
+msgid "engine:build:rocm103x"
+msgstr "Radeon RX 6000（ROCm）"
+
+#, fuzzy
+msgid "engine:build:rocm110x"
+msgstr "Radeon RX 7000（ROCm）"
+
+#, fuzzy
+msgid "engine:build:rocm1151"
+msgstr "Ryzen AI Max（ROCm）"
+
+#, fuzzy
+msgid "engine:build:rocm120x"
+msgstr "Radeon RX 9000（ROCm）"
+
+#, fuzzy
+msgid "engine:build:openvino"
+msgstr "Intel OpenVINO"
+
+#, fuzzy
+msgid "engine:build:directml"
+msgstr "DirectML"
+
+#, fuzzy
+msgid "engine:build:needs:rocm"
+msgstr "AMD 显卡，并从 AMD 安装 ROCm 7.14。比 OpenCL 快很多。第一次用某个模型启动时，可能要等一分钟。"
+
+#, fuzzy
+msgid "engine:build:needs:rocm103x"
+msgstr "Radeon RX 6000 或其他 RDNA 2 显卡，并安装较新的 AMD 驱动。比 OpenCL 快很多。第一次用某个模型启动时，可能要等一分钟。"
+
+#, fuzzy
+msgid "engine:build:needs:rocm110x"
+msgstr "Radeon RX 7000 或其他 RDNA 3 显卡（含处理器内置的，如 Radeon 780M），并安装较新的 AMD 驱动。比 OpenCL 快很多。第一次用某个模型启动时，可能要等一分钟。"
+
+#, fuzzy
+msgid "engine:build:needs:rocm1151"
+msgstr "Ryzen AI Max 处理器，并安装较新的 AMD 驱动。比 OpenCL 快很多。第一次用某个模型启动时，可能要等一分钟。"
+
+#, fuzzy
+msgid "engine:build:needs:rocm120x"
+msgstr "Radeon RX 9000 或其他 RDNA 4 显卡，并安装较新的 AMD 驱动。比 OpenCL 快很多。第一次用某个模型启动时，可能要等一分钟。"
+
+#, fuzzy
+msgid "engine:build:needs:openvino"
+msgstr "Intel 显卡（含处理器内置的），并安装 Intel 驱动（Linux 上为其 OpenCL 驱动）。无法用于贡献 KataGo 训练。"
+
+#, fuzzy
+msgid "engine:build:needs:directml"
+msgstr "任何支持 DirectX 12 的显卡：用于显卡专用版本与 OpenCL 都无法使用时。无法用于贡献 KataGo 训练。"
+
+#, fuzzy
+msgid "engine:build:unpacking"
+msgstr "正在解压…"
+
+#, fuzzy
+msgid "contribute:onnx"
+msgstr "KataGo 的 OpenVINO 与 DirectML 版本无法贡献训练：请在引擎设置中选择其他 KataGo 版本。"
+
+#, fuzzy
+msgid "menu:share"
+msgstr "分享…"
+
+#, fuzzy
+msgid "share:failed"
+msgstr "分享失败：{error}"
+
+#, fuzzy
+msgid "import:not-shared"
+msgstr "不是棋谱，也不是棋谱的链接：{contents}"

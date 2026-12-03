@@ -396,7 +396,7 @@ msgid "general:anim_pv_time"
 msgstr "수순을 보여줄 때 수 사이의 시간"
 
 msgid "general:debug_level"
-msgstr "콘솔의 debug level"
+msgstr "디버그 수준"
 
 msgid "general:debug_level:hint"
 msgstr "오류 보고를 위해서는 1로 설정하십시오."
@@ -2478,3 +2478,493 @@ msgstr "전체"
 #, fuzzy
 msgid "dialog:failed"
 msgstr "이 창을 열 수 없습니다: {error}"
+
+# Added with Katraineo 2.4.0 and 2.5.0, as machine-assisted drafts like those of 2.3.0 above.
+
+#, fuzzy
+msgid "engine:remote_url:mobile"
+msgstr "컴퓨터에서 katago-ws-server.mjs를 실행하면 표시되는 주소입니다. 예: ws://192.168.1.20:8766/?token=…. 이 기기로 복사해 여기에 붙여넣으세요: 휴대폰이나 태블릿에서는 KataGo를 실행할 수 없습니다."
+
+#, fuzzy
+msgid "settings:stored:browser"
+msgstr "설정은 이 브라우저에 저장됩니다."
+
+#, fuzzy
+msgid "settings:stored:app"
+msgstr "설정은 이 앱의 자체 저장 공간에 저장됩니다."
+
+#, fuzzy
+msgid "engine:recovery:title"
+msgstr "KataGo가 실행 중이 아닙니다"
+
+#, fuzzy
+msgid "engine:recovery:retry"
+msgstr "다시 시도"
+
+#, fuzzy
+msgid "engine:recovery:help"
+msgstr "문제 해결"
+
+#, fuzzy
+msgid "engine:recovery:lines"
+msgstr "KataGo의 마지막 출력"
+
+#, fuzzy
+msgid "engine:problem:no-server"
+msgstr "여기서는 KataGo 서버가 필요합니다: 엔진 설정에 서버 주소를 입력하세요. 컴퓨터의 katago-ws-server.mjs(웹 버전 zip에 있음)가 그 컴퓨터의 KataGo를 공유하고, 사용할 주소를 표시합니다."
+
+#, fuzzy
+msgid "engine:problem:remote"
+msgstr "KataGo 서버가 응답하지 않습니다. 서버가 아직 실행 중인지, 주소와 토큰이 맞는지, 이 기기에서 연결할 수 있는지(같은 네트워크에서 서버가 표시한 주소로) 확인하세요. https로 연 페이지는 wss:// 서버에만 연결할 수 있습니다."
+
+#, fuzzy
+msgid "engine:problem:not-found"
+msgstr "엔진 설정에 지정된 위치에 KataGo 프로그램이 없습니다: 엔진 설정에서 '찾아보기…'로 다시 선택하세요."
+
+#, fuzzy
+msgid "engine:problem:missing-file"
+msgstr "KataGo에 필요한 파일(신경망 또는 설정 파일)이 엔진 설정에 지정된 위치에 없습니다: 엔진 설정에서 다시 선택하세요."
+
+#, fuzzy
+msgid "engine:problem:library"
+msgstr "KataGo가 필요한 라이브러리를 불러오지 못했습니다. Windows에서는 최신 Microsoft Visual C++ 재배포 가능 패키지를 설치하세요. Linux에서는 배포판의 KataGo를 설치하거나 CPU 버전을 사용하세요. macOS에서는 Homebrew로 설치한 뒤(brew install katago) 엔진 설정에서 선택하세요."
+
+#, fuzzy
+msgid "engine:problem:gpu"
+msgstr "KataGo가 그래픽 카드를 사용하지 못했습니다. 그래픽 드라이버를 업데이트하거나, 엔진 설정에서 고른 KataGo 버전에 필요한 것을 확인하거나, 그래픽 카드가 필요 없지만 더 느린 CPU 버전을 사용하세요."
+
+#, fuzzy
+msgid "engine:problem:crashed"
+msgstr "KataGo가 예기치 않게 멈췄습니다. 마지막 출력은 아래에, 전체 출력은 KataGo 로그에 있습니다. 다시 시도하거나 엔진 설정을 바꿔 보세요: 이 컴퓨터에 너무 큰 신경망이나 너무 많은 스레드 때문에 멈출 수 있습니다."
+
+#, fuzzy
+msgid "engine:remote_url:web"
+msgstr "컴퓨터의 katago-ws-server.mjs 같은 KataGo 서버의 주소입니다(README의 'Web version' 참고): 브라우저에서는 KataGo를 실행할 수 없습니다. https로 연 페이지는 wss:// 주소에만 연결할 수 있습니다."
+
+#, fuzzy
+msgid "menu:issues"
+msgstr "지원 및 버그 신고"
+
+#, fuzzy
+msgid "debug:hint"
+msgstr "KataGo와 주고받은 내용을 KataGo 로그(메인 메뉴)에 얼마나 남길지 정합니다. 문제를 신고할 때 켜세요."
+
+#, fuzzy
+msgid "debug:0"
+msgstr "끄기"
+
+#, fuzzy
+msgid "debug:1"
+msgstr "KataGo에 보낸 요청"
+
+#, fuzzy
+msgid "debug:2"
+msgstr "요청과 KataGo의 응답"
+
+#, fuzzy
+msgid "lock:ai"
+msgstr "대국 중 AI 잠그기"
+
+#, fuzzy
+msgid "lock:ai:hint"
+msgstr "대국 모드에서 KataGo의 후보수, 착수 평가, 집 차이, 승리 확률, 그래프를 대국이 끝날 때까지 숨깁니다. 분석 모드에서는 항상 표시합니다."
+
+#, fuzzy
+msgid "lock:hidden"
+msgstr "AI 잠김: KataGo의 분석은 대국이 끝난 뒤나 분석 모드에서 표시됩니다."
+
+#, fuzzy
+msgid "gameinfo:black"
+msgstr "흑"
+
+#, fuzzy
+msgid "gameinfo:white"
+msgstr "백"
+
+#, fuzzy
+msgid "gameinfo:name"
+msgstr "이름"
+
+#, fuzzy
+msgid "gameinfo:rank"
+msgstr "기력"
+
+#, fuzzy
+msgid "gameinfo:title"
+msgstr "대국 이름"
+
+#, fuzzy
+msgid "gameinfo:hint"
+msgstr "규칙이나 덤을 바꾸면 대국 전체를 다시 분석합니다."
+
+#, fuzzy
+msgid "gameinfo:reanalyzing"
+msgstr "규칙이나 덤이 바뀌었습니다: 대국 전체를 다시 분석하는 중입니다."
+
+#, fuzzy
+msgid "theme:files"
+msgstr "Katraineo나 KaTrain의 테마 파일(.json 또는 그림이 든 .zip)을 가져와 앱과 바둑판의 색, 또는 바둑판과 바둑돌의 그림을 바꿀 수 있습니다."
+
+#, fuzzy
+msgid "theme:folder"
+msgstr "Katraineo나 KaTrain의 테마 파일(.json 또는 그림이 든 .zip)을 가져오거나 {folder}에 넣으세요: 앱과 바둑판의 색, 또는 바둑판과 바둑돌의 그림을 바꿀 수 있습니다."
+
+#, fuzzy
+msgid "theme:missing"
+msgstr "{name} (찾을 수 없음)"
+
+#, fuzzy
+msgid "theme:import"
+msgstr "가져오기…"
+
+#, fuzzy
+msgid "theme:remove"
+msgstr "제거"
+
+#, fuzzy
+msgid "theme:reload"
+msgstr "테마 파일 다시 읽기"
+
+#, fuzzy
+msgid "theme:failed"
+msgstr "테마 {file}을(를) 읽을 수 없습니다: {error}"
+
+#, fuzzy
+msgid "theme:taken"
+msgstr "테마 폴더에 이름이 {name}인 테마가 이미 있습니다."
+
+#, fuzzy
+msgid "theme:imported"
+msgstr "테마 {name}을(를) 가져왔습니다."
+
+#, fuzzy
+msgid "engine:build"
+msgstr "KataGo 버전"
+
+#, fuzzy
+msgid "engine:build:bundled"
+msgstr "내장 (OpenCL)"
+
+#, fuzzy
+msgid "engine:build:cuda"
+msgstr "NVIDIA CUDA"
+
+#, fuzzy
+msgid "engine:build:tensorrt"
+msgstr "NVIDIA TensorRT"
+
+#, fuzzy
+msgid "engine:build:eigenavx2"
+msgstr "CPU (Eigen AVX2)"
+
+#, fuzzy
+msgid "engine:build:eigen"
+msgstr "CPU (Eigen, 모든 프로세서)"
+
+#, fuzzy
+msgid "engine:build:custom"
+msgstr "직접 지정 (아래 경로)"
+
+#, fuzzy
+msgid "engine:build:custom:hint"
+msgstr "아래 경로의 KataGo."
+
+#, fuzzy
+msgid "engine:build:needs:bundled"
+msgstr "OpenCL 드라이버가 있는 모든 그래픽 카드. NVIDIA 카드에서는 CUDA나 TensorRT, AMD 카드에서는 ROCm, Intel 카드에서는 OpenVINO가 더 빠릅니다."
+
+#, fuzzy
+msgid "engine:build:needs:cuda"
+msgstr "NVIDIA 그래픽 카드와, NVIDIA에서 설치한 CUDA 12.8 및 cuDNN 9.8 이상. 보통 가장 빠릅니다."
+
+#, fuzzy
+msgid "engine:build:needs:tensorrt"
+msgstr "NVIDIA 그래픽 카드와, NVIDIA에서 설치한 CUDA 12.8 및 TensorRT 10.9. CUDA보다 시작이 느립니다."
+
+#, fuzzy
+msgid "engine:build:needs:eigenavx2"
+msgstr "그래픽 카드 없이: AVX2를 지원하는 프로세서(2013년 이후 대부분). 그래픽 카드보다 훨씬 느립니다."
+
+#, fuzzy
+msgid "engine:build:needs:eigen"
+msgstr "그래픽 카드 없이, 모든 프로세서에서: 가장 느리며, Eigen AVX2가 시작되지 않을 때 씁니다."
+
+#, fuzzy
+msgid "engine:build:download"
+msgstr "내려받기"
+
+#, fuzzy
+msgid "contribute:running"
+msgstr "KataGo 학습에 기여하는 중"
+
+#, fuzzy
+msgid "contribute:intro"
+msgstr "KataGo가 이 컴퓨터에서 학습용 대국을 두고 katagotraining.org에 업로드하면, KataGo의 다음 신경망을 학습하는 데 쓰입니다. 그 사이트의 계정이 필요합니다. 대국은 두는 동안 별도의 탭에 표시됩니다."
+
+#, fuzzy
+msgid "contribute:password:hint"
+msgstr "시스템 키체인에 보관하며, 설정 파일에는 저장하지 않습니다."
+
+#, fuzzy
+msgid "contribute:password:saved"
+msgstr "키체인에 이 계정의 비밀번호가 있습니다: 비워 두면 그것을 사용합니다."
+
+#, fuzzy
+msgid "contribute:remember"
+msgstr "키체인에 비밀번호 기억하기"
+
+#, fuzzy
+msgid "contribute:forget"
+msgstr "지우기"
+
+#, fuzzy
+msgid "contribute:password-forgotten"
+msgstr "키체인에서 비밀번호를 제거했습니다."
+
+#, fuzzy
+msgid "contribute:keychain-failed"
+msgstr "시스템 키체인을 사용할 수 없습니다: {error}"
+
+#, fuzzy
+msgid "contribute:games"
+msgstr "대국"
+
+#, fuzzy
+msgid "contribute:savepath"
+msgstr "SGF 폴더"
+
+#, fuzzy
+msgid "contribute:savepath:hint"
+msgstr "끝난 대국을 KataGo의 분석과 함께 SGF로 저장합니다."
+
+#, fuzzy
+msgid "contribute:engine-note"
+msgstr "KataGo가 기여하는 동안 분석 엔진을 멈추고, 기여를 멈추면 다시 시작합니다."
+
+#, fuzzy
+msgid "contribute:no-username"
+msgstr "katagotraining.org 사용자 이름을 입력하세요."
+
+#, fuzzy
+msgid "contribute:no-password"
+msgstr "katagotraining.org 비밀번호를 입력하세요."
+
+#, fuzzy
+msgid "contribute:starting"
+msgstr "KataGo를 시작하는 중…"
+
+#, fuzzy
+msgid "contribute:failed"
+msgstr "기여를 시작할 수 없습니다: {error}"
+
+#, fuzzy
+msgid "contribute:server-error"
+msgstr "기여가 멈췄습니다: {error}"
+
+#, fuzzy
+msgid "contribute:crashed"
+msgstr "KataGo가 예기치 않게 기여를 멈췄습니다(종료 코드 {code}). 자세한 내용은 KataGo 로그에 있습니다."
+
+#, fuzzy
+msgid "contribute:stopped"
+msgstr "기여를 멈췄습니다. 업로드한 대국: {count}."
+
+#, fuzzy
+msgid "contribute:engine-waits"
+msgstr "기여를 멈추면 분석 엔진이 다시 시작됩니다."
+
+#, fuzzy
+msgid "contribute:game"
+msgstr "학습 대국 {id}"
+
+#, fuzzy
+msgid "contribute:watch"
+msgstr "보기"
+
+#, fuzzy
+msgid "contribute:pause"
+msgstr "일시 정지"
+
+#, fuzzy
+msgid "contribute:resume"
+msgstr "계속"
+
+#, fuzzy
+msgid "contribute:paused"
+msgstr "일시 정지됨"
+
+#, fuzzy
+msgid "contribute:finish"
+msgstr "마치고 멈추기"
+
+#, fuzzy
+msgid "contribute:finish:hint"
+msgstr "진행 중인 대국이 끝나고 업로드되면 멈춥니다(시간이 걸릴 수 있습니다)"
+
+#, fuzzy
+msgid "contribute:finishing"
+msgstr "진행 중인 대국을 마친 뒤 멈춥니다…"
+
+#, fuzzy
+msgid "contribute:stop"
+msgstr "지금 멈추기"
+
+#, fuzzy
+msgid "contribute:stop:hint"
+msgstr "지금 멈추기: 진행 중인 대국은 업로드되지 않습니다"
+
+#, fuzzy
+msgid "contribute:stopping"
+msgstr "멈추는 중…"
+
+#, fuzzy
+msgid "contribute:stats"
+msgstr "업로드: {uploaded} · {moves}수/분 · {visits} Visit/초"
+
+#, fuzzy
+msgid "contribute:shown"
+msgstr "대국 {id}, {move}수"
+
+#, fuzzy
+msgid "contribute:result"
+msgstr "결과 {result}"
+
+#, fuzzy
+msgid "contribute:waiting"
+msgstr "표시할 대국 {count}개 더 있음"
+
+#, fuzzy
+msgid "contribute:seconds"
+msgstr "{seconds}초/수"
+
+#, fuzzy
+msgid "analysis:rotate"
+msgstr "바둑판 돌리기"
+
+#, fuzzy
+msgid "appearance:territory"
+msgstr "집 모양"
+
+#, fuzzy
+msgid "appearance:territory:blended"
+msgstr "부드러운 색"
+
+#, fuzzy
+msgid "appearance:territory:shaded"
+msgstr "음영 사각형"
+
+#, fuzzy
+msgid "appearance:territory:marks"
+msgstr "교차점 표시"
+
+#, fuzzy
+msgid "appearance:territory:blocks"
+msgstr "꽉 찬 블록"
+
+#, fuzzy
+msgid "appearance:stone-marks"
+msgstr "바둑돌 표시"
+
+#, fuzzy
+msgid "appearance:stone-marks:hint"
+msgstr "집 모양을 표시하는 동안, 그 점이 누구의 것이 될지 그 색의 사각형으로 나타냅니다."
+
+#, fuzzy
+msgid "appearance:stone-marks:weak"
+msgstr "죽을 것으로 예상되는 돌"
+
+#, fuzzy
+msgid "appearance:stone-marks:all"
+msgstr "모든 돌"
+
+#, fuzzy
+msgid "appearance:stone-marks:none"
+msgstr "없음"
+
+#, fuzzy
+msgid "appearance:board:theme"
+msgstr "테마의 그림"
+
+#, fuzzy
+msgid "appearance:stones:theme"
+msgstr "테마의 그림"
+
+#, fuzzy
+msgid "theme:imported-partly"
+msgstr "테마 {name}을(를) 가져왔습니다. 제외한 항목: {count} (KataGo 로그 참고)."
+
+#, fuzzy
+msgid "engine:build:rocm"
+msgstr "AMD ROCm"
+
+#, fuzzy
+msgid "engine:build:rocm103x"
+msgstr "Radeon RX 6000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm110x"
+msgstr "Radeon RX 7000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm1151"
+msgstr "Ryzen AI Max (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm120x"
+msgstr "Radeon RX 9000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:openvino"
+msgstr "Intel OpenVINO"
+
+#, fuzzy
+msgid "engine:build:directml"
+msgstr "DirectML"
+
+#, fuzzy
+msgid "engine:build:needs:rocm"
+msgstr "AMD 그래픽 카드와, AMD에서 설치한 ROCm 7.14. OpenCL보다 훨씬 빠릅니다. 신경망마다 첫 시작은 1분쯤 걸릴 수 있습니다."
+
+#, fuzzy
+msgid "engine:build:needs:rocm103x"
+msgstr "Radeon RX 6000 등 RDNA 2 카드와 최신 AMD 드라이버. OpenCL보다 훨씬 빠릅니다. 신경망마다 첫 시작은 1분쯤 걸릴 수 있습니다."
+
+#, fuzzy
+msgid "engine:build:needs:rocm110x"
+msgstr "Radeon RX 7000 등 RDNA 3 카드(Radeon 780M 같은 프로세서 내장 포함)와 최신 AMD 드라이버. OpenCL보다 훨씬 빠릅니다. 신경망마다 첫 시작은 1분쯤 걸릴 수 있습니다."
+
+#, fuzzy
+msgid "engine:build:needs:rocm1151"
+msgstr "Ryzen AI Max 프로세서와 최신 AMD 드라이버. OpenCL보다 훨씬 빠릅니다. 신경망마다 첫 시작은 1분쯤 걸릴 수 있습니다."
+
+#, fuzzy
+msgid "engine:build:needs:rocm120x"
+msgstr "Radeon RX 9000 등 RDNA 4 카드와 최신 AMD 드라이버. OpenCL보다 훨씬 빠릅니다. 신경망마다 첫 시작은 1분쯤 걸릴 수 있습니다."
+
+#, fuzzy
+msgid "engine:build:needs:openvino"
+msgstr "Intel 그래픽 카드(프로세서 내장 포함)와 Intel 드라이버(Linux에서는 OpenCL 드라이버). KataGo 학습에는 기여할 수 없습니다."
+
+#, fuzzy
+msgid "engine:build:needs:directml"
+msgstr "DirectX 12를 지원하는 모든 그래픽 카드: 카드에 맞는 버전과 OpenCL이 모두 작동하지 않을 때 씁니다. KataGo 학습에는 기여할 수 없습니다."
+
+#, fuzzy
+msgid "engine:build:unpacking"
+msgstr "압축 푸는 중…"
+
+#, fuzzy
+msgid "contribute:onnx"
+msgstr "KataGo의 OpenVINO와 DirectML 버전으로는 기여할 수 없습니다: 엔진 설정에서 다른 KataGo 버전을 선택하세요."
+
+#, fuzzy
+msgid "menu:share"
+msgstr "공유…"
+
+#, fuzzy
+msgid "share:failed"
+msgstr "공유하지 못했습니다: {error}"
+
+#, fuzzy
+msgid "import:not-shared"
+msgstr "기보도, 기보 링크도 아닙니다: {contents}"
