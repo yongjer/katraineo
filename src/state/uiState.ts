@@ -2,7 +2,7 @@
 
 import type { UiMode } from "../core/constants";
 import { t } from "../core/i18n";
-import { get, refresh, set, setStatus, type DialogKind, type FocusMode } from "./appState";
+import { get, refresh, set, setStatus, type DialogKind, type FocusMode, type Rotation } from "./appState";
 import { clearStatus } from "./engineState";
 
 /** A dialog can stop closing (Escape, the close button, a click outside) to ask about unsaved changes first. */
@@ -38,6 +38,11 @@ export function setFocusMode(focusMode: FocusMode) {
 
 export function toggleCoordinates() {
   set((s) => ({ showCoords: !s.showCoords }));
+}
+
+/** Turn the board by a quarter turn clockwise: only how it is shown, in this tab. */
+export function rotateBoard() {
+  set((s) => ({ rotation: ((s.rotation + 1) % 4) as Rotation }));
 }
 
 // ---------------------------------------------------------------- region of interest

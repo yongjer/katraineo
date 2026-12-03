@@ -2509,3 +2509,7 @@ msgstr "還有 {count} 局待顯示"
 #. move speed choice
 msgid "contribute:seconds"
 msgstr "{seconds} 秒/步"
+
+#. menu item and shortcut: turns the view of the board
+msgid "analysis:rotate"
+msgstr "旋轉棋盤"

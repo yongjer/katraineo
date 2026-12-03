@@ -64,10 +64,6 @@ export function evalColor(
   return evalPalette(theme)[i];
 }
 
-export function gtpColumn(x: number): string {
-  return "ABCDEFGHJKLMNOPQRSTUVWXYZ"[x] ?? String(x + 1);
-}
-
 // ---------------------------------------------------------------- appearance (Settings → Appearance)
 export { BOARD_STYLES, STONE_STYLES, UI_THEMES };
 

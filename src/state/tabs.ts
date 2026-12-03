@@ -1,5 +1,5 @@
-// Several games open at once, each in a tab. The store's game, dirty flag and mode, and the player setup in the
-// config, are those of the active tab; the other tabs keep theirs in `tabs` (see GameTab). The games in the other
+// Several games open at once, each in a tab. The store's game, dirty flag, mode and rotation, and the player setup in
+// the config, are those of the active tab; the other tabs keep theirs in `tabs` (see GameTab). The games in the other
 // tabs keep being analyzed in the background, behind the active one: KataGo's queries for them are only dropped when
 // a tab is closed or its game replaced.
 //
@@ -38,7 +38,14 @@ export function currentTabs(): GameTab[] {
   const s = get();
   return s.tabs.map((tab) =>
     tab.id === s.activeTab && s.game
-      ? { ...tab, game: s.game, dirty: s.dirty, mode: s.mode, players: structuredClone(s.config.ui.players) }
+      ? {
+          ...tab,
+          game: s.game,
+          dirty: s.dirty,
+          mode: s.mode,
+          rotation: s.rotation,
+          players: structuredClone(s.config.ui.players),
+        }
       : tab,
   );
 }
@@ -71,6 +78,7 @@ function show(tab: GameTab) {
     game: tab.game,
     dirty: tab.dirty,
     mode: tab.mode,
+    rotation: tab.rotation,
     setupTool: null,
   });
   if (JSON.stringify(get().config.ui.players) !== JSON.stringify(tab.players))
@@ -112,7 +120,15 @@ export function showGame(
   const s = get();
   const tabs = s.tabs;
   const players = structuredClone(opts.players ?? s.config.ui.players);
-  const tab: GameTab = { id: nextTabId++, game, dirty: false, mode, players, lastActive: performance.now() };
+  const tab: GameTab = {
+    id: nextTabId++,
+    game,
+    dirty: false,
+    mode,
+    players,
+    rotation: 0,
+    lastActive: performance.now(),
+  };
   leaveActiveGame();
   if (s.game && (opts.replace || (!opts.newTab && activeTabIsEmpty()))) {
     getEngine()?.forgetGame(s.game.root);
@@ -150,7 +166,8 @@ export function replaceTabGame(id: number, game: Game): boolean {
   const tab = s.tabs.find((t) => t.id === id);
   if (!tab) return false;
   const old = id === s.activeTab && s.game ? s.game : tab.game;
-  const replaced: GameTab = { ...tab, game, dirty: false };
+  const rotation = id === s.activeTab ? s.rotation : tab.rotation;
+  const replaced: GameTab = { ...tab, game, dirty: false, rotation };
   if (id === s.activeTab) leaveActiveGame();
   old.active = false;
   getEngine()?.forgetGame(old.root);

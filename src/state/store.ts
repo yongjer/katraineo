@@ -45,6 +45,7 @@ export {
   setMode,
   setRegionOfInterest,
   startRegionSelect,
+  rotateBoard,
   toggleCoordinates,
 } from "./uiState";
 export {

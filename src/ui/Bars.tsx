@@ -17,6 +17,7 @@ import {
   analysisHiddenBy,
   hiddenMessage,
   selfplayToEnd,
+  rotateBoard,
   toggleInsertMode,
   toggleSetup,
   findMistake,
@@ -187,6 +188,7 @@ export function TopBar() {
             <MenuItem label={t("analysis:playtoend")} shortcut={key("play-to-end")} onClick={selfplayToEnd} />
             <MenuItem label={t("analysis:insert")} shortcut={key("insert")} onClick={toggleInsertMode} />
             <MenuItem label={t("setup:title")} shortcut={key("setup")} onClick={toggleSetup} />
+            <MenuItem label={t("analysis:rotate")} shortcut={key("rotate")} onClick={rotateBoard} />
             <MenuItem
               label={t("analysis:tsumegoframe")}
               shortcut={key("tsumego-frame")}

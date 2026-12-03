@@ -76,9 +76,14 @@ export interface GameTab {
   dirty: boolean;
   mode: UiMode;
   players: Record<Player, PlayerSetup>;
+  /** how the board is turned */
+  rotation: Rotation;
   /** when it was last the active tab (performance.now()), to close the one unused longest when there are too many */
   lastActive: number;
 }
+
+/** Quarter turns clockwise. */
+export type Rotation = 0 | 1 | 2 | 3;
 
 /** Focus modes (~ / F12): 0 shows everything, 1 hides the side panels, 2 shows only the board. */
 export type FocusMode = 0 | 1 | 2;
@@ -151,6 +156,8 @@ export interface State {
   /** Dragging on the board selects a region of interest (key g) instead of playing. */
   selectingRegion: boolean;
   showCoords: boolean;
+  /** How the board of the active game is turned on the screen: quarter turns clockwise (src/ui/boardView.ts). */
+  rotation: Rotation;
   update: UpdateState;
   /** True when the active game has edits (moves, branches, notes) since last save or load. */
   dirty: boolean;
@@ -194,6 +201,7 @@ export const useStore = create<State>(() => ({
   timer: { paused: true, remaining: 30, periods: 5, ai: false },
   selectingRegion: false,
   showCoords: true,
+  rotation: 0,
   update: { phase: "idle", currentVersion: "", info: null, progress: null, error: null },
   dirty: false,
   recoverySgf: null,

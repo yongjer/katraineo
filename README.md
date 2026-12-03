@@ -406,6 +406,7 @@ Deep analysis & study actions (*Analysis Options*):
 | --- | --- |
 | <kbd>`</kbd> / <kbd>~</kbd> / <kbd>F12</kbd> | Focus mode: hide the side panels, then everything but the board, then show all again |
 | <kbd>k</kbd> | Toggle board coordinates |
+| <kbd>v</kbd> | Rotate the board by 90° (the view only: each tab keeps its own, and a new game starts unrotated) |
 | <kbd>m</kbd> | Toggle move numbers |
 | <kbd>p</kbd> | Pass |
 | <kbd>Pause</kbd> | Pause / resume clock |
