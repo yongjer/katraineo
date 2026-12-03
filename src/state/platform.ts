@@ -118,13 +118,17 @@ export interface Platform {
   makeTransport(settings: EngineSettings): EngineTransport;
   transportKind(settings: EngineSettings): string;
   openGameFile(): Promise<OpenedFile | null>;
-  /** A text file the user picks, with one of `extensions` (a theme file): its name and contents. */
-  openTextFile(extensions: string[]): Promise<{ name: string; contents: string } | null>;
-  /** The theme files of the themes folder in the app's data folder (the desktop app only). */
+  /** A theme file (.json, or a .zip) the user picks. */
+  openThemeFile(): Promise<{ name: string; bytes: Uint8Array } | null>;
+  /**
+   * The theme files of the themes folder in the app's data folder (the desktop app only). A .zip has no contents: it
+   * is read with readThemeFile.
+   */
   listThemeFiles?(): Promise<{
     folder: string;
-    files: { name: string; contents: string | null; error: string | null }[];
+    files: { name: string; path: string; contents: string | null; error: string | null }[];
   }>;
+  readThemeFile?(path: string): Promise<Uint8Array>;
   /** Read a game file at a known disk path (recent files, OS file open). */
   readGameFile(path: string): Promise<OpenedFile>;
   /** Consume a game file path passed by the OS before the UI mounted. */
@@ -315,6 +319,13 @@ class TauriContribute implements ContributeApi {
 
 const GAME_FILTERS = [{ name: "Go game records", extensions: ["sgf", "gib", "ngf"] }];
 
+const THEME_EXTENSIONS = ["json", "zip"];
+
+async function readThemeFile(path: string): Promise<Uint8Array> {
+  const { invoke } = await import("@tauri-apps/api/core");
+  return new Uint8Array(await invoke<ArrayBuffer>("read_theme_file", { path }));
+}
+
 const tauriPlatform: Platform = {
   isDesktop: true,
   isMobile: false,
@@ -418,14 +429,14 @@ const tauriPlatform: Platform = {
     const contents = await invoke<string>("read_game_file", { path });
     return { name: path.split(/[\\/]/).pop() ?? path, path, contents };
   },
-  async openTextFile(extensions) {
+  async openThemeFile() {
     const { open } = await import("@tauri-apps/plugin-dialog");
-    const { invoke } = await import("@tauri-apps/api/core");
-    const path = await open({ multiple: false, directory: false, filters: [{ name: "JSON", extensions }] });
+    const filters = [{ name: "JSON, ZIP", extensions: THEME_EXTENSIONS }];
+    const path = await open({ multiple: false, directory: false, filters });
     if (!path || Array.isArray(path)) return null;
-    const contents = await invoke<string>("read_game_file", { path });
-    return { name: path.split(/[\\/]/).pop() ?? path, contents };
+    return { name: path.split(/[\\/]/).pop() ?? path, bytes: await readThemeFile(path) };
   },
+  readThemeFile,
   async listThemeFiles() {
     const { invoke } = await import("@tauri-apps/api/core");
     return invoke("list_themes");
@@ -722,14 +733,14 @@ const browserPlatform: Platform = {
       input.click();
     });
   },
-  openTextFile(extensions) {
+  openThemeFile() {
     return new Promise((resolve) => {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = extensions.map((e) => `.${e}`).join(",");
+      input.accept = THEME_EXTENSIONS.map((e) => `.${e}`).join(",");
       input.onchange = async () => {
         const file = input.files?.[0];
-        resolve(file ? { name: file.name, contents: await file.text() } : null);
+        resolve(file ? { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) } : null);
       };
       input.oncancel = () => resolve(null);
       input.click();
@@ -904,12 +915,13 @@ const mobilePlatform: Platform = {
     const [file] = (await pickDocuments(false)) ?? [];
     return file ? readDocument(file) : null;
   },
-  async openTextFile() {
+  async openThemeFile() {
     const [file] = (await pickDocuments(false)) ?? [];
-    return file ? { name: file.name, contents: await file.text() } : null;
+    return file ? { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) } : null;
   },
   // the app's data folder is out of the user's reach
   listThemeFiles: undefined,
+  readThemeFile: undefined,
   /**
    * The share sheet where there is one (iOS: AirDrop, messages, Save to Files), otherwise the system's save dialog
    * (Android: a folder on the device, Google Drive, …).

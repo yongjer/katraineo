@@ -29,7 +29,7 @@ const reducedMotion = () =>
 import { useShortcutLabels } from "./shortcuts";
 import type { AnalysisToggles, AppearanceSettings } from "../state/config";
 import { stoneOwnership, territorySquares } from "./territory";
-import { THEME, appearanceOf, evalColor, evalPalette } from "./theme";
+import { THEME, boardLook, evalColor, evalPalette, type STONE_STYLES } from "./theme";
 import { woodTexture } from "./woodTexture";
 
 const STONE_R = THEME.stoneRadius;
@@ -82,13 +82,11 @@ export function Board() {
   const rotation = useStore((s) => s.rotation);
   const [sizeX, sizeY] = game?.boardSize ?? [19, 19];
   const view = useMemo(() => boardView([sizeX, sizeY], rotation), [sizeX, sizeY, rotation]);
-  const {
-    board: boardStyle,
-    stones: stoneStyle,
-    territory,
-    stoneMarks,
-  } = appearanceOf(useStore((s) => s.config.ui.appearance));
-  const shell = stoneStyle === "slate-shell";
+  const appearance = useStore((s) => s.config.ui.appearance);
+  const themes = useStore((s) => s.themes.list);
+  const style = useMemo(() => boardLook(appearance, themes), [appearance, themes]);
+  const { territory, stoneMarks } = style;
+  const look: StoneLook = style.stonePictures ? "picture" : style.stones === "slate-shell" ? "shell" : "plain";
   const [box, setBox] = useState<[number, number, number, number] | null>(null);
   const justSelected = useRef(false); // the click that ends a region selection must not play a stone
   const [boardMenu, setBoardMenu] = useState<{
@@ -254,7 +252,7 @@ export function Board() {
             evalScale={evalScale}
             last={i === 0 && !isPlacement && !marked.has(key)}
             number={config.trainer.show_move_numbers && !marked.has(key) ? node.depth : null}
-            shell={shell}
+            look={look}
           />,
         );
       }
@@ -266,7 +264,7 @@ export function Board() {
         const p = stoneGrid[y][x];
         if (!p || drawn.has(`${x},${y}`)) continue;
         const [cx, cy] = at([x, y]);
-        stones.push(<Stone key={`x${x},${y}`} x={cx} y={cy} player={p} shell={shell} />);
+        stones.push(<Stone key={`x${x},${y}`} x={cx} y={cy} player={p} look={look} />);
       }
     }
     layers.push(<g key="stones">{stones}</g>);
@@ -420,7 +418,7 @@ export function Board() {
     config.ui.players,
     config.trainer.show_move_numbers,
     teachingStatus,
-    shell,
+    look,
     humanRank,
     view,
     territory,
@@ -620,12 +618,23 @@ export function Board() {
           setBoardMenu({ x: e.clientX, y: e.clientY, coords: c, pv: target.pv, shown: shownPv(c)!.length });
         }}
       >
-        <BoardDefs width={width} height={height} stones={stoneStyle} />
-        <BoardGrid view={view} showCoords={showCoords} inserting={game.insertMode} wood={boardStyle === "wood"} />
+        <BoardDefs
+          width={width}
+          height={height}
+          stones={style.stones}
+          pictures={style.stonePictures}
+          pictureSize={style.stoneSize}
+        />
+        <BoardGrid
+          view={view}
+          showCoords={showCoords}
+          inserting={game.insertMode}
+          texture={style.boardPicture ?? (style.board === "wood" ? woodTexture() : null)}
+        />
         {layers}
-        {pv && <PvStones pv={pv} at={at} shell={shell} />}
+        {pv && <PvStones pv={pv} at={at} look={look} />}
         {ghostAt && ghostPlayer && (
-          <Stone x={ghostAt[0]} y={ghostAt[1]} player={ghostPlayer} opacity={THEME.ghostAlpha} shell={shell} />
+          <Stone x={ghostAt[0]} y={ghostAt[1]} player={ghostPlayer} opacity={THEME.ghostAlpha} look={look} />
         )}
         {tappedAt && <circle cx={tappedAt[0]} cy={tappedAt[1]} r={STONE_R + 0.05} className="touch-pending" />}
         {cursorAt && (
@@ -734,14 +743,14 @@ export const BoardGrid = memo(function BoardGrid({
   view,
   showCoords,
   inserting,
-  wood,
+  texture,
 }: {
   view: BoardView;
   showCoords: boolean;
   inserting: boolean;
-  wood: boolean;
+  /** a picture of the board, stretched over all of it */
+  texture: string | null;
 }) {
-  const texture = wood ? woodTexture() : null;
   const { width, height } = view;
   const lines: ReactNode[] = [];
   for (let x = 0; x < width; x++) lines.push(<line key={`v${x}`} x1={x} y1={0} x2={x} y2={height - 1} />);
@@ -811,7 +820,7 @@ export const BoardGrid = memo(function BoardGrid({
 });
 
 /** The gradients of the stones, for each stone style: [black stops, white stops] as [offset, color]. */
-const STONE_GRADIENTS: Record<AppearanceSettings["stones"], [string, string][][]> = {
+const STONE_GRADIENTS: Record<(typeof STONE_STYLES)[number], [string, string][][]> = {
   classic: [
     [
       ["0%", "#5a5a5a"],
@@ -854,17 +863,34 @@ const BoardDefs = memo(function BoardDefs({
   width,
   height,
   stones,
+  pictures,
+  pictureSize,
 }: {
   width: number;
   height: number;
   stones: AppearanceSettings["stones"];
+  /** a theme's pictures of the stones, and how wide they are */
+  pictures: Record<Player, string> | null;
+  pictureSize: number;
 }) {
-  const [black, white] = STONE_GRADIENTS[stones];
+  const [black, white] = STONE_GRADIENTS[stones === "theme" ? "classic" : stones];
   return (
     <defs>
       <clipPath id="board-clip">
         <rect x={-0.5} y={-0.5} width={width} height={height} />
       </clipPath>
+      {pictures &&
+        (["B", "W"] as const).map((player) => (
+          <image
+            key={player}
+            id={`stone-picture-${player}`}
+            href={pictures[player]}
+            x={-pictureSize / 2}
+            y={-pictureSize / 2}
+            width={pictureSize}
+            height={pictureSize}
+          />
+        ))}
       <radialGradient id="stone-B" cx="35%" cy="30%" r="75%">
         {black.map(([offset, color]) => (
           <stop key={offset} offset={offset} stopColor={color} />
@@ -897,6 +923,9 @@ const BoardDefs = memo(function BoardDefs({
 });
 
 // ---------------------------------------------------------------- stones
+/** How stones are drawn: with a gradient, as slate and shell (white stones have stripes), or as a theme's picture. */
+type StoneLook = "plain" | "shell" | "picture";
+
 /** A stone, with its ownership mark, evaluation dot, last move marker and move number. Memoized: its props are plain
  * values, so a stone whose look did not change is not rendered again. */
 const Stone = memo(function Stone(props: {
@@ -911,8 +940,7 @@ const Stone = memo(function Stone(props: {
   evalScale?: number;
   last?: boolean;
   number?: number | null;
-  /** slate and shell stones: white stones have stripes */
-  shell?: boolean;
+  look: StoneLook;
 }) {
   const {
     x,
@@ -925,12 +953,12 @@ const Stone = memo(function Stone(props: {
     evalScale = 1,
     last = false,
     number = null,
-    shell = false,
+    look,
   } = props;
   const evalR = STONE_R * (THEME.evalDotMin + Math.sqrt(evalScale) * (THEME.evalDotMax - THEME.evalDotMin));
   return (
     <g opacity={opacity}>
-      <StoneBody x={x} y={y} player={player} shell={shell} />
+      <StoneBody x={x} y={y} player={player} look={look} />
       {markOwner && (
         <rect
           x={x - markSize / 2}
@@ -951,11 +979,12 @@ const Stone = memo(function Stone(props: {
   );
 });
 
-function StoneBody({ x, y, player, shell }: { x: number; y: number; player: Player; shell: boolean }) {
+function StoneBody({ x, y, player, look }: { x: number; y: number; player: Player; look: StoneLook }) {
+  if (look === "picture") return <use href={`#stone-picture-${player}`} x={x} y={y} />;
   return (
     <>
       <circle cx={x} cy={y} r={STONE_R} fill={`url(#stone-${player})`} className={`stone stone-${player}`} />
-      {shell && player === "W" && <circle cx={x} cy={y} r={STONE_R} fill="url(#shell-grain)" />}
+      {look === "shell" && player === "W" && <circle cx={x} cy={y} r={STONE_R} fill="url(#shell-grain)" />}
     </>
   );
 }
@@ -994,7 +1023,7 @@ function MarkupMark({ mark, x, y, on }: { mark: Markup; x: number; y: number; on
   }
 }
 
-function PvStones({ pv, at, shell }: { pv: PvOverlay; at: BoardView["toScreen"]; shell: boolean }) {
+function PvStones({ pv, at, look }: { pv: PvOverlay; at: BoardView["toScreen"]; look: StoneLook }) {
   const players: Player[] = [pv.startPlayer, Move.opponentPlayer(pv.startPlayer)];
   const seen = new Set<string>();
   const items: ReactNode[] = [];
@@ -1007,7 +1036,7 @@ function PvStones({ pv, at, shell }: { pv: PvOverlay; at: BoardView["toScreen"];
     const [x, y] = at(m.coords);
     items.push(
       <g key={`pv${i}`}>
-        <StoneBody x={x} y={y} player={m.player} shell={shell} />
+        <StoneBody x={x} y={y} player={m.player} look={look} />
         <text x={x} y={y} className={`stone-number pv on-${m.player}`}>
           {i + 1}
         </text>

@@ -2377,11 +2377,11 @@ msgstr "The rules or the komi changed: analyzing the whole game again."
 
 #. theme files (THEMES.md), in Settings → Appearance: the hint under the theme, on the web and on phones
 msgid "theme:files"
-msgstr "Import a theme file (.json) to change the colors of the app, the board and the evaluation."
+msgstr "Import a theme file (.json, or a .zip with pictures), Katraineo's or KaTrain's, to change the colors of the app and the board, or the pictures of the board and stones."
 
 #. the hint on the desktop: {folder} is the themes folder
 msgid "theme:folder"
-msgstr "Import a theme file (.json), or put it in {folder}: it changes the colors of the app, the board and the evaluation."
+msgstr "Import a theme file (.json, or a .zip with pictures), Katraineo's or KaTrain's, or put it in {folder}: it changes the colors of the app and the board, or the pictures of the board and stones."
 
 #. a theme chosen in the settings whose file is not there (any more)
 msgid "theme:missing"
@@ -2618,3 +2618,14 @@ msgstr "All stones"
 
 msgid "appearance:stone-marks:none"
 msgstr "None"
+
+#. board style: the picture of the theme file
+msgid "appearance:board:theme"
+msgstr "The theme's picture"
+
+#. stone style: the pictures of the theme file
+msgid "appearance:stones:theme"
+msgstr "The theme's pictures"
+
+msgid "theme:imported-partly"
+msgstr "Imported the theme {name}. Left out: {count} (see KataGo log)."

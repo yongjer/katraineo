@@ -332,10 +332,12 @@ pub fn save_data(app: AppHandle, name: String, contents: String) -> Result<(), S
     write_text_file(path.to_string_lossy().into_owned(), contents)
 }
 
-/// A theme file of the themes folder: its contents, or why it could not be read.
+/// A theme file of the themes folder: its contents, or why it could not be read; neither for a .zip, which the app
+/// reads with read_theme_file.
 #[derive(serde::Serialize, Debug, PartialEq)]
 pub struct ThemeFile {
     name: String,
+    path: String,
     contents: Option<String>,
     error: Option<String>,
 }
@@ -347,13 +349,42 @@ pub struct ThemeFolder {
     files: Vec<ThemeFile>,
 }
 
-/// The largest theme file read: a theme is a few colours.
-const MAX_THEME_FILE: u64 = 256 << 10;
-/// The most theme files read.
+/// The largest theme file read: a theme is a few colours, but can have pictures in it.
+const MAX_THEME_FILE: u64 = 16 << 20;
+/// The most theme files read, and the most of the .json ones together, which are sent to the app at once.
 const MAX_THEME_FILES: usize = 100;
+const MAX_THEME_BYTES: u64 = 64 << 20;
 
-/// The theme files (`*.json`) in the `themes` folder of the app data folder, which is made when there is none yet so
-/// that users find where theirs go (src/state/themes.ts).
+/// Whether a theme file is JSON, a .zip, or neither.
+fn theme_kind(path: &Path) -> Option<&'static str> {
+    let extension = path.extension()?;
+    ["json", "zip"].into_iter().find(|kind| extension.eq_ignore_ascii_case(kind))
+}
+
+/// Why a theme file of `size` is not read, if it is not.
+fn theme_too_large(size: u64) -> Result<(), String> {
+    if size > MAX_THEME_FILE {
+        return Err(format!("larger than {} MB", MAX_THEME_FILE >> 20));
+    }
+    Ok(())
+}
+
+/// The bytes of a theme file (.json or .zip) that the user picked, or of the themes folder.
+#[tauri::command]
+pub fn read_theme_file(path: String) -> Result<tauri::ipc::Response, String> {
+    read_theme_bytes(Path::new(&path)).map(tauri::ipc::Response::new)
+}
+
+fn read_theme_bytes(path: &Path) -> Result<Vec<u8>, String> {
+    if theme_kind(path).is_none() {
+        return Err(format!("{} is not a theme file (.json or .zip)", path.display()));
+    }
+    theme_too_large(fs::metadata(path).map_err(|e| e.to_string())?.len())?;
+    fs::read(path).map_err(|e| e.to_string())
+}
+
+/// The theme files (`*.json` and `*.zip`) in the `themes` folder of the app data folder, which is made when there is
+/// none yet so that users find where theirs go (src/state/themes.ts).
 #[tauri::command]
 pub fn list_themes(app: AppHandle) -> Result<ThemeFolder, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("themes");
@@ -366,22 +397,32 @@ fn read_theme_files(dir: &Path) -> Result<Vec<ThemeFile>, String> {
     let entries = fs::read_dir(dir).map_err(|e| format!("Could not read {}: {e}", dir.display()))?;
     let mut paths: Vec<PathBuf> = entries
         .filter_map(|entry| entry.ok().map(|e| e.path()))
-        .filter(|p| p.is_file() && p.extension().is_some_and(|x| x.eq_ignore_ascii_case("json")))
+        .filter(|p| p.is_file() && theme_kind(p).is_some())
         .collect();
     paths.sort();
     paths.truncate(MAX_THEME_FILES);
+    let mut total = 0;
     Ok(paths
         .into_iter()
         .map(|path| {
             let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            let read = match fs::metadata(&path) {
-                Ok(m) if m.len() > MAX_THEME_FILE => Err(format!("larger than {} KB", MAX_THEME_FILE >> 10)),
-                _ => fs::read_to_string(&path).map_err(|e| e.to_string()),
+            let mut read = || {
+                let size = fs::metadata(&path).map_err(|e| e.to_string())?.len();
+                theme_too_large(size)?;
+                if theme_kind(&path) == Some("zip") {
+                    return Ok(None);
+                }
+                total += size;
+                if total > MAX_THEME_BYTES {
+                    return Err("too many large theme files".to_string());
+                }
+                fs::read_to_string(&path).map(Some).map_err(|e| e.to_string())
             };
-            match read {
-                Ok(contents) => ThemeFile { name, contents: Some(contents), error: None },
-                Err(error) => ThemeFile { name, contents: None, error: Some(error) },
-            }
+            let (contents, error) = match read() {
+                Ok(contents) => (contents, None),
+                Err(error) => (None, Some(error)),
+            };
+            ThemeFile { name, path: path.to_string_lossy().into_owned(), contents, error }
         })
         .collect())
 }
@@ -451,12 +492,18 @@ mod tests {
         fs::write(dir.join("notes.txt"), "not a theme").unwrap();
         fs::write(dir.join("big.json"), vec![b' '; MAX_THEME_FILE as usize + 1]).unwrap();
         fs::write(dir.join("bad.json"), [0xff, 0xfe, 0x00]).unwrap();
+        fs::write(dir.join("stones.Zip"), b"PK").unwrap();
         let files = read_theme_files(&dir).unwrap();
         let names: Vec<&str> = files.iter().map(|f| f.name.as_str()).collect();
-        assert_eq!(names, ["A.JSON", "b.json", "bad.json", "big.json"]);
+        assert_eq!(names, ["A.JSON", "b.json", "bad.json", "big.json", "stones.Zip"]);
         assert_eq!(files[0].contents.as_deref(), Some(r#"{"name":"A"}"#));
         assert!(files[2].contents.is_none() && files[2].error.is_some());
-        assert_eq!(files[3].error.as_deref(), Some("larger than 256 KB"));
+        assert_eq!(files[3].error.as_deref(), Some("larger than 16 MB"));
+        // a .zip is read by itself, as bytes
+        assert!(files[4].contents.is_none() && files[4].error.is_none());
+        assert_eq!(read_theme_bytes(Path::new(&files[4].path)).unwrap(), b"PK");
+        assert_eq!(read_theme_bytes(&dir.join("big.json")).unwrap_err(), "larger than 16 MB");
+        assert!(read_theme_bytes(&dir.join("notes.txt")).unwrap_err().ends_with("is not a theme file (.json or .zip)"));
         fs::remove_dir_all(&dir).unwrap();
     }
 

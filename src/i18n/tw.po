@@ -2308,11 +2308,11 @@ msgstr "規則或貼目已變更：正在重新分析整盤棋。"
 
 #. theme files (THEMES.md), in Settings → Appearance: the hint under the theme, on the web and on phones
 msgid "theme:files"
-msgstr "匯入主題檔（.json）可變更程式、棋盤和評估的顏色。"
+msgstr "匯入 Katraineo 或 KaTrain 的主題檔（.json，或附圖片的 .zip），可變更程式和棋盤的顏色，或棋盤和棋子的圖片。"
 
 #. the hint on the desktop: {folder} is the themes folder
 msgid "theme:folder"
-msgstr "匯入主題檔（.json），或放進 {folder}：可變更程式、棋盤和評估的顏色。"
+msgstr "匯入 Katraineo 或 KaTrain 的主題檔（.json，或附圖片的 .zip），或放進 {folder}：可變更程式和棋盤的顏色，或棋盤和棋子的圖片。"
 
 #. a theme chosen in the settings whose file is not there (any more)
 msgid "theme:missing"
@@ -2444,7 +2444,7 @@ msgid "contribute:server-error"
 msgstr "已停止貢獻：{error}"
 
 msgid "contribute:crashed"
-msgstr "KataGo 意外停止貢獻（結束代碼 {code}）。詳情請見 KataGo 記錄。"
+msgstr "KataGo 意外停止貢獻（結束代碼 {code}）。詳情請見 KataGo 紀錄。"
 
 msgid "contribute:stopped"
 msgstr "已停止貢獻。已上傳對局：{count}。"
@@ -2549,3 +2549,14 @@ msgstr "所有棋子"
 
 msgid "appearance:stone-marks:none"
 msgstr "不標記"
+
+#. board style: the picture of the theme file
+msgid "appearance:board:theme"
+msgstr "主題的圖片"
+
+#. stone style: the pictures of the theme file
+msgid "appearance:stones:theme"
+msgstr "主題的圖片"
+
+msgid "theme:imported-partly"
+msgstr "已匯入主題 {name}。略過 {count} 項（見 KataGo 紀錄）。"

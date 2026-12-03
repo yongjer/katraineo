@@ -90,8 +90,8 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 * **KataGo builds:** the settings download KataGo's CUDA, TensorRT and CPU (Eigen) builds on Windows and Linux, but
   not the AMD ROCm or Intel ONNX ones; choose those with *Browse…*. NVIDIA's CUDA, cuDNN and TensorRT are yours to
   install.
-* **Custom themes:** theme files change colors and choose among the built-in boards and stones
-  ([THEMES.md](THEMES.md)), but not images: KaTrain's themes with their own board and stone pictures do not carry over.
+* **Custom themes:** KaTrain's themes carry over ([THEMES.md](THEMES.md)) with their colors and their pictures of the
+  board and stones, but not their sounds and fonts.
 * **Translations:** in the nine languages other than English and Traditional Chinese, the text of the features added
   since the port is a machine-assisted draft, until native speakers review it (`npm run i18n:missing` lists what is
   left; see *Translations* in [DEVELOPMENT.md](DEVELOPMENT.md)).
@@ -438,7 +438,7 @@ On macOS, <kbd>Cmd</kbd> works wherever this table lists <kbd>Ctrl</kbd>.
 Every keyboard shortcut can be changed under *Keyboard Shortcuts* in the main menu (<kbd>Ctrl</kbd> + <kbd>/</kbd>):
 give an action more keys, remove them, or reset them. A key given to one action is taken from any other that had it.
 The UI theme (KaTrain's dark blue, light, or the system's), the board (classic, wood grain, light wood, gray) and the
-stones (classic, slate and shell, flat) are under *Appearance* in *General & Engine Settings* (<kbd>F8</kbd>).
+stones (classic, slate and shell, flat), or the pictures of a theme, are under *Appearance* in *General & Engine Settings* (<kbd>F8</kbd>).
 
 ### Without a mouse
 

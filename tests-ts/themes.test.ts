@@ -1,7 +1,9 @@
 // Theme files (THEMES.md): reading and checking them, the themes folder and imported themes, and applying one.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { strToU8, zipSync } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { pictureUrl } from "../src/core/picture";
 import { isThemeColor, parseThemeFile, themeId } from "../src/core/themeFile";
 import { BOARD_STYLES, STONE_MARKS, STONE_STYLES, TERRITORY_STYLES } from "../src/state/config";
 
@@ -10,7 +12,8 @@ const STYLES = { board: BOARD_STYLES, stones: STONE_STYLES, territory: TERRITORY
 const fake = vi.hoisted(() => ({
   data: {} as Record<string, string>,
   folder: [] as { name: string; contents: string | null; error: string | null }[],
-  picked: null as { name: string; contents: string } | null,
+  zips: {} as Record<string, Uint8Array>,
+  picked: null as { name: string; bytes: Uint8Array } | null,
 }));
 
 vi.mock("../src/state/platform", () => ({
@@ -24,10 +27,24 @@ vi.mock("../src/state/platform", () => ({
     transportKind: () => "fake",
     loadData: async (name: string) => fake.data[name] ?? null,
     saveData: async (name: string, contents: string) => void (fake.data[name] = contents),
-    listThemeFiles: async () => ({ folder: "/data/themes", files: fake.folder }),
-    openTextFile: async () => fake.picked,
+    listThemeFiles: async () => ({
+      folder: "/data/themes",
+      files: fake.folder.map((f) => ({ ...f, path: `/data/themes/${f.name}` })),
+    }),
+    readThemeFile: async (path: string) => fake.zips[path],
+    openThemeFile: async () => fake.picked,
   },
 }));
+
+/** The start of a PNG, which is all that is read of one here. */
+function png(width: number, height: number): Uint8Array {
+  const bytes = new Uint8Array(24);
+  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+  new DataView(bytes.buffer).setUint32(16, width);
+  new DataView(bytes.buffer).setUint32(20, height);
+  return bytes;
+}
+const url = pictureUrl;
 
 const FOREST = readFileSync(join(__dirname, "../themes/forest.json"), "utf-8");
 
@@ -124,8 +141,11 @@ describe("the theme files", () => {
     vi.resetModules();
     fake.data = {};
     fake.folder = [];
+    fake.zips = {};
     fake.picked = null;
   });
+
+  const picked = (name: string, text: string) => ({ name, bytes: strToU8(text) });
 
   const boot = async () => {
     const store = await import("../src/state/store");
@@ -171,20 +191,20 @@ describe("the theme files", () => {
     fake.folder = [{ name: "forest.json", contents: FOREST, error: null }];
     const { themes, state } = await boot();
     await themes.loadThemes();
-    fake.picked = { name: "paper.json", contents: JSON.stringify({ name: "Paper", base: "light" }) };
+    fake.picked = picked("paper.json", JSON.stringify({ name: "Paper", base: "light" }));
     expect(await themes.importTheme()).toBe("paper");
     expect(state().status?.message).toBe("Imported the theme Paper.");
-    fake.picked = { name: "paper2.json", contents: JSON.stringify({ name: "paper", colors: { bg: "#fff" } }) };
+    fake.picked = picked("paper2.json", JSON.stringify({ name: "paper", colors: { bg: "#fff" } }));
     expect(await themes.importTheme()).toBe("paper");
     const stored = JSON.parse(fake.data["themes.json"]);
     expect(stored.themes.map((t: { file: string }) => t.file)).toEqual(["paper2.json"]);
     expect(themes.customTheme("custom:paper")?.colors).toEqual({ bg: "#fff" });
     // a name the folder has
-    fake.picked = { name: "f.json", contents: JSON.stringify({ name: "Forest" }) };
+    fake.picked = picked("f.json", JSON.stringify({ name: "Forest" }));
     expect(await themes.importTheme()).toBeNull();
     expect(state().status?.message).toBe("A theme in the themes folder is named Forest already.");
     // not a theme
-    fake.picked = { name: "notes.json", contents: "hello" };
+    fake.picked = picked("notes.json", "hello");
     expect(await themes.importTheme()).toBeNull();
     expect(state().status?.message).toMatch(/^Cannot read the theme notes\.json: not JSON/);
     // cancelled
@@ -194,6 +214,57 @@ describe("the theme files", () => {
     await themes.removeTheme("paper");
     expect(state().themes.list.map((t) => t.id)).toEqual(["forest"]);
     expect(JSON.parse(fake.data["themes.json"]).themes).toEqual([]);
+  });
+
+  it("can be a .zip with pictures, in the folder and imported", async () => {
+    const zip = (theme: object) =>
+      zipSync({ "x/theme.json": strToU8(JSON.stringify(theme)), "x/wood.png": png(40, 40) });
+    fake.folder = [
+      { name: "oak.zip", contents: null, error: null },
+      { name: "empty.zip", contents: null, error: null },
+    ];
+    fake.zips["/data/themes/oak.zip"] = zip({ name: "Oak", images: { board: "wood.png" } });
+    fake.zips["/data/themes/empty.zip"] = zipSync({ "readme.txt": strToU8("?") });
+    const { themes, state, logged } = await boot();
+    await themes.loadThemes();
+    expect(themes.customTheme("custom:oak")?.images?.board).toMatch(/^data:image\/png;base64,/);
+    expect(logged("error")).toEqual(["Theme empty.zip: no theme file (.json) in it"]);
+
+    fake.picked = { name: "elm.zip", bytes: zip({ name: "Elm", images: { board: "wood.png", black: "b.png" } }) };
+    expect(await themes.importTheme()).toBe("elm");
+    expect(themes.customTheme("custom:elm")?.images).toEqual(themes.customTheme("custom:oak")?.images);
+    expect(state().status?.message).toBe("Imported the theme Elm. Left out: 1 (see KataGo log).");
+    expect(logged("info")).toContain("Theme elm.zip: images.black: b.png: not in the .zip");
+  });
+
+  it("show their pictures where those are chosen, and the classic look without", async () => {
+    const images = { board: url(png(40, 40)), black: url(png(9, 9)), white: url(png(8, 8)) };
+    fake.folder = [
+      { name: "oak.json", contents: JSON.stringify({ name: "Oak", images, stoneSize: 1.1 }), error: null },
+      { name: "plain.json", contents: "{}", error: null },
+    ];
+    const { themes, state } = await boot();
+    await themes.loadThemes();
+    const { appearanceOf, boardLook } = await import("../src/ui/theme");
+    const look = (appearance: object) => boardLook(appearanceOf(appearance), state().themes.list);
+    expect(look({ theme: "custom:oak", board: "theme", stones: "theme" })).toMatchObject({
+      boardPicture: images.board,
+      stonePictures: { B: images.black, W: images.white },
+      stoneSize: 1.1,
+    });
+    expect(look({ theme: "custom:oak", board: "wood", stones: "flat" })).toMatchObject({
+      board: "wood",
+      stones: "flat",
+      boardPicture: null,
+      stonePictures: null,
+    });
+    for (const theme of ["custom:plain", "custom:gone", "dark"])
+      expect(look({ theme, board: "theme", stones: "theme" })).toMatchObject({
+        board: "classic",
+        stones: "classic",
+        boardPicture: null,
+        stonePictures: null,
+      });
   });
 
   it("apply their base, colors and evaluation colors when chosen", async () => {

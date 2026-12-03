@@ -47,8 +47,9 @@ export interface AppearanceSettings {
    * ("custom:" and its id, src/state/themes.ts)
    */
   theme: (typeof UI_THEMES)[number] | `custom:${string}`;
-  board: (typeof BOARD_STYLES)[number];
-  stones: (typeof STONE_STYLES)[number];
+  /** "theme": the picture the theme file brings */
+  board: (typeof BOARD_STYLES)[number] | "theme";
+  stones: (typeof STONE_STYLES)[number] | "theme";
   territory: (typeof TERRITORY_STYLES)[number];
   stoneMarks: (typeof STONE_MARKS)[number];
 }

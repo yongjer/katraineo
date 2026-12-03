@@ -47,6 +47,8 @@ export function SettingsDialog() {
   const backend = resolveEngineBackend(e);
   const tr = draft.trainer;
   const appearance = appearanceOf(draft.ui.appearance);
+  const themes = useStore((s) => s.themes.list);
+  const images = customTheme(appearance.theme, themes)?.images;
   const engine = getEngine();
   const remoteOnly = !!platform.remoteEngineOnly?.();
   const localEngineDead = backend === "local" && !!engine && engine.state === "dead";
@@ -212,6 +214,9 @@ export function SettingsDialog() {
               {t(`appearance:board:${v}`)}
             </option>
           ))}
+          {(images?.board || appearance.board === "theme") && (
+            <option value="theme">{t("appearance:board:theme")}</option>
+          )}
         </select>
       </Field>
       <Field label={t("appearance:stones")}>
@@ -224,6 +229,9 @@ export function SettingsDialog() {
               {t(`appearance:stones:${v}`)}
             </option>
           ))}
+          {(images?.black || appearance.stones === "theme") && (
+            <option value="theme">{t("appearance:stones:theme")}</option>
+          )}
         </select>
       </Field>
       <Field label={t("appearance:territory")}>
@@ -544,7 +552,13 @@ function ThemeField({ theme, edit }: { theme: string; edit: (f: (c: AppConfig) =
     edit((c) => {
       c.ui.appearance.theme = value as AppConfig["ui"]["appearance"]["theme"];
       const custom = customTheme(value); // the themes as they are now, an imported one included
-      for (const key of STYLE_KEYS) if (custom?.[key]) Object.assign(c.ui.appearance, { [key]: custom[key] });
+      const a = c.ui.appearance;
+      // its own pictures, unless it names a style; those of the theme before are gone with it
+      if (custom?.images?.board) a.board = "theme";
+      else if (a.board === "theme") a.board = BOARD_STYLES[0];
+      if (custom?.images?.black) a.stones = "theme";
+      else if (a.stones === "theme") a.stones = STONE_STYLES[0];
+      for (const key of STYLE_KEYS) if (custom?.[key]) Object.assign(a, { [key]: custom[key] });
     });
   const missing = theme.startsWith("custom:") && !chosen;
   return (

@@ -1,8 +1,11 @@
-// Theme files (THEMES.md): those in the themes folder of the app's data folder (the desktop app), and those imported
-// in Settings, which the app keeps in its data (themes.json; the browser's local storage on the web version).
+// Theme files (THEMES.md), by themselves or in a .zip with their pictures: those in the themes folder of the app's data
+// folder (the desktop app), and those imported in Settings, which the app keeps in its data (themes.json; the browser's
+// local storage on the web version).
 // Appearance → Theme lists them after the built-in themes; src/ui/theme.ts applies the one chosen.
 
+import { isArchive, readThemeArchive } from "../core/themeArchive";
 import { parseThemeFile, themeId } from "../core/themeFile";
+import { shrinkPictures } from "../ui/shrinkPicture";
 import { tf } from "../core/i18n";
 import { get, log, set, setStatus, type CustomTheme } from "./appState";
 import { BOARD_STYLES, STONE_MARKS, STONE_STYLES, TERRITORY_STYLES } from "./config";
@@ -11,7 +14,7 @@ import { platform } from "./platform";
 const THEMES_FILE = "themes.json";
 const STYLES = { board: BOARD_STYLES, stones: STONE_STYLES, territory: TERRITORY_STYLES, stoneMarks: STONE_MARKS };
 
-/** An imported theme file, as the app keeps it: its id (from its name), file name and text. */
+/** An imported theme file, as the app keeps it: its id (from its name), file name and text (with its pictures). */
 interface StoredTheme {
   id: string;
   file: string;
@@ -43,7 +46,13 @@ async function loadStored(): Promise<StoredTheme[]> {
   }
 }
 
-const fileStem = (file: string) => file.replace(/\.json$/i, "");
+const fileStem = (file: string) => file.replace(/\.(json|zip)$/i, "");
+
+/** The text of a theme file, or of the one in a .zip with its pictures in it; and what of the .zip was left out. */
+function themeText(file: string, bytes: Uint8Array): { contents: string; warnings: string[] } {
+  if (isArchive(bytes)) return readThemeArchive(bytes, fileStem(file));
+  return { contents: new TextDecoder().decode(bytes), warnings: [] };
+}
 
 /**
  * Load the theme files: the themes folder's (in the order of their names), then the imported ones. What a file has
@@ -51,10 +60,10 @@ const fileStem = (file: string) => file.replace(/\.json$/i, "");
  */
 export async function loadThemes(): Promise<void> {
   const list: CustomTheme[] = [];
-  const add = (file: string, contents: string, source: CustomTheme["source"]) => {
+  const add = (file: string, contents: string, source: CustomTheme["source"], left: string[] = []) => {
     try {
       const { theme, warnings } = parseThemeFile(contents, fileStem(file), STYLES);
-      for (const warning of warnings) log(`Theme ${file}: ${warning}`, "info");
+      for (const warning of [...left, ...warnings]) log(`Theme ${file}: ${warning}`, "info");
       const id = themeId(theme.name);
       if (list.some((t) => t.id === id)) log(`Theme ${file}: there is a theme named "${theme.name}" already`, "error");
       else list.push({ ...theme, id, source, file });
@@ -68,8 +77,16 @@ export async function loadThemes(): Promise<void> {
       const listed = await platform.listThemeFiles();
       folder = listed.folder;
       for (const f of listed.files) {
-        if (f.contents !== null) add(f.name, f.contents, "folder");
-        else log(`Theme ${f.name}: ${f.error}`, "error");
+        try {
+          if (f.error !== null) throw new Error(f.error);
+          const text =
+            f.contents !== null
+              ? { contents: f.contents, warnings: [] }
+              : themeText(f.name, await platform.readThemeFile!(f.path));
+          add(f.name, text.contents, "folder", text.warnings);
+        } catch (e) {
+          log(`Theme ${f.name}: ${e instanceof Error ? e.message : String(e)}`, "error");
+        }
       }
     } catch (e) {
       log(`Cannot read the themes folder: ${e}`, "error");
@@ -79,19 +96,28 @@ export async function loadThemes(): Promise<void> {
   set({ themes: { list, folder } });
 }
 
-/** Pick a theme file and keep it, in place of an imported one of the same name; its id, or null. */
+/**
+ * Pick a theme file, or a .zip with one and its pictures, and keep it, in place of an imported one of the same name;
+ * its id, or null.
+ */
 export async function importTheme(): Promise<string | null> {
-  let file: { name: string; contents: string } | null;
+  let file: { name: string; bytes: Uint8Array } | null;
   try {
-    file = await platform.openTextFile(["json"]);
+    file = await platform.openThemeFile();
   } catch (e) {
     setStatus(tf("theme:failed", { file: "", error: String(e) }), "error");
     return null;
   }
   if (!file) return null;
   let name: string;
+  let text: { contents: string; warnings: string[] };
+  let warnings: number;
   try {
-    name = parseThemeFile(file.contents, fileStem(file.name), STYLES).theme.name;
+    text = themeText(file.name, file.bytes);
+    const parsed = parseThemeFile(text.contents, fileStem(file.name), STYLES);
+    name = parsed.theme.name;
+    warnings = parsed.warnings.length;
+    if (parsed.theme.images) text.contents = await shrinkPictures(text.contents);
   } catch (e) {
     setStatus(tf("theme:failed", { file: file.name, error: e instanceof Error ? e.message : String(e) }), "error");
     return null;
@@ -102,9 +128,12 @@ export async function importTheme(): Promise<string | null> {
     return null;
   }
   const stored = (await loadStored()).filter((t) => t.id !== id);
-  await saveStored([...stored, { id, file: file.name, contents: file.contents }]);
+  if (!(await saveStored([...stored, { id, file: file.name, contents: text.contents }]))) return null;
   await loadThemes();
-  setStatus(tf("theme:imported", { name }), "info");
+  // (loading it has logged what is wrong with the theme file itself)
+  for (const warning of text.warnings) log(`Theme ${file.name}: ${warning}`, "info");
+  const left = text.warnings.length + warnings;
+  setStatus(tf(left ? "theme:imported-partly" : "theme:imported", { name, count: left }), "info");
   return id;
 }
 
@@ -114,11 +143,14 @@ export async function removeTheme(id: string): Promise<void> {
   await loadThemes();
 }
 
-async function saveStored(themes: StoredTheme[]) {
+async function saveStored(themes: StoredTheme[]): Promise<boolean> {
   try {
     await platform.saveData(THEMES_FILE, JSON.stringify({ katraineo: "themes", version: 1, themes }));
+    return true;
   } catch (e) {
+    // (a browser keeps about 5 MB)
     setStatus(tf("theme:failed", { file: THEMES_FILE, error: String(e) }), "error");
+    return false;
   }
 }
 

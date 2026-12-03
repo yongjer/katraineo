@@ -89,10 +89,31 @@ export function appearanceOf(a: Partial<AppearanceSettings> | undefined): Appear
   const theme = a?.theme;
   return {
     theme: typeof theme === "string" && /^custom:./.test(theme) ? theme : pick(theme, UI_THEMES),
-    board: pick(a?.board, BOARD_STYLES),
-    stones: pick(a?.stones, STONE_STYLES),
+    board: a?.board === "theme" ? "theme" : pick(a?.board, BOARD_STYLES),
+    stones: a?.stones === "theme" ? "theme" : pick(a?.stones, STONE_STYLES),
     territory: pick(a?.territory, TERRITORY_STYLES),
     stoneMarks: pick(a?.stoneMarks, STONE_MARKS),
+  };
+}
+
+/**
+ * The appearance settings with the pictures of the theme file chosen, if any: of the board, and of the stones, which
+ * are `stoneSize` cells wide. Without them (the theme is not loaded, or has none any more), "theme" is the classic style.
+ */
+export function boardLook(a: Partial<AppearanceSettings> | undefined, themes: CustomTheme[]) {
+  const appearance = appearanceOf(a);
+  const custom = customTheme(appearance.theme, themes);
+  const images = custom?.images;
+  const boardPicture = (appearance.board === "theme" && images?.board) || null;
+  const stonePictures =
+    appearance.stones === "theme" && images?.black && images.white ? { B: images.black, W: images.white } : null;
+  return {
+    ...appearance,
+    board: appearance.board === "theme" && !boardPicture ? BOARD_STYLES[0] : appearance.board,
+    stones: appearance.stones === "theme" && !stonePictures ? STONE_STYLES[0] : appearance.stones,
+    boardPicture,
+    stonePictures,
+    stoneSize: custom?.stoneSize ?? 1,
   };
 }
 
@@ -107,7 +128,7 @@ export function useAppearance() {
   const appearance = useStore((s) => s.config.ui.appearance);
   const themes = useStore((s) => s.themes.list);
   useEffect(() => {
-    const { theme, board, stones } = appearanceOf(appearance);
+    const { theme, board, stones } = boardLook(appearance, themes);
     const { base, colors } = themeStyle(theme, themes);
     const root = document.documentElement;
     root.dataset.theme = base;
