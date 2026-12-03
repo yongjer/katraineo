@@ -2978,3 +2978,47 @@ msgstr "分享失败：{error}"
 #, fuzzy
 msgid "import:not-shared"
 msgstr "不是棋谱，也不是棋谱的链接：{contents}"
+
+#, fuzzy
+msgid "engine:build:cudadocker"
+msgstr "NVIDIA CUDA（Docker）"
+
+#, fuzzy
+msgid "engine:build:needs:cudadocker"
+msgstr "需要 NVIDIA 显卡。与 NVIDIA CUDA 是同一个 KataGo，在带有 CUDA 和 cuDNN 的 Docker 容器中运行，不必另外安装任何东西。占用 2.3 GB 磁盘空间。"
+
+#, fuzzy
+msgid "engine:docker:driver"
+msgstr "需要 570 或更高版本的 NVIDIA 显卡驱动：请安装或更新，然后重启电脑。"
+
+#, fuzzy
+msgid "engine:docker:daemon"
+msgstr "已安装 Docker，但没有运行。请启动它（sudo systemctl start docker），再重新打开设置。"
+
+#, fuzzy
+msgid "engine:docker:permission"
+msgstr "你没有使用 Docker 的权限。请把自己加入 docker 组（sudo usermod -aG docker $USER），然后注销并重新登录。"
+
+#, fuzzy
+msgid "engine:docker:desktop"
+msgstr "Linux 版 Docker Desktop 无法使用显卡。请改为安装 Docker Engine。"
+
+#, fuzzy
+msgid "engine:docker:toolkit"
+msgstr "Docker 需要 NVIDIA Container Toolkit 才能使用显卡：请安装它、重启 Docker，再重新打开设置。"
+
+#, fuzzy
+msgid "engine:docker:setup"
+msgstr "正在设置容器…"
+
+#, fuzzy
+msgid "engine:docker:offer"
+msgstr "这台电脑有 NVIDIA 显卡和 Docker：可以在备齐所需组件的容器中运行 KataGo 较快的 CUDA 版。"
+
+#, fuzzy
+msgid "engine:docker:offer:button"
+msgstr "在 Docker 中设置 KataGo"
+
+#, fuzzy
+msgid "engine:problem:docker"
+msgstr "Docker 无法启动 KataGo 的容器。请确认 Docker 正在运行且你有使用权限、NVIDIA 驱动正常（nvidia-smi），并已安装 NVIDIA Container Toolkit。"

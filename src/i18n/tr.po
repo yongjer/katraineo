@@ -3099,3 +3099,47 @@ msgstr "Paylaşılamadı: {error}"
 #, fuzzy
 msgid "import:not-shared"
 msgstr "Ne bir oyun kaydı ne de ona bir bağlantı: {contents}"
+
+#, fuzzy
+msgid "engine:build:cudadocker"
+msgstr "NVIDIA CUDA (Docker)"
+
+#, fuzzy
+msgid "engine:build:needs:cudadocker"
+msgstr "NVIDIA ekran kartı. NVIDIA CUDA ile aynı KataGo, CUDA ve cuDNN içeren bir Docker kapsayıcısında çalışır: başka bir şey yüklemeniz gerekmez. Diskte 2,3 GB yer kaplar."
+
+#, fuzzy
+msgid "engine:docker:driver"
+msgstr "NVIDIA ekran kartı sürücüsünün 570 veya üstü bir sürümü gerekir: yükleyin veya güncelleyin ve bilgisayarı yeniden başlatın."
+
+#, fuzzy
+msgid "engine:docker:daemon"
+msgstr "Docker yüklü ama çalışmıyor. Başlatın (sudo systemctl start docker), sonra ayarları yeniden açın."
+
+#, fuzzy
+msgid "engine:docker:permission"
+msgstr "Docker'ı kullanma izniniz yok. Kendinizi Docker grubuna ekleyin (sudo usermod -aG docker $USER), sonra oturumu kapatıp yeniden açın."
+
+#, fuzzy
+msgid "engine:docker:desktop"
+msgstr "Docker Desktop, Linux'ta ekran kartını kullanamaz. Bunun yerine Docker Engine yükleyin."
+
+#, fuzzy
+msgid "engine:docker:toolkit"
+msgstr "Docker, NVIDIA Container Toolkit olmadan ekran kartını kullanamaz: yükleyin, Docker'ı yeniden başlatın, sonra ayarları yeniden açın."
+
+#, fuzzy
+msgid "engine:docker:setup"
+msgstr "Kapsayıcı hazırlanıyor…"
+
+#, fuzzy
+msgid "engine:docker:offer"
+msgstr "Bu bilgisayarda NVIDIA ekran kartı ve Docker var: KataGo'nun hızlı CUDA sürümü, gereken her şeyi içeren bir kapsayıcıda çalışabilir."
+
+#, fuzzy
+msgid "engine:docker:offer:button"
+msgstr "KataGo'yu Docker'da kur"
+
+#, fuzzy
+msgid "engine:problem:docker"
+msgstr "Docker, KataGo'nun kapsayıcısını başlatamadı. Docker'ın çalıştığını ve onu kullanma izniniz olduğunu, NVIDIA sürücüsünün çalıştığını (nvidia-smi) ve NVIDIA Container Toolkit'in yüklü olduğunu kontrol edin."

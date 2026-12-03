@@ -3031,3 +3031,47 @@ msgstr "共有に失敗しました：{error}"
 #, fuzzy
 msgid "import:not-shared"
 msgstr "棋譜でも、棋譜へのリンクでもありません：{contents}"
+
+#, fuzzy
+msgid "engine:build:cudadocker"
+msgstr "NVIDIA CUDA（Docker）"
+
+#, fuzzy
+msgid "engine:build:needs:cudadocker"
+msgstr "NVIDIA のグラフィックカード。NVIDIA CUDA と同じ KataGo を、CUDA と cuDNN の入った Docker コンテナで動かします。ほかに何もインストールする必要はありません。ディスクを 2.3 GB 使います。"
+
+#, fuzzy
+msgid "engine:docker:driver"
+msgstr "NVIDIA のグラフィックドライバー 570 以降が必要です。インストールまたは更新して、コンピューターを再起動してください。"
+
+#, fuzzy
+msgid "engine:docker:daemon"
+msgstr "Docker はインストールされていますが、動いていません。起動してから（sudo systemctl start docker）、設定を開き直してください。"
+
+#, fuzzy
+msgid "engine:docker:permission"
+msgstr "Docker を使う権限がありません。自分を docker グループに追加し（sudo usermod -aG docker $USER）、ログアウトしてからログインし直してください。"
+
+#, fuzzy
+msgid "engine:docker:desktop"
+msgstr "Linux の Docker Desktop はグラフィックカードを使えません。代わりに Docker Engine をインストールしてください。"
+
+#, fuzzy
+msgid "engine:docker:toolkit"
+msgstr "Docker がグラフィックカードを使うには NVIDIA Container Toolkit が必要です。インストールして Docker を再起動してから、設定を開き直してください。"
+
+#, fuzzy
+msgid "engine:docker:setup"
+msgstr "コンテナを準備しています…"
+
+#, fuzzy
+msgid "engine:docker:offer"
+msgstr "このコンピューターには NVIDIA のグラフィックカードと Docker があります。KataGo の高速な CUDA 版を、必要なものがすべて入ったコンテナで動かせます。"
+
+#, fuzzy
+msgid "engine:docker:offer:button"
+msgstr "Docker で KataGo を使えるようにする"
+
+#, fuzzy
+msgid "engine:problem:docker"
+msgstr "Docker が KataGo のコンテナを起動できませんでした。Docker が動いていて使う権限があること、NVIDIA のドライバーが正常なこと（nvidia-smi）、NVIDIA Container Toolkit がインストールされていることを確認してください。"

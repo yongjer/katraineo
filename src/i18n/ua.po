@@ -3085,3 +3085,47 @@ msgstr "Не вдалося поділитися: {error}"
 #, fuzzy
 msgid "import:not-shared"
 msgstr "Це не запис партії й не посилання на неї: {contents}"
+
+#, fuzzy
+msgid "engine:build:cudadocker"
+msgstr "NVIDIA CUDA (Docker)"
+
+#, fuzzy
+msgid "engine:build:needs:cudadocker"
+msgstr "Відеокарта NVIDIA. Той самий KataGo, що й NVIDIA CUDA, у контейнері Docker, де вже є CUDA і cuDNN: більше нічого встановлювати не потрібно. Займає 2,3 ГБ на диску."
+
+#, fuzzy
+msgid "engine:docker:driver"
+msgstr "Потрібен драйвер відеокарти NVIDIA версії 570 або новішої: установіть або оновіть його та перезавантажте комп'ютер."
+
+#, fuzzy
+msgid "engine:docker:daemon"
+msgstr "Docker установлено, але не запущено. Запустіть його (sudo systemctl start docker) і знову відкрийте налаштування."
+
+#, fuzzy
+msgid "engine:docker:permission"
+msgstr "У вас немає прав на використання Docker. Додайте себе до його групи (sudo usermod -aG docker $USER), потім вийдіть із системи й увійдіть знову."
+
+#, fuzzy
+msgid "engine:docker:desktop"
+msgstr "Docker Desktop у Linux не може використовувати відеокарту. Установіть замість нього Docker Engine."
+
+#, fuzzy
+msgid "engine:docker:toolkit"
+msgstr "Без NVIDIA Container Toolkit Docker не може використовувати відеокарту: установіть його, перезапустіть Docker і знову відкрийте налаштування."
+
+#, fuzzy
+msgid "engine:docker:setup"
+msgstr "Підготовка контейнера…"
+
+#, fuzzy
+msgid "engine:docker:offer"
+msgstr "На цьому комп'ютері є відеокарта NVIDIA і Docker: швидка версія KataGo для CUDA може працювати в контейнері, де є все потрібне."
+
+#, fuzzy
+msgid "engine:docker:offer:button"
+msgstr "Установити KataGo в Docker"
+
+#, fuzzy
+msgid "engine:problem:docker"
+msgstr "Docker не зміг запустити контейнер KataGo. Перевірте, що Docker запущено й у вас є права на його використання, що драйвер NVIDIA працює (nvidia-smi) і що встановлено NVIDIA Container Toolkit."
