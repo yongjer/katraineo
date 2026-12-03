@@ -69,6 +69,7 @@ src-tauri/       Rust backend: runs KataGo (local process, custom command, or a 
                  config and the app's data (library.json, deck.json); downloads models; lists folders of game records and
                  scans a watched folder for new ones (watch.rs); runs KataGo's contribute command, with the
                  katagotraining.org password from the system's keychain (contribute.rs)
+  plugins/android/ the Android app's share sheet, and room for the system bars (a Tauri plugin with a Kotlin class)
 resources/       bundled KataGo binaries (Windows, Linux; macOS is built by scripts/build-katago-macos.sh),
                  the default model and the KataGo config
 tests-ts/        unit tests (vitest), golden data generated from the Python implementation, test games
@@ -232,8 +233,8 @@ The Rust code that only the desktop needs is behind `#[cfg(desktop)]`:
 - single instance and the window state;
 - watching and listing folders.
 
-`tauri.android.conf.json` and `tauri.ios.conf.json` leave out the bundled KataGo files, the file associations and the
-updater's settings.
+`tauri.android.conf.json` and `tauri.ios.conf.json` leave out the bundled KataGo files and the updater's settings, and
+have their own file associations (below).
 
 A mobile app gets no file paths:
 - *Open* uses the page's own file input, which shows the system's file picker. The page reads the file, and
@@ -241,15 +242,39 @@ A mobile app gets no file paths:
   header.
 - *Save* uses the share sheet where the webview has one (iOS). Elsewhere it uses the system's save dialog, and
   `write_document` writes to the `content://` (Android) or security-scoped (iOS) file it returns, with tauri-plugin-fs.
+- A game record that another app opens or shares with this one (*Open with*, the share sheet) comes as a URI, for which
+  Tauri sends `RunEvent::Opened`. `queue_open_file` (`src-tauri/src/lib.rs`) keeps it until the page asks for it, as on
+  the desktop, and `read_document` reads it, at most 10 MB. A shared text comes as a `data:` URL, and a link as itself:
+  an SGF or a link to a game opens as if it was pasted.
+- *Share…* (Android, whose webview has no share sheet) writes the game to the app's cache folder and gives it to the app
+  the user chooses, through the `FileProvider` of Tauri's project template (`src-tauri/plugins/android`).
 - The config, the autosave and the app's data are in the app's own data folder, as on the desktop.
+
+The app's window reaches behind the status bar, the navigation bar and a notch. On iOS the page keeps clear of them with
+`env(safe-area-inset-*)` (`styles.css`). On Android `src-tauri/plugins/android` makes the webview smaller by the room
+they and the keyboard take, as older Android webviews report only a notch to the page.
+
+What the app offers to open is in the two `tauri.*.conf.json` files:
+- Android has no type for game records, so most apps say `application/octet-stream`, a file of unknown type, or
+  `application/x-go-sgf`. An intent filter cannot also ask for a file's extension, as a `content://` URI often has none.
+  So Katraineo is on offer for other files of unknown type too, and says so when one is not a game record.
+- iOS knows a file by its extension, for which the app exports a type each (`io.github.yongjer.katraineo.sgf`, …).
 
 The `mobile` CI job generates the Android and Xcode projects (`src-tauri/gen` is not committed). It builds a debug APK
 for arm64 phones and the x86_64 emulator (artifact `katraineo-android-debug`) and an iOS build for the simulator
 (artifact `katraineo-ios-simulator`). For a release, and a preview of one, it builds an optimized APK instead (artifact
 `katraineo-android`), signed with a key made for that run, since there is no Android signing key in the repository
 secrets yet: so a release does not install over the one before. The `release` job attaches the APK and the zipped
-simulator app to the release. Gradle fetches its plugins from Maven Central, which sometimes answers *429 Too Many
-Requests*, so the job tries the Android build up to three times.
+simulator app to the release.
+
+`e2e/android.mjs` tests the debug APK on an emulator, with adb and the DevTools protocol of its webview: it starts the
+app with a game record in the device's downloads, opens another one and shares a text with it while it runs, and shares
+the game itself. CI keeps a screenshot and the log of each step as the `e2e-android` artifact. With a device or an
+emulator of your own, `KATRAINEO_APK=path/to/app-universal-debug.apk node e2e/android.mjs` does the same; it replaces an
+installed Katraineo, with its settings. On iOS, the job only checks that the built app declares the file types.
+
+Gradle fetches its plugins from Maven Central, which sometimes answers *429 Too Many Requests*. So the job starts with
+what the last build of `main` downloaded, and tries the Android build up to three times.
 
 To build locally, you need Java 17, the Android SDK and NDK (with `ANDROID_HOME` and `NDK_HOME` set) and the Rust
 targets:
@@ -268,10 +293,7 @@ Without the Android toolchain, `CC_x86_64_linux_android=gcc cargo clippy --targe
 `src-tauri/`) checks the Rust code for Android on an x86_64 Linux. gcc only has to compile ring's C code, and nothing is
 linked.
 
-Not done yet:
-- opening a game record that another app shares (*Open with*);
-- Android's share sheet;
-- releases in the app stores.
+Not done yet: releases in the app stores.
 
 ## Test builds
 

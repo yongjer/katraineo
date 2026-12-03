@@ -1,7 +1,54 @@
 {
   "bundle": {
     "resources": null,
-    "fileAssociations": null
+    "fileAssociations": [
+      {
+        "ext": [
+          "sgf"
+        ],
+        "name": "Smart Game Format",
+        "description": "Go game record (SGF)",
+        "role": "Editor",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "io.github.yongjer.katraineo.sgf",
+          "conformsTo": [
+            "public.text"
+          ]
+        },
+        "mimeType": "application/x-go-sgf"
+      },
+      {
+        "ext": [
+          "gib"
+        ],
+        "name": "Tygem Go Game",
+        "description": "Go game record (GIB)",
+        "role": "Viewer",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "io.github.yongjer.katraineo.gib",
+          "conformsTo": [
+            "public.text"
+          ]
+        }
+      },
+      {
+        "ext": [
+          "ngf"
+        ],
+        "name": "WBaduk Go Game",
+        "description": "Go game record (NGF)",
+        "role": "Viewer",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "io.github.yongjer.katraineo.ngf",
+          "conformsTo": [
+            "public.text"
+          ]
+        }
+      }
+    ]
   },
   "plugins": {
     "updater": null

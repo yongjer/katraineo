@@ -132,7 +132,10 @@ export interface Platform {
   readThemeFile?(path: string): Promise<Uint8Array>;
   /** Read a game file at a known disk path (recent files, OS file open). */
   readGameFile(path: string): Promise<OpenedFile>;
-  /** Consume a game file path passed by the OS before the UI mounted. */
+  /**
+   * Consume a game file path passed by the OS before the UI mounted; on phones and tablets the URI of a file, or a link
+   * or a text (as a data: URL), that another app opened or shared with this one.
+   */
   takePendingOpenFile(): Promise<string | null>;
   /** Subscribe to game file paths forwarded by the OS while running (double-click, second instance). */
   onOpenGameFile(cb: (path: string) => void): Promise<() => void>;
@@ -140,6 +143,8 @@ export interface Platform {
   onFileDrop(cb: (file: OpenedFile) => void): Promise<() => void>;
   /** Save to `path`, or ask where to save when path is null. Returns the path written, or null if cancelled. */
   saveTextFile(contents: string, suggestedName: string, path: string | null): Promise<string | null>;
+  /** Give a file to another app, where that is something else than saving it (the Android app). */
+  shareTextFile?(contents: string, name: string): Promise<void>;
   loadConfig(): Promise<string | null>;
   /** The address of a KataGo server given in the page's own address (?engine=wss://…), for the web version. */
   linkedEngine?(): string | null;
@@ -909,9 +914,19 @@ const mobilePlatform: Platform = {
   watchGameFolder: browserPlatform.watchGameFolder,
   onWatchedGameFile: browserPlatform.onWatchedGameFile,
   listGameFiles: browserPlatform.listGameFiles,
-  readGameFile: browserPlatform.readGameFile,
-  takePendingOpenFile: browserPlatform.takePendingOpenFile,
-  onOpenGameFile: browserPlatform.onOpenGameFile,
+  /** Taken from the app rather than the event, so that only one of this and the start of the app gets it. */
+  async onOpenGameFile(cb) {
+    const { listen } = await import("@tauri-apps/api/event");
+    return listen("open-game-file", async () => {
+      const uri = await tauriPlatform.takePendingOpenFile();
+      if (uri) cb(uri);
+    });
+  },
+  /** A game record that another app opened or shared with this one, by its URI: a copy, with no path to save to. */
+  async readGameFile(uri) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return { ...(await invoke<{ name: string; contents: string }>("read_document", { uri })), path: null };
+  },
   async onFileDrop() {
     return () => {};
   },
@@ -957,6 +972,14 @@ const mobilePlatform: Platform = {
     await invoke("write_document", { uri, contents });
     return suggestedName;
   },
+  /** Android's share sheet, which its webview does not have (on iOS, saving shows it). */
+  shareTextFile:
+    typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent)
+      ? async (contents, name) => {
+          const { invoke } = await import("@tauri-apps/api/core");
+          await invoke("share_document", { name, contents });
+        }
+      : undefined,
   async setWindowTitle(title) {
     document.title = title;
   },

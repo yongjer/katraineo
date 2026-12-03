@@ -1,7 +1,42 @@
 {
   "bundle": {
     "resources": null,
-    "fileAssociations": null
+    "fileAssociations": [
+      {
+        "ext": [
+          "sgf"
+        ],
+        "name": "Smart Game Format",
+        "mimeType": "application/x-go-sgf",
+        "androidIntentActionFilters": [
+          "view",
+          "send"
+        ]
+      },
+      {
+        "ext": [
+          "sgf",
+          "gib",
+          "ngf"
+        ],
+        "name": "Go game record",
+        "mimeType": "application/octet-stream",
+        "androidIntentActionFilters": [
+          "view",
+          "send"
+        ]
+      },
+      {
+        "ext": [
+          "sgf"
+        ],
+        "name": "Text or link",
+        "mimeType": "text/plain",
+        "androidIntentActionFilters": [
+          "send"
+        ]
+      }
+    ]
   },
   "plugins": {
     "updater": null

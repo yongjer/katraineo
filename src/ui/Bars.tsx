@@ -31,6 +31,7 @@ import {
   resign,
   restartEngine,
   saveGame,
+  shareGame,
   setMode,
   setStatus,
   toggleControl,
@@ -80,6 +81,7 @@ export function TopBar() {
             <MenuItem label={t("menu:load")} shortcut={key("load")} onClick={() => void loadGame()} />
             <MenuItem label={t("menu:save")} shortcut={key("save")} onClick={() => void saveGame(false)} />
             <MenuItem label={t("menu:save-as")} shortcut={key("save-as")} onClick={() => void saveGame(true)} />
+            {platform.shareTextFile && <MenuItem label={t("menu:share")} onClick={() => void shareGame()} />}
             {platform.isDesktop && recentFiles.length > 0 && (
               <>
                 <hr />
