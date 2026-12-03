@@ -235,6 +235,10 @@ fn build_command(app: &AppHandle, launch: &EngineLaunch) -> Result<KatagoCommand
     for setting in models::build_overrides(&exe, &config_text) {
         args.extend(["-override-config".into(), setting]);
     }
+    if container.is_some() {
+        // when the app crashes: KataGo would first finish what it was asked, with the graphics card busy all along
+        args.push("-quit-without-waiting".into());
+    }
     katago_command(&exe, &args, docker::Access { files, gpus: true, ..Default::default() })
 }
 
