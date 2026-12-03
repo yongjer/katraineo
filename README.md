@@ -62,7 +62,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 - teaching mode, the point-loss dots, the performance report and the tsumego frame;
 - nearly all of the keyboard shortcuts.
 
-**What changes**, compared as of KaTrain 1.20.0 and Katraineo 2.5.0:
+**What changes**, compared as of KaTrain 1.20.0 and Katraineo 2.6.0:
 
 | | KaTrain | Katraineo |
 | --- | --- | --- |
