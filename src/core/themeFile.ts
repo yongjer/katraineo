@@ -1,6 +1,10 @@
 // Theme files (THEMES.md): JSON that names a theme and changes the colors of the app, the board and the evaluation
-// of the moves, and may choose a board and stone style. Everything in one is checked: what is not understood, or not
-// a color, is left out with a warning, and the rest of the theme still applies.
+// of the moves, and may choose a board and stone style or bring its own pictures of them (as data: URLs; in a .zip,
+// src/core/themeArchive.ts, as files next to it). Everything in one is checked: what is not understood, or not a
+// color, is left out with a warning, and the rest of the theme still applies. KaTrain's theme files are translated.
+
+import { isKatrainTheme, translateKatrainTheme } from "./katrainTheme";
+import { pictureBytes, pictureProblem } from "./picture";
 
 /** The built-in themes a theme file can start from. */
 export const THEME_BASES = ["dark", "light"] as const;
@@ -37,6 +41,13 @@ export const THEME_COLORS = [
 /** How many evaluation colors a theme gives: one for each class of point loss, the worst first. */
 export const EVAL_COLOR_COUNT = 6;
 
+/** The pictures a theme can bring: of the whole board, and of the stones. */
+export const THEME_IMAGES = ["board", "black", "white"] as const;
+export type ThemeImages = Partial<Record<(typeof THEME_IMAGES)[number], string>>;
+
+/** How wide the pictures of the stones can be, in cells. */
+const STONE_SIZES = [0.5, 1.5];
+
 export interface ThemeFile {
   /** what the Appearance settings call it */
   name: string;
@@ -52,6 +63,10 @@ export interface ThemeFile {
   colors: Record<string, string>;
   /** the evaluation colors, the worst class first */
   eval?: string[];
+  /** its pictures, as data: URLs; of the stones both or neither */
+  images?: ThemeImages;
+  /** how wide the pictures of the stones are, in cells */
+  stoneSize?: number;
 }
 
 export interface ParsedTheme {
@@ -75,7 +90,17 @@ export function isThemeColor(value: unknown): value is string {
 export const STYLE_KEYS = ["board", "stones", "territory", "stoneMarks"] as const;
 export type ThemeStyles = Record<(typeof STYLE_KEYS)[number], readonly string[]>;
 
-const KNOWN_KEYS = new Set(["name", "base", ...STYLE_KEYS, "colors", "eval", "description", "author"]);
+const KNOWN_KEYS = new Set([
+  "name",
+  "base",
+  ...STYLE_KEYS,
+  "colors",
+  "eval",
+  "images",
+  "stoneSize",
+  "description",
+  "author",
+]);
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
@@ -91,7 +116,24 @@ export function parseThemeFile(text: string, fallbackName: string, styles: Theme
   }
   if (!isObject(json)) throw new Error("not a JSON object");
   const warnings: string[] = [];
+  if (isKatrainTheme(json)) {
+    const katrain = translateKatrainTheme(json, fallbackName);
+    const { images, ...rest } = katrain.json;
+    warnings.push(...katrain.warnings);
+    for (const image of katrain.named)
+      warnings.push(`${(images as Record<string, string>)[image]}: pictures come in a .zip with the theme`);
+    if (Object.keys(rest).length === 1) throw new Error("none of this KaTrain theme can be used here");
+    json = rest;
+  }
+  return readTheme(json as Record<string, unknown>, fallbackName, styles, warnings);
+}
 
+function readTheme(
+  json: Record<string, unknown>,
+  fallbackName: string,
+  styles: ThemeStyles,
+  warnings: string[],
+): ParsedTheme {
   const named = typeof json.name === "string" && !!json.name.trim();
   if (json.name !== undefined && !named) warnings.push("name: not a text");
   const name = named ? (json.name as string).trim().slice(0, 60) : fallbackName;
@@ -126,6 +168,31 @@ export function parseThemeFile(text: string, fallbackName: string, styles: Theme
       warnings.push(`eval: not a list of ${EVAL_COLOR_COUNT} colors`);
     else if (!colors.every(isThemeColor)) warnings.push("eval: not all colors");
     else theme.eval = colors.map((c) => c.trim());
+  }
+
+  if (json.images !== undefined) {
+    if (!isObject(json.images)) warnings.push("images: not an object");
+    else {
+      const images: ThemeImages = {};
+      for (const [image, value] of Object.entries(json.images)) {
+        const bytes = typeof value === "string" ? pictureBytes(value) : null;
+        const problem = bytes ? pictureProblem(bytes) : "not a picture: files come in a .zip with the theme";
+        if (!(THEME_IMAGES as readonly string[]).includes(image)) warnings.push(`images.${image}: unknown`);
+        else if (problem) warnings.push(`images.${image}: ${problem}`);
+        else images[image as keyof ThemeImages] = value as string;
+      }
+      if (!images.black !== !images.white) {
+        warnings.push(`images.${images.black ? "white" : "black"}: missing, so the other stones' picture is not used`);
+        delete images.black;
+        delete images.white;
+      }
+      if (Object.keys(images).length) theme.images = images;
+    }
+  }
+  if (json.stoneSize !== undefined) {
+    const size = json.stoneSize;
+    if (typeof size === "number" && size >= STONE_SIZES[0] && size <= STONE_SIZES[1]) theme.stoneSize = size;
+    else warnings.push(`stoneSize: ${JSON.stringify(size)} is not a number from ${STONE_SIZES.join(" to ")}`);
   }
 
   for (const key of Object.keys(json)) if (!KNOWN_KEYS.has(key)) warnings.push(`${key}: unknown`);

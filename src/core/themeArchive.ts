@@ -1,0 +1,88 @@
+// A theme as a .zip: its theme file and the pictures it uses, made for Katraineo or for KaTrain. Read into one theme
+// file with the pictures in it (as data: URLs), which is what the app keeps. Only the files that can be a theme's are
+// unpacked, up to a limit; none is written anywhere, and their folders in the archive do not matter.
+
+import { strFromU8, unzipSync } from "fflate";
+import { isKatrainTheme, translateKatrainTheme } from "./katrainTheme";
+import { MAX_PICTURE_BYTES, pictureProblem, pictureUrl } from "./picture";
+import { THEME_IMAGES } from "./themeFile";
+
+/** The most that is unpacked of an archive: its files, each one, and all of them together. */
+const MAX_FILES = 50;
+const MAX_JSON_BYTES = 256 << 10;
+const MAX_BYTES = 24 << 20;
+
+const baseName = (path: string) => path.split(/[\\/]/).pop() ?? path;
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Whether `bytes` are a .zip, whatever the name of the file. */
+export const isArchive = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b;
+
+/**
+ * The theme file in an archive, with its pictures in it, and what was left out. Throws when there is none, or when
+ * none of it can be used here.
+ */
+export function readThemeArchive(bytes: Uint8Array, name: string): { contents: string; warnings: string[] } {
+  const warnings: string[] = [];
+  let count = 0;
+  let total = 0;
+  let files: Record<string, Uint8Array>;
+  try {
+    files = unzipSync(bytes, {
+      filter(file) {
+        const base = baseName(file.name);
+        // (a Mac adds files of the same names, starting with "._", for what its file system knows of them)
+        if (!/\.(json|png|jpe?g|webp)$/i.test(base) || base.startsWith(".")) return false;
+        const limit = /\.json$/i.test(base) ? MAX_JSON_BYTES : MAX_PICTURE_BYTES;
+        if (file.originalSize > limit || ++count > MAX_FILES || (total += file.originalSize) > MAX_BYTES) {
+          warnings.push(`${base}: too large, or too many files`);
+          return false;
+        }
+        return true;
+      },
+    });
+  } catch (e) {
+    throw new Error(`not a .zip that can be read: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
+  const themes: { name: string; json: Record<string, unknown> }[] = [];
+  for (const path of Object.keys(files).sort()) {
+    if (!/\.json$/i.test(path)) continue;
+    try {
+      const json: unknown = JSON.parse(strFromU8(files[path]).replace(/^﻿/, ""));
+      if (isObject(json)) themes.push({ name: baseName(path).replace(/\.json$/i, ""), json });
+    } catch {
+      warnings.push(`${baseName(path)}: not JSON`);
+    }
+  }
+  if (!themes.length) throw new Error("no theme file (.json) in it");
+  if (themes.length > 1) warnings.push(`only the theme ${themes[0].name} was read, and not the others in it`);
+
+  // the pictures, by the names the theme has for them
+  const pictures = new Map(Object.entries(files).map(([path, data]) => [baseName(path).toLowerCase(), data]));
+  let [{ json }] = themes;
+  let optional: string[] = [];
+  const katrain = isKatrainTheme(json);
+  if (katrain) {
+    const translated = translateKatrainTheme(json, themes[0].name);
+    json = translated.json;
+    warnings.push(...translated.warnings);
+    optional = THEME_IMAGES.filter((image) => !translated.named.includes(image));
+  }
+  const images: Record<string, unknown> = {};
+  if (isObject(json.images))
+    for (const [image, file] of Object.entries(json.images)) {
+      if (typeof file !== "string" || file.startsWith("data:")) {
+        images[image] = file;
+        continue;
+      }
+      const data = pictures.get(baseName(file).toLowerCase());
+      const problem = data ? pictureProblem(data) : "not in the .zip";
+      if (data && !problem) images[image] = pictureUrl(data);
+      else if (data || !optional.includes(image)) warnings.push(`images.${image}: ${file}: ${problem}`);
+    }
+  const { images: _, ...rest } = json;
+  if (Object.keys(images).length) rest.images = images;
+  if (katrain && Object.keys(rest).length === 1) throw new Error("none of this KaTrain theme can be used here");
+  return { contents: JSON.stringify({ ...rest, name: rest.name ?? name }), warnings };
+}

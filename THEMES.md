@@ -1,14 +1,15 @@
 # Theme files
 
 A theme file changes the colors of Katraineo: the windows and panels, the board, the graph, and the evaluation of the
-moves (the dots and the top moves). It can also choose a board and a stone style, and how the territory is shown. [`themes/forest.json`](themes/forest.json)
-is an example to start from.
+moves (the dots and the top moves). It can also choose a board and a stone style and how the territory is shown, or
+bring its own pictures of the board and the stones. [`themes/forest.json`](themes/forest.json) is an example to start
+from. [KaTrain's themes](#katrains-themes) work too.
 
 ## Using a theme
 
-* **Import:** *Settings* (<kbd>F8</kbd>) → *Appearance* → *Theme* → *Import…* and pick the `.json` file. Katraineo keeps a
-  copy: in its data folder as `themes.json` (on the web version, in the browser's local storage), so the original can
-  go. Importing a theme with the name of one imported before replaces it; *Remove* forgets the theme shown.
+* **Import:** *Settings* (<kbd>F8</kbd>) → *Appearance* → *Theme* → *Import…* and pick the `.json` file, or the `.zip`
+  when the theme has pictures. Katraineo keeps a copy: in its data folder as `themes.json` (on the web version, in the
+  browser's local storage), so the original can go. Large pictures are made smaller in the copy. Importing a theme with the name of one imported before replaces it; *Remove* forgets the theme shown.
 * **The themes folder (desktop):** put the file in the `themes` folder of the app's data folder, which the *Theme*
   setting names; Katraineo makes it on its first start. ↻ reads the folder again, without a restart. The data folder
   is `io.github.yongjer.katraineo`:
@@ -17,7 +18,8 @@ is an example to start from.
   * Linux: in `~/.local/share/`.
 
 Theme files are listed after *Dark*, *Light* and *System*, by name, and apply when you press *Apply*. Choosing one that
-names a board or stone style, or how the territory is shown, chooses those too; you can change them afterwards.
+names a board or stone style or how the territory is shown, or has pictures, chooses those too; you can change them
+afterwards. A theme's pictures are *The theme's picture* under *Board* and *Stones*.
 
 ## The format
 
@@ -49,6 +51,8 @@ Every key is optional:
 | `stones` | A stone style: `classic`, `slate-shell` or `flat`. |
 | `territory` | How the expected territory is drawn: `blended`, `shaded`, `marks` or `blocks`. |
 | `stoneMarks` | Which stones get a mark that says whose they are: `weak` (those expected to die), `all` or `none`. |
+| `images` | [Pictures](#pictures) of the `board` and of the `black` and `white` stones. |
+| `stoneSize` | How wide the pictures of the stones are, from 0.5 to 1.5; 1 (the default) is the distance between two lines. |
 | `colors` | Colors by name, from the list below. |
 | `eval` | Six colors for the evaluation of a move, from the worst mistake to the best move (the classes of *point loss threshold* in the teacher settings). They replace the normal colors while the theme is chosen; the colorblind-friendly palette stays as it is. |
 
@@ -74,8 +78,43 @@ A color is hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), or `rgb()`, `rgba()`, 
 Keep text readable: `text` against `bg` and `box` needs a contrast of at least 4.5:1, and `muted` too, as it is used
 for small text.
 
+### Pictures
+
+A theme with pictures is a `.zip` of the theme file and the pictures it names:
+
+```json
+{
+  "name": "Oak",
+  "images": { "board": "oak.jpg", "black": "black.png", "white": "white.png" },
+  "stoneSize": 1.05
+}
+```
+
+* Pictures are PNG, JPEG or WebP, at most 8 MB and 4096 pixels across. In a theme file outside a `.zip` they can only be
+  `data:` URLs (`data:image/png;base64,…`).
+* The board's is stretched over the whole board with its coordinates, so a square one suits a square board. The lines,
+  star points and coordinates are drawn on it in the colors `board-line` and `board-coord`.
+* The stones' are square, with a transparent background; a shadow in the picture is fine. Both are needed.
+* Also give the colors `board` and `board-approx`, near those of the picture: what is written on the board covers the
+  lines under it with them.
+
+## KaTrain's themes
+
+Import one of [KaTrain's themes](https://github.com/sanderland/katrain/blob/main/THEMES.md) as it is: the `.zip`, or
+the `theme….json` by itself when only its colors matter. These of KaTrain's variables have a counterpart here:
+
+| KaTrain | Here |
+| --- | --- |
+| `BOARD_TEXTURE`, `STONE_TEXTURE`, or `board.png`, `B_stone.png` and `W_stone.png` in the `.zip` | `images` |
+| `STONE_SIZE` | `stoneSize` (twice the value) |
+| `TERRITORY_DISPLAY`, `STONE_MARKS` | `territory`, `stoneMarks` |
+| `EVAL_COLORS` (`theme:normal`) | `eval` |
+| `BACKGROUND_COLOR`, `BOX_BACKGROUND_COLOR`, `LIGHTER_BACKGROUND_COLOR`, `TEXT_COLOR`, `PLAY_ANALYZE_TAB_COLOR`, `PAUSE_ACTIVE_COLOR`, `SCORE_COLOR`, `WINRATE_COLOR`, `POINTLOSS_COLOR`, `APPROX_BOARD_COLOR`, `LINE_COLOR`, `MOVE_TREE_LINE` | `colors` |
+
+The rest, such as its sounds, fonts and shortcuts, is left out.
+
 ## When something is wrong
 
 A file that is not a JSON object is left out. In one that is, what Katraineo does not understand (an unknown key or
-color name, a value that is not a color, an `eval` list without six colors) is left out and the rest applies. Either
-way the *KataGo log* (in the ☰ menu) says what and why, as lines that start with `Theme` and the file's name.
+color name, a value that is not a color, an `eval` list without six colors, a file that is not a picture) is left out
+and the rest applies. Either way the *KataGo log* (in the ☰ menu) says what and why, as lines that start with `Theme` and the file's name.

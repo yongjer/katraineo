@@ -79,6 +79,7 @@ pub fn run() {
             files::load_data,
             files::save_data,
             files::list_themes,
+            files::read_theme_file,
             files::fetch_text,
             files::take_pending_open_file,
             files::decode_game_data,
