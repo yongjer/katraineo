@@ -19,6 +19,7 @@ import { Move, type Coords } from "../core/move";
 import { formatVisits, varToGrid } from "../core/utils";
 import { addPvToTree, analysisHiddenBy, editAt, finishRegionSelect, playAt, useStore } from "../state/store";
 import { announce, pointText } from "./Announcer";
+import { boardView, cellsBetween, type BoardView } from "./boardView";
 import { ContextMenu } from "./ContextMenu";
 import { previewPv, shownMoves, usePvPreview, wheelPvDepth } from "./pvPreview";
 
@@ -27,7 +28,7 @@ const reducedMotion = () =>
   typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 import { useShortcutLabels } from "./shortcuts";
 import type { AnalysisToggles, AppearanceSettings } from "../state/config";
-import { THEME, appearanceOf, evalColor, evalPalette, gtpColumn } from "./theme";
+import { THEME, appearanceOf, evalColor, evalPalette } from "./theme";
 import { woodTexture } from "./woodTexture";
 
 const STONE_R = 0.48;
@@ -75,6 +76,9 @@ export function Board() {
   const selecting = useStore((s) => s.selectingRegion);
   const setupTool = useStore((s) => s.setupTool);
   const showCoords = useStore((s) => s.showCoords);
+  const rotation = useStore((s) => s.rotation);
+  const [sizeX, sizeY] = game?.boardSize ?? [19, 19];
+  const view = useMemo(() => boardView([sizeX, sizeY], rotation), [sizeX, sizeY, rotation]);
   const { board: boardStyle, stones: stoneStyle } = appearanceOf(useStore((s) => s.config.ui.appearance));
   const shell = stoneStyle === "slate-shell";
   const [box, setBox] = useState<[number, number, number, number] | null>(null);
@@ -100,8 +104,7 @@ export function Board() {
   const content = useMemo(() => {
     if (!game) return null;
     const [sx, sy] = game.boardSize;
-    const px = (x: number) => x;
-    const py = (y: number) => sy - 1 - y;
+    const at = view.toScreen;
     const cn = game.currentNode;
     const nextPlayer = cn.nextPlayer;
     const stoneGrid = game.stoneGrid;
@@ -126,11 +129,12 @@ export function Board() {
           for (let x = 0; x < sx; x++) {
             const alpha = Math.min(1, loss[y][x]) ** (1 / THEME.ownershipGamma) * THEME.hintsAlpha;
             if (alpha < 0.02) continue;
+            const [cx, cy] = at([x, y]);
             cells.push(
               <rect
                 key={`l${x},${y}`}
-                x={x - 0.5}
-                y={py(y) - 0.5}
+                x={cx - 0.5}
+                y={cy - 0.5}
                 width={1}
                 height={1}
                 fill={lossColor}
@@ -146,11 +150,12 @@ export function Board() {
             const o = ownershipGrid[y][x];
             const alpha = Math.min(1, Math.abs(o)) ** (1 / THEME.ownershipGamma);
             if (alpha < 0.02) continue;
+            const [cx, cy] = at([x, y]);
             cells.push(
               <rect
                 key={`o${x},${y}`}
-                x={x - 0.5}
-                y={py(y) - 0.5}
+                x={cx - 0.5}
+                y={cy - 0.5}
                 width={1}
                 height={1}
                 fill={THEME.ownership[o > 0 ? "B" : "W"]}
@@ -188,23 +193,24 @@ export function Board() {
           if (p < 0) continue;
           const order = Math.max(0, 5 + Math.trunc(Math.log10(Math.max(1e-9, p - 1e-9))));
           const big = p > 1e-4;
+          const [cx, cy] = at([x, y]);
           items.push(
             <g key={`p${x},${y}`}>
-              {big && <circle cx={x} cy={py(y)} r={STONE_R * THEME.hintScale * 0.98} className="hint-bg" />}
+              {big && <circle cx={cx} cy={cy} r={STONE_R * THEME.hintScale * 0.98} className="hint-bg" />}
               <circle
-                cx={x}
-                cy={py(y)}
+                cx={cx}
+                cy={cy}
                 r={STONE_R * THEME.hintScale * (big ? 0.95 : 0.5)}
                 fill={colors[Math.min(order, colors.length - 1)]}
                 opacity={THEME.policyAlpha}
               />
               {big && (
-                <text x={x} y={py(y)} className="hint-text single">
+                <text x={cx} y={cy} className="hint-text single">
                   {`${(100 * p).toFixed(2).slice(0, 4)}%`}
                 </text>
               )}
               {p === best && (
-                <circle cx={x} cy={py(y)} r={STONE_R - 0.03} className="top-ring" opacity={THEME.policyAlpha} />
+                <circle cx={cx} cy={cy} r={STONE_R - 0.03} className="top-ring" opacity={THEME.policyAlpha} />
               )}
             </g>,
           );
@@ -243,11 +249,12 @@ export function Board() {
         const evalCol = evalOn && pl !== null ? evalColor(pl, trainer.eval_thresholds, theme, trainer.show_dots) : null;
         const newMove = cn.move?.coords && m.sameCoords(cn.move) && !cn.ownership;
         const own = ownershipGrid && !newMove ? ownershipGrid[m.coords[1]][m.coords[0]] : null;
+        const [x, y] = at(m.coords);
         stones.push(
           <Stone
             key={key}
-            x={m.coords[0]}
-            y={py(m.coords[1])}
+            x={x}
+            y={y}
             player={m.player}
             ownership={own}
             evalColor={evalCol}
@@ -264,8 +271,9 @@ export function Board() {
     for (let y = 0; y < sy; y++) {
       for (let x = 0; x < sx; x++) {
         const p = stoneGrid[y][x];
-        if (p && !drawn.has(`${x},${y}`))
-          stones.push(<Stone key={`x${x},${y}`} x={x} y={py(y)} player={p} shell={shell} />);
+        if (!p || drawn.has(`${x},${y}`)) continue;
+        const [cx, cy] = at([x, y]);
+        stones.push(<Stone key={`x${x},${y}`} x={cx} y={cy} player={p} shell={shell} />);
       }
     }
     layers.push(<g key="stones">{stones}</g>);
@@ -299,7 +307,7 @@ export function Board() {
           alpha = THEME.hintsLoAlpha;
         }
         if (d.pv) hintTargets.push({ coords: move.coords, pv: d.pv });
-        const [x, y] = [px(move.coords[0]), py(move.coords[1])];
+        const [x, y] = at(move.coords);
         const values: Record<string, string> = {
           [TOP_MOVE_DELTA_SCORE]: formatLoss(-d.pointsLost, trainer.extra_precision),
           [TOP_MOVE_SCORE]: (sign * d.scoreLead).toFixed(1),
@@ -343,7 +351,7 @@ export function Board() {
       const items: ReactNode[] = [];
       for (const { move, share } of moves) {
         if (!move.coords) continue;
-        const [x, y] = [px(move.coords[0]), py(move.coords[1])];
+        const [x, y] = at(move.coords);
         items.push(
           <g key={`hu${move.gtp()}`} className="human-move">
             <circle cx={x} cy={y} r={STONE_R * 0.9} className="human-ring" strokeWidth={0.04 + (0.07 * share) / most} />
@@ -365,19 +373,13 @@ export function Board() {
         if (child.analysisExists)
           hintTargets.push({ coords: m.coords, pv: [m.gtp(), ...(child.candidateMoves[0]?.pv ?? [])] });
         const top = topMoveCoords && m.sameCoords(new Move(topMoveCoords));
+        const [x, y] = at(m.coords);
         items.push(
           <g key={`c${child.id}`}>
-            {!top && (
-              <circle
-                cx={m.coords[0]}
-                cy={py(m.coords[1])}
-                r={STONE_R - 0.03}
-                className={`child-ring contrast-${child.player}`}
-              />
-            )}
+            {!top && <circle cx={x} cy={y} r={STONE_R - 0.03} className={`child-ring contrast-${child.player}`} />}
             <circle
-              cx={m.coords[0]}
-              cy={py(m.coords[1])}
+              cx={x}
+              cy={y}
               r={STONE_R - 0.03}
               className={`child-ring dashed-${child.player} ${top ? "short" : ""}`}
             />
@@ -390,36 +392,31 @@ export function Board() {
     // ---------------------------------------------------- region of interest
     if (game.regionOfInterest) {
       const [xmin, xmax, ymin, ymax] = game.regionOfInterest;
-      layers.push(
-        <rect
-          key="roi"
-          x={xmin - 0.5}
-          y={py(ymax) - 0.5}
-          width={xmax - xmin + 1}
-          height={ymax - ymin + 1}
-          className="roi"
-        />,
-      );
+      const { x, y, w, h } = cellsBetween(view, [xmin, ymin], [xmax, ymax]);
+      layers.push(<rect key="roi" x={x - 0.5} y={y - 0.5} width={w} height={h} className="roi" />);
     }
 
     // ---------------------------------------------------- markup (SGF TR, SQ, CR, MA and LB)
     if (markup.length) {
       layers.push(
         <g key="markup">
-          {markup.map((m) => (
-            <MarkupMark
-              key={`${m.kind}${m.coords[0]},${m.coords[1]}`}
-              mark={m}
-              x={px(m.coords[0])}
-              y={py(m.coords[1])}
-              on={stoneGrid[m.coords[1]][m.coords[0]]}
-            />
-          ))}
+          {markup.map((m) => {
+            const [x, y] = at(m.coords);
+            return (
+              <MarkupMark
+                key={`${m.kind}${m.coords[0]},${m.coords[1]}`}
+                mark={m}
+                x={x}
+                y={y}
+                on={stoneGrid[m.coords[1]][m.coords[0]]}
+              />
+            );
+          })}
         </g>,
       );
     }
 
-    return { layers, hintTargets, sx, sy, py, stoneGrid, endResult, nextPlayer };
+    return { layers, hintTargets, sx, sy, stoneGrid, endResult, nextPlayer };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the game changes in place: tick counts its changes
   }, [
     game,
@@ -432,6 +429,7 @@ export function Board() {
     teachingStatus,
     shell,
     humanRank,
+    view,
   ]);
 
   // hover: PV preview over a hint / next move, otherwise a ghost stone
@@ -481,7 +479,8 @@ export function Board() {
   }, [hasBoard]);
 
   if (!game || !content || !cn) return <div className="board-wrap" />;
-  const { layers, sx, sy, py, stoneGrid, endResult, nextPlayer } = content;
+  const { layers, sx, sy, stoneGrid, endResult, nextPlayer } = content;
+  const { width, height } = view; // in cells
   const pv: PvOverlay | null = hoverTarget ? { moves: hoverTarget.pv.slice(0, shown), startPlayer: nextPlayer } : null;
   const canPlay = !endResult && !(mode === MODE_PLAY && aiThinking) && !selecting && !setupTool;
   const ghostPlayer: Player | null = setupTool
@@ -492,21 +491,22 @@ export function Board() {
   const tapped = pending?.node === cn && !stoneGrid[pending.coords[1]][pending.coords[0]] ? pending.coords : null;
   const ghost =
     !pv && pointer && ghostPlayer && (canPlay || setupTool) && !stoneGrid[pointer[1]][pointer[0]] ? pointer : null;
-  const keyboardAt = keyboard ? cursor : null;
 
   /** Arrow keys move the cursor, Enter plays there (or edits, editing the position); other keys are shortcuts. */
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!keyboard || e.ctrlKey || e.metaKey || e.altKey) return;
+    // on the screen, however the board is turned
     const steps: Record<string, Coords> = {
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0],
-      ArrowUp: [0, 1],
-      ArrowDown: [0, -1],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
     };
     const at = cursor ?? startingPoint();
     if (e.key in steps) {
       const [dx, dy] = steps[e.key];
-      const next: Coords = [Math.min(sx - 1, Math.max(0, at[0] + dx)), Math.min(sy - 1, Math.max(0, at[1] + dy))];
+      const [column, row] = view.toScreen(at);
+      const next = view.toBoard([column + dx, row + dy]) ?? at;
       setCursor(next);
       announce(pointText(next, stoneGrid[next[1]][next[0]]));
     } else if (e.key === "Enter") {
@@ -529,18 +529,17 @@ export function Board() {
     const ctm = svg.getScreenCTM();
     if (!ctm) return null;
     const p = pt.matrixTransform(ctm.inverse());
-    const x = Math.round(p.x);
-    const y = sy - 1 - Math.round(p.y);
-    if (x < 0 || x >= sx || y < 0 || y >= sy) return null;
-    if (Math.abs(p.x - Math.round(p.x)) > 0.5 || Math.abs(p.y - Math.round(p.y)) > 0.5) return null;
-    return [x, y];
+    return view.toBoard([Math.round(p.x), Math.round(p.y)]);
   };
+  const at = view.toScreen;
+  const [ghostAt, tappedAt, cursorAt] = [ghost, tapped, keyboard ? cursor : null].map((c) => c && at(c));
+  const boxAt = box && cellsBetween(view, [box[0], box[2]], [box[1], box[3]]);
 
   return (
     <div className="board-wrap">
       <svg
         ref={svgRef}
-        viewBox={`-1.1 -1.1 ${sx + 1.2} ${sy + 1.2}`}
+        viewBox={`-1.1 -1.1 ${width + 1.2} ${height + 1.2}`}
         preserveAspectRatio="xMidYMid meet"
         className={`board ${selecting ? "selecting" : ""} ${setupTool ? "editing" : ""}`}
         tabIndex={0}
@@ -626,23 +625,23 @@ export function Board() {
           setBoardMenu({ x: e.clientX, y: e.clientY, coords: c, pv: target.pv, shown: shownPv(c)!.length });
         }}
       >
-        <BoardDefs sx={sx} sy={sy} stones={stoneStyle} />
-        <BoardGrid sx={sx} sy={sy} showCoords={showCoords} inserting={game.insertMode} wood={boardStyle === "wood"} />
+        <BoardDefs width={width} height={height} stones={stoneStyle} />
+        <BoardGrid view={view} showCoords={showCoords} inserting={game.insertMode} wood={boardStyle === "wood"} />
         {layers}
-        {pv && <PvStones pv={pv} py={py} shell={shell} />}
-        {ghost && ghostPlayer && (
-          <Stone x={ghost[0]} y={py(ghost[1])} player={ghostPlayer} opacity={THEME.ghostAlpha} shell={shell} />
+        {pv && <PvStones pv={pv} at={at} shell={shell} />}
+        {ghostAt && ghostPlayer && (
+          <Stone x={ghostAt[0]} y={ghostAt[1]} player={ghostPlayer} opacity={THEME.ghostAlpha} shell={shell} />
         )}
-        {tapped && <circle cx={tapped[0]} cy={py(tapped[1])} r={STONE_R + 0.05} className="touch-pending" />}
-        {keyboardAt && (
+        {tappedAt && <circle cx={tappedAt[0]} cy={tappedAt[1]} r={STONE_R + 0.05} className="touch-pending" />}
+        {cursorAt && (
           <g className="board-cursor">
             {/* a dark edge around the bright one, to stand out on a light board and on stones of both colors */}
             {["board-cursor-edge", "board-cursor-line"].map((c) => (
               <rect
                 key={c}
                 className={c}
-                x={keyboardAt[0] - 0.48}
-                y={py(keyboardAt[1]) - 0.48}
+                x={cursorAt[0] - 0.48}
+                y={cursorAt[1] - 0.48}
                 width={0.96}
                 height={0.96}
                 rx={0.12}
@@ -650,19 +649,13 @@ export function Board() {
             ))}
           </g>
         )}
-        {box && (
-          <rect
-            x={Math.min(box[0], box[1]) - 0.5}
-            y={py(Math.max(box[2], box[3])) - 0.5}
-            width={Math.abs(box[1] - box[0]) + 1}
-            height={Math.abs(box[3] - box[2]) + 1}
-            className="roi selecting"
-          />
+        {boxAt && (
+          <rect x={boxAt.x - 0.5} y={boxAt.y - 0.5} width={boxAt.w} height={boxAt.h} className="roi selecting" />
         )}
         {(cn.isPass || endResult) && (
           <g className="pass-circle">
-            <circle cx={(sx - 1) / 2} cy={(sy - 1) / 2} r={Math.min(sx, sy) * 0.12} />
-            <text x={(sx - 1) / 2} y={(sy - 1) / 2}>
+            <circle cx={(width - 1) / 2} cy={(height - 1) / 2} r={Math.min(sx, sy) * 0.12} />
+            <text x={(width - 1) / 2} y={(height - 1) / 2}>
               {(endResult ?? t("board-pass")).replace(/\n/g, " ")}
             </text>
           </g>
@@ -743,47 +736,47 @@ const starCoords = (size: number) => {
 
 /** The wooden board, its lines, star points and coordinates. */
 export const BoardGrid = memo(function BoardGrid({
-  sx,
-  sy,
+  view,
   showCoords,
   inserting,
   wood,
 }: {
-  sx: number;
-  sy: number;
+  view: BoardView;
   showCoords: boolean;
   inserting: boolean;
   wood: boolean;
 }) {
   const texture = wood ? woodTexture() : null;
-  const py = (y: number) => sy - 1 - y;
+  const { width, height } = view;
   const lines: ReactNode[] = [];
-  for (let x = 0; x < sx; x++) lines.push(<line key={`v${x}`} x1={x} y1={0} x2={x} y2={sy - 1} />);
-  for (let y = 0; y < sy; y++) lines.push(<line key={`h${y}`} x1={0} y1={y} x2={sx - 1} y2={y} />);
+  for (let x = 0; x < width; x++) lines.push(<line key={`v${x}`} x1={x} y1={0} x2={x} y2={height - 1} />);
+  for (let y = 0; y < height; y++) lines.push(<line key={`h${y}`} x1={0} y1={y} x2={width - 1} y2={y} />);
   const stars: ReactNode[] = [];
-  for (const x of starCoords(sx))
-    for (const y of starCoords(sy)) stars.push(<circle key={`s${x},${y}`} cx={x} cy={py(y)} r={0.1} />);
-  if (sx === sy && sx % 2 === 1 && sx <= 9 && sx >= 7)
-    stars.push(<circle key="tengen" cx={(sx - 1) / 2} cy={(sy - 1) / 2} r={0.1} />);
+  for (const x of starCoords(width))
+    for (const y of starCoords(height)) stars.push(<circle key={`s${x},${y}`} cx={x} cy={y} r={0.1} />);
+  if (width === height && width % 2 === 1 && width <= 9 && width >= 7)
+    stars.push(<circle key="tengen" cx={(width - 1) / 2} cy={(height - 1) / 2} r={0.1} />);
   const coords: ReactNode[] = [];
   if (showCoords) {
-    for (let x = 0; x < sx; x++) {
+    for (let x = 0; x < width; x++) {
+      const label = view.columnLabel(x);
       coords.push(
-        <text key={`cx${x}`} x={x} y={sy - 1 + 0.82} className="coord">
-          {gtpColumn(x)}
+        <text key={`cx${x}`} x={x} y={height - 1 + 0.82} className="coord">
+          {label}
         </text>,
         <text key={`cxt${x}`} x={x} y={-0.62} className="coord">
-          {gtpColumn(x)}
+          {label}
         </text>,
       );
     }
-    for (let y = 0; y < sy; y++) {
+    for (let y = 0; y < height; y++) {
+      const label = view.rowLabel(y);
       coords.push(
-        <text key={`cy${y}`} x={-0.8} y={py(y)} className="coord">
-          {y + 1}
+        <text key={`cy${y}`} x={-0.8} y={y} className="coord">
+          {label}
         </text>,
-        <text key={`cyr${y}`} x={sx - 1 + 0.8} y={py(y)} className="coord">
-          {y + 1}
+        <text key={`cyr${y}`} x={width - 1 + 0.8} y={y} className="coord">
+          {label}
         </text>,
       );
     }
@@ -793,22 +786,22 @@ export const BoardGrid = memo(function BoardGrid({
       <rect
         x={-1.05}
         y={-1.05}
-        width={sx + 1.1}
-        height={sy + 1.1}
+        width={width + 1.1}
+        height={height + 1.1}
         rx={0.15}
         className={`board-bg ${inserting ? "inserting" : ""}`}
       />
       {texture && (
         <>
           <clipPath id="board-shape">
-            <rect x={-1.05} y={-1.05} width={sx + 1.1} height={sy + 1.1} rx={0.15} />
+            <rect x={-1.05} y={-1.05} width={width + 1.1} height={height + 1.1} rx={0.15} />
           </clipPath>
           <image
             href={texture}
             x={-1.05}
             y={-1.05}
-            width={sx + 1.1}
-            height={sy + 1.1}
+            width={width + 1.1}
+            height={height + 1.1}
             preserveAspectRatio="none"
             clipPath="url(#board-shape)"
             className={`board-texture ${inserting ? "inserting" : ""}`}
@@ -863,19 +856,19 @@ const STONE_GRADIENTS: Record<AppearanceSettings["stones"], [string, string][][]
 
 /** Gradients, patterns and filters used by the other layers. */
 const BoardDefs = memo(function BoardDefs({
-  sx,
-  sy,
+  width,
+  height,
   stones,
 }: {
-  sx: number;
-  sy: number;
+  width: number;
+  height: number;
   stones: AppearanceSettings["stones"];
 }) {
   const [black, white] = STONE_GRADIENTS[stones];
   return (
     <defs>
       <clipPath id="board-clip">
-        <rect x={-0.5} y={-0.5} width={sx} height={sy} />
+        <rect x={-0.5} y={-0.5} width={width} height={height} />
       </clipPath>
       <radialGradient id="stone-B" cx="35%" cy="30%" r="75%">
         {black.map(([offset, color]) => (
@@ -1005,7 +998,7 @@ function MarkupMark({ mark, x, y, on }: { mark: Markup; x: number; y: number; on
   }
 }
 
-function PvStones({ pv, py, shell }: { pv: PvOverlay; py: (y: number) => number; shell: boolean }) {
+function PvStones({ pv, at, shell }: { pv: PvOverlay; at: BoardView["toScreen"]; shell: boolean }) {
   const players: Player[] = [pv.startPlayer, Move.opponentPlayer(pv.startPlayer)];
   const seen = new Set<string>();
   const items: ReactNode[] = [];
@@ -1015,7 +1008,7 @@ function PvStones({ pv, py, shell }: { pv: PvOverlay; py: (y: number) => number;
     const key = `${m.coords[0]},${m.coords[1]}`;
     if (seen.has(key)) return; // later recaptures at the same point are not drawn, like KaTrain
     seen.add(key);
-    const [x, y] = [m.coords[0], py(m.coords[1])];
+    const [x, y] = at(m.coords);
     items.push(
       <g key={`pv${i}`}>
         <StoneBody x={x} y={y} player={m.player} shell={shell} />

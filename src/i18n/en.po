@@ -2578,3 +2578,7 @@ msgstr "{count} more to show"
 #. move speed choice
 msgid "contribute:seconds"
 msgstr "{seconds} s/move"
+
+#. menu item and shortcut: turns the view of the board
+msgid "analysis:rotate"
+msgstr "Rotate Board"

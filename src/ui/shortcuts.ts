@@ -38,6 +38,7 @@ import {
   startRegionSelect,
   switchBranch,
   toggleControl,
+  rotateBoard,
   toggleCoordinates,
   toggleInsertMode,
   togglePondering,
@@ -228,6 +229,7 @@ export const ACTIONS: ShortcutAction[] = [
     run: () => updateConfig((c) => void (c.trainer.show_move_numbers = !c.trainer.show_move_numbers)),
   },
   { id: "coordinates", label: "shortcuts:coordinates", group: "view", defaults: ["K"], run: toggleCoordinates },
+  { id: "rotate", label: "analysis:rotate", group: "view", defaults: ["V"], run: rotateBoard },
   { id: "focus", label: "shortcuts:focus", group: "view", defaults: ["`", "F12"], run: cycleFocusMode },
   { id: "pause-timer", label: "shortcuts:pause-timer", group: "view", defaults: ["Pause"], run: toggleTimerPaused },
   // edit

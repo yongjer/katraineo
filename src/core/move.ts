@@ -2,7 +2,8 @@
 
 import type { Player } from "./constants";
 
-const GTP_COORD: string[] = [
+/** The letters of the columns. */
+export const GTP_COORD: string[] = [
   ..."ABCDEFGHJKLMNOPQRSTUVWXYZ",
   ...[..."ABCDEFGH"].flatMap((xa) => [..."ABCDEFGHJKLMNOPQRSTUVWXYZ"].map((c) => xa + c)),
 ];
