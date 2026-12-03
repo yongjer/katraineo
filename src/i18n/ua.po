@@ -668,7 +668,7 @@ msgid "general:anim_pv_time"
 msgstr "Інтервал між ходами під час анімації послідовності"
 
 msgid "general:debug_level"
-msgstr "Рівень діагностики в консолі"
+msgstr "Рівень діагностики"
 
 msgid "general:debug_level:hint"
 msgstr "Встановіть значення 1 для звітування про помилки"
@@ -2595,3 +2595,493 @@ msgstr "Партія"
 #, fuzzy
 msgid "dialog:failed"
 msgstr "Не вдалося відкрити це вікно: {error}"
+
+# Added with Katraineo 2.4.0 and 2.5.0, as machine-assisted drafts like those of 2.3.0 above.
+
+#, fuzzy
+msgid "engine:remote_url:mobile"
+msgstr "Адреса, яку katago-ws-server.mjs виводить на вашому комп'ютері, наприклад ws://192.168.1.20:8766/?token=…. Скопіюйте її на цей пристрій і вставте сюди: телефон або планшет не може сам запускати KataGo."
+
+#, fuzzy
+msgid "settings:stored:browser"
+msgstr "Налаштування зберігаються в цьому браузері."
+
+#, fuzzy
+msgid "settings:stored:app"
+msgstr "Налаштування зберігаються у власному сховищі застосунку."
+
+#, fuzzy
+msgid "engine:recovery:title"
+msgstr "KataGo не запущено"
+
+#, fuzzy
+msgid "engine:recovery:retry"
+msgstr "Повторити"
+
+#, fuzzy
+msgid "engine:recovery:help"
+msgstr "Усунення несправностей"
+
+#, fuzzy
+msgid "engine:recovery:lines"
+msgstr "Останнє виведення KataGo"
+
+#, fuzzy
+msgid "engine:problem:no-server"
+msgstr "Тут Katraineo потрібен сервер KataGo: введіть його адресу в налаштуваннях рушія. На вашому комп'ютері katago-ws-server.mjs (у zip-архіві вебверсії) відкриває доступ до його KataGo й виводить потрібну адресу."
+
+#, fuzzy
+msgid "engine:problem:remote"
+msgstr "Сервер KataGo не відповів. Перевірте, чи він ще працює, чи правильні адреса й токен і чи доступний він із цього пристрою (у тій самій мережі, за адресою, яку виводить сервер). Сторінка, відкрита через https, може під'єднуватися лише до сервера wss://."
+
+#, fuzzy
+msgid "engine:problem:not-found"
+msgstr "Там, де вказано в налаштуваннях рушія, немає програми KataGo: виберіть її там знову кнопкою «Огляд…»."
+
+#, fuzzy
+msgid "engine:problem:missing-file"
+msgstr "Потрібного KataGo файлу (моделі або конфігурації) немає там, де вказано в налаштуваннях рушія: виберіть його там знову."
+
+#, fuzzy
+msgid "engine:problem:library"
+msgstr "KataGo не зміг завантажити потрібну бібліотеку. У Windows установіть найновішу версію Microsoft Visual C++ Redistributable. У Linux установіть KataGo зі свого дистрибутива або використовуйте його версію для CPU. У macOS установіть його через Homebrew (brew install katago) і виберіть у налаштуваннях рушія."
+
+#, fuzzy
+msgid "engine:problem:gpu"
+msgstr "KataGo не зміг використати відеокарту. Оновіть драйвер відеокарти, перевірте, що потрібно версії KataGo з налаштувань рушія, або використовуйте версію для CPU: їй не потрібна відеокарта, але вона повільніша."
+
+#, fuzzy
+msgid "engine:problem:crashed"
+msgstr "KataGo несподівано зупинився. Його останнє виведення наведено нижче, а все виведення є в журналі KataGo. Спробуйте ще раз або змініть налаштування рушія: причиною може бути завелика для цього комп'ютера модель або забагато потоків."
+
+#, fuzzy
+msgid "engine:remote_url:web"
+msgstr "Адреса сервера KataGo, наприклад katago-ws-server.mjs на вашому комп'ютері (див. «Web version» у README): браузер не може сам запускати KataGo. Сторінка, відкрита через https, може під'єднуватися лише до адреси wss://."
+
+#, fuzzy
+msgid "menu:issues"
+msgstr "Підтримка й повідомлення про помилки"
+
+#, fuzzy
+msgid "debug:hint"
+msgstr "Яку частину обміну з KataGo зберігає журнал KataGo (у головному меню). Увімкніть, коли повідомляєте про проблему."
+
+#, fuzzy
+msgid "debug:0"
+msgstr "Вимкнено"
+
+#, fuzzy
+msgid "debug:1"
+msgstr "Запити до KataGo"
+
+#, fuzzy
+msgid "debug:2"
+msgstr "Запити й відповіді KataGo"
+
+#, fuzzy
+msgid "lock:ai"
+msgstr "Приховувати підказки ШІ під час гри"
+
+#, fuzzy
+msgid "lock:ai:hint"
+msgstr "У режимі «Грати» приховувати найкращі ходи KataGo, його оцінку ходів, рахунок, шанс на перемогу й графік до кінця партії. У режимі «Аналіз» їх видно завжди."
+
+#, fuzzy
+msgid "lock:hidden"
+msgstr "Підказки ШІ приховано: оцінка KataGo з'явиться після кінця партії або в режимі «Аналіз»."
+
+#, fuzzy
+msgid "gameinfo:black"
+msgstr "Чорні"
+
+#, fuzzy
+msgid "gameinfo:white"
+msgstr "Білі"
+
+#, fuzzy
+msgid "gameinfo:name"
+msgstr "Ім'я"
+
+#, fuzzy
+msgid "gameinfo:rank"
+msgstr "Ранг"
+
+#, fuzzy
+msgid "gameinfo:title"
+msgstr "Назва партії"
+
+#, fuzzy
+msgid "gameinfo:hint"
+msgstr "Після зміни правил або комі вся партія аналізується знову."
+
+#, fuzzy
+msgid "gameinfo:reanalyzing"
+msgstr "Правила або комі змінено: вся партія аналізується знову."
+
+#, fuzzy
+msgid "theme:files"
+msgstr "Імпортуйте файл теми (.json або .zip із зображеннями) Katraineo чи KaTrain, щоб змінити кольори застосунку й дошки або зображення дошки й каменів."
+
+#, fuzzy
+msgid "theme:folder"
+msgstr "Імпортуйте файл теми (.json або .zip із зображеннями) Katraineo чи KaTrain або покладіть його в {folder}: він змінює кольори застосунку й дошки або зображення дошки й каменів."
+
+#, fuzzy
+msgid "theme:missing"
+msgstr "{name} (не знайдено)"
+
+#, fuzzy
+msgid "theme:import"
+msgstr "Імпорт…"
+
+#, fuzzy
+msgid "theme:remove"
+msgstr "Вилучити"
+
+#, fuzzy
+msgid "theme:reload"
+msgstr "Прочитати файли тем знову"
+
+#, fuzzy
+msgid "theme:failed"
+msgstr "Не вдається прочитати тему {file}: {error}"
+
+#, fuzzy
+msgid "theme:taken"
+msgstr "У теці тем уже є тема з назвою {name}."
+
+#, fuzzy
+msgid "theme:imported"
+msgstr "Тему {name} імпортовано."
+
+#, fuzzy
+msgid "engine:build"
+msgstr "Версія KataGo"
+
+#, fuzzy
+msgid "engine:build:bundled"
+msgstr "Вбудована (OpenCL)"
+
+#, fuzzy
+msgid "engine:build:cuda"
+msgstr "NVIDIA CUDA"
+
+#, fuzzy
+msgid "engine:build:tensorrt"
+msgstr "NVIDIA TensorRT"
+
+#, fuzzy
+msgid "engine:build:eigenavx2"
+msgstr "CPU (Eigen AVX2)"
+
+#, fuzzy
+msgid "engine:build:eigen"
+msgstr "CPU (Eigen, будь-який процесор)"
+
+#, fuzzy
+msgid "engine:build:custom"
+msgstr "Власна (шлях нижче)"
+
+#, fuzzy
+msgid "engine:build:custom:hint"
+msgstr "KataGo за вказаним нижче шляхом."
+
+#, fuzzy
+msgid "engine:build:needs:bundled"
+msgstr "Будь-яка відеокарта з драйверами OpenCL. На карті NVIDIA швидші CUDA або TensorRT, на карті AMD — ROCm, на карті Intel — OpenVINO."
+
+#, fuzzy
+msgid "engine:build:needs:cuda"
+msgstr "Відеокарта NVIDIA та встановлені із сайту NVIDIA CUDA 12.8 і cuDNN 9.8 або новіша. Зазвичай найшвидша."
+
+#, fuzzy
+msgid "engine:build:needs:tensorrt"
+msgstr "Відеокарта NVIDIA та встановлені із сайту NVIDIA CUDA 12.8 і TensorRT 10.9. Запускається повільніше, ніж CUDA."
+
+#, fuzzy
+msgid "engine:build:needs:eigenavx2"
+msgstr "Без відеокарти: процесор з AVX2 (більшість із 2013 року). Набагато повільніша за відеокарту."
+
+#, fuzzy
+msgid "engine:build:needs:eigen"
+msgstr "Без відеокарти, будь-який процесор: найповільніша, на випадок якщо Eigen AVX2 не запускається."
+
+#, fuzzy
+msgid "engine:build:download"
+msgstr "Завантажити"
+
+#, fuzzy
+msgid "contribute:running"
+msgstr "Участь у тренуванні KataGo"
+
+#, fuzzy
+msgid "contribute:intro"
+msgstr "KataGo грає на цьому комп'ютері тренувальні партії та вивантажує їх на katagotraining.org, де вони допомагають тренувати наступні мережі KataGo. Там потрібен обліковий запис. Поки партії тривають, їх показано в окремій вкладці."
+
+#, fuzzy
+msgid "contribute:password:hint"
+msgstr "Зберігається в системному сховищі паролів, а не у файлі налаштувань."
+
+#, fuzzy
+msgid "contribute:password:saved"
+msgstr "У сховищі є пароль цього облікового запису: залиште поле порожнім, щоб використати його."
+
+#, fuzzy
+msgid "contribute:remember"
+msgstr "Запам'ятати пароль у сховищі"
+
+#, fuzzy
+msgid "contribute:forget"
+msgstr "Забути"
+
+#, fuzzy
+msgid "contribute:password-forgotten"
+msgstr "Пароль вилучено зі сховища."
+
+#, fuzzy
+msgid "contribute:keychain-failed"
+msgstr "Не вдалося використати системне сховище паролів: {error}"
+
+#, fuzzy
+msgid "contribute:games"
+msgstr "Партії"
+
+#, fuzzy
+msgid "contribute:savepath"
+msgstr "Тека для файлів SGF"
+
+#, fuzzy
+msgid "contribute:savepath:hint"
+msgstr "Зберігати кожну завершену партію у SGF з аналізом KataGo."
+
+#, fuzzy
+msgid "contribute:engine-note"
+msgstr "Поки KataGo бере участь у тренуванні, рушій аналізу зупинено; потім він запускається знову."
+
+#, fuzzy
+msgid "contribute:no-username"
+msgstr "Введіть ім'я користувача katagotraining.org."
+
+#, fuzzy
+msgid "contribute:no-password"
+msgstr "Введіть пароль katagotraining.org."
+
+#, fuzzy
+msgid "contribute:starting"
+msgstr "Запуск KataGo…"
+
+#, fuzzy
+msgid "contribute:failed"
+msgstr "Не вдалося розпочати участь у тренуванні: {error}"
+
+#, fuzzy
+msgid "contribute:server-error"
+msgstr "Участь у тренуванні зупинено: {error}"
+
+#, fuzzy
+msgid "contribute:crashed"
+msgstr "KataGo несподівано припинив участь у тренуванні (код виходу {code}). Докладніше в журналі KataGo."
+
+#, fuzzy
+msgid "contribute:stopped"
+msgstr "Участь у тренуванні зупинено. Вивантажено партій: {count}."
+
+#, fuzzy
+msgid "contribute:engine-waits"
+msgstr "Рушій аналізу запуститься знову, коли участь у тренуванні завершиться."
+
+#, fuzzy
+msgid "contribute:game"
+msgstr "Тренувальна партія {id}"
+
+#, fuzzy
+msgid "contribute:watch"
+msgstr "Дивитися"
+
+#, fuzzy
+msgid "contribute:pause"
+msgstr "Призупинити"
+
+#, fuzzy
+msgid "contribute:resume"
+msgstr "Продовжити"
+
+#, fuzzy
+msgid "contribute:paused"
+msgstr "Призупинено"
+
+#, fuzzy
+msgid "contribute:finish"
+msgstr "Дограти й зупинити"
+
+#, fuzzy
+msgid "contribute:finish:hint"
+msgstr "Зупинити, коли поточні партії буде дограно й вивантажено (це може тривати якийсь час)"
+
+#, fuzzy
+msgid "contribute:finishing"
+msgstr "Догравання поточних партій, потім зупинка…"
+
+#, fuzzy
+msgid "contribute:stop"
+msgstr "Зупинити зараз"
+
+#, fuzzy
+msgid "contribute:stop:hint"
+msgstr "Зупинити зараз: поточні партії не буде вивантажено"
+
+#, fuzzy
+msgid "contribute:stopping"
+msgstr "Зупинка…"
+
+#, fuzzy
+msgid "contribute:stats"
+msgstr "Вивантажено: {uploaded} · ходів/хв: {moves} · візитів/с: {visits}"
+
+#, fuzzy
+msgid "contribute:shown"
+msgstr "Партія {id}, хід {move}"
+
+#, fuzzy
+msgid "contribute:result"
+msgstr "результат {result}"
+
+#, fuzzy
+msgid "contribute:waiting"
+msgstr "ще не показано: {count}"
+
+#, fuzzy
+msgid "contribute:seconds"
+msgstr "{seconds} с/хід"
+
+#, fuzzy
+msgid "analysis:rotate"
+msgstr "Повернути дошку"
+
+#, fuzzy
+msgid "appearance:territory"
+msgstr "Очікувана територія"
+
+#, fuzzy
+msgid "appearance:territory:blended"
+msgstr "Плавні кольори"
+
+#, fuzzy
+msgid "appearance:territory:shaded"
+msgstr "Квадрати різної яскравості"
+
+#, fuzzy
+msgid "appearance:territory:marks"
+msgstr "Позначки на пунктах"
+
+#, fuzzy
+msgid "appearance:territory:blocks"
+msgstr "Суцільні блоки"
+
+#, fuzzy
+msgid "appearance:stone-marks"
+msgstr "Позначки на каменях"
+
+#, fuzzy
+msgid "appearance:stone-marks:hint"
+msgstr "Поки показано очікувану територію: квадрат кольору того гравця, якому, імовірно, дістанеться пункт."
+
+#, fuzzy
+msgid "appearance:stone-marks:weak"
+msgstr "Камені, які, імовірно, загинуть"
+
+#, fuzzy
+msgid "appearance:stone-marks:all"
+msgstr "Усі камені"
+
+#, fuzzy
+msgid "appearance:stone-marks:none"
+msgstr "Немає"
+
+#, fuzzy
+msgid "appearance:board:theme"
+msgstr "Зображення теми"
+
+#, fuzzy
+msgid "appearance:stones:theme"
+msgstr "Зображення теми"
+
+#, fuzzy
+msgid "theme:imported-partly"
+msgstr "Тему {name} імпортовано. Пропущено: {count} (див. журнал KataGo)."
+
+#, fuzzy
+msgid "engine:build:rocm"
+msgstr "AMD ROCm"
+
+#, fuzzy
+msgid "engine:build:rocm103x"
+msgstr "Radeon RX 6000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm110x"
+msgstr "Radeon RX 7000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm1151"
+msgstr "Ryzen AI Max (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm120x"
+msgstr "Radeon RX 9000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:openvino"
+msgstr "Intel OpenVINO"
+
+#, fuzzy
+msgid "engine:build:directml"
+msgstr "DirectML"
+
+#, fuzzy
+msgid "engine:build:needs:rocm"
+msgstr "Відеокарта AMD і встановлений із сайту AMD ROCm 7.14. Набагато швидше за OpenCL. Перший запуск із кожною моделлю може тривати хвилину."
+
+#, fuzzy
+msgid "engine:build:needs:rocm103x"
+msgstr "Radeon RX 6000 або інша карта RDNA 2 зі свіжим драйвером AMD. Набагато швидше за OpenCL. Перший запуск із кожною моделлю може тривати хвилину."
+
+#, fuzzy
+msgid "engine:build:needs:rocm110x"
+msgstr "Radeon RX 7000 або інша карта RDNA 3, зокрема вбудована в процесор (Radeon 780M), зі свіжим драйвером AMD. Набагато швидше за OpenCL. Перший запуск із кожною моделлю може тривати хвилину."
+
+#, fuzzy
+msgid "engine:build:needs:rocm1151"
+msgstr "Процесор Ryzen AI Max зі свіжим драйвером AMD. Набагато швидше за OpenCL. Перший запуск із кожною моделлю може тривати хвилину."
+
+#, fuzzy
+msgid "engine:build:needs:rocm120x"
+msgstr "Radeon RX 9000 або інша карта RDNA 4 зі свіжим драйвером AMD. Набагато швидше за OpenCL. Перший запуск із кожною моделлю може тривати хвилину."
+
+#, fuzzy
+msgid "engine:build:needs:openvino"
+msgstr "Відеокарта Intel, зокрема вбудована в процесор, із драйвером Intel (у Linux — з його драйвером OpenCL). Не може брати участь у тренуванні KataGo."
+
+#, fuzzy
+msgid "engine:build:needs:directml"
+msgstr "Будь-яка відеокарта з DirectX 12: на випадок якщо версії для вашої карти й OpenCL не працюють. Не може брати участь у тренуванні KataGo."
+
+#, fuzzy
+msgid "engine:build:unpacking"
+msgstr "Розпакування…"
+
+#, fuzzy
+msgid "contribute:onnx"
+msgstr "Версії KataGo для OpenVINO та DirectML не можуть брати участь у тренуванні: виберіть іншу версію KataGo в налаштуваннях рушія."
+
+#, fuzzy
+msgid "menu:share"
+msgstr "Поділитися…"
+
+#, fuzzy
+msgid "share:failed"
+msgstr "Не вдалося поділитися: {error}"
+
+#, fuzzy
+msgid "import:not-shared"
+msgstr "Це не запис партії й не посилання на неї: {contents}"

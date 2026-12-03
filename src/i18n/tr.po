@@ -648,7 +648,7 @@ msgid "general:anim_pv_time"
 msgstr "Varyasyon animasyonunda hamleler arasındaki süre"
 
 msgid "general:debug_level"
-msgstr "Konsoldaki hata ayıklama düzeyi"
+msgstr "Hata ayıklama düzeyi"
 
 msgid "general:debug_level:hint"
 msgstr "Hataları bildirirken 1 olarak ayarla"
@@ -2609,3 +2609,493 @@ msgstr "Oyun"
 #, fuzzy
 msgid "dialog:failed"
 msgstr "Bu pencere açılamadı: {error}"
+
+# Added with Katraineo 2.4.0 and 2.5.0, as machine-assisted drafts like those of 2.3.0 above.
+
+#, fuzzy
+msgid "engine:remote_url:mobile"
+msgstr "katago-ws-server.mjs'nin bilgisayarınızda yazdırdığı adres, örneğin ws://192.168.1.20:8766/?token=…. Bu cihaza kopyalayıp buraya yapıştırın: telefon veya tablet KataGo'yu kendisi çalıştıramaz."
+
+#, fuzzy
+msgid "settings:stored:browser"
+msgstr "Ayarlar bu tarayıcıda saklanır."
+
+#, fuzzy
+msgid "settings:stored:app"
+msgstr "Ayarlar uygulamanın kendi depolama alanında saklanır."
+
+#, fuzzy
+msgid "engine:recovery:title"
+msgstr "KataGo çalışmıyor"
+
+#, fuzzy
+msgid "engine:recovery:retry"
+msgstr "Yeniden dene"
+
+#, fuzzy
+msgid "engine:recovery:help"
+msgstr "Sorun giderme"
+
+#, fuzzy
+msgid "engine:recovery:lines"
+msgstr "KataGo'nun son çıktısı"
+
+#, fuzzy
+msgid "engine:problem:no-server"
+msgstr "Katraineo burada bir KataGo sunucusuna ihtiyaç duyar: adresini motor ayarlarına girin. Bilgisayarınızdaki katago-ws-server.mjs (web sürümünün zip dosyasında) oradaki KataGo'yu paylaşır ve kullanılacak adresi yazdırır."
+
+#, fuzzy
+msgid "engine:problem:remote"
+msgstr "KataGo sunucusu yanıt vermedi. Hâlâ çalıştığını, adresinin ve belirtecinin doğru olduğunu ve bu cihazın ona ulaşabildiğini (aynı ağda, sunucunun yazdırdığı adresten) kontrol edin. https ile açılan bir sayfa yalnızca wss:// sunucusuna bağlanabilir."
+
+#, fuzzy
+msgid "engine:problem:not-found"
+msgstr "Motor ayarlarında belirtilen yerde KataGo programı yok: orada \"Gözat…\" ile yeniden seçin."
+
+#, fuzzy
+msgid "engine:problem:missing-file"
+msgstr "KataGo'nun ihtiyaç duyduğu bir dosya (modeli veya yapılandırması) motor ayarlarında belirtilen yerde değil: orada yeniden seçin."
+
+#, fuzzy
+msgid "engine:problem:library"
+msgstr "KataGo ihtiyaç duyduğu bir kitaplığı yükleyemedi. Windows'ta en yeni Microsoft Visual C++ Redistributable paketini yükleyin. Linux'ta KataGo'yu dağıtımınızdan yükleyin veya CPU sürümünü kullanın. macOS'ta Homebrew ile yükleyin (brew install katago) ve motor ayarlarında seçin."
+
+#, fuzzy
+msgid "engine:problem:gpu"
+msgstr "KataGo ekran kartını kullanamadı. Ekran kartı sürücüsünü güncelleyin, motor ayarlarındaki KataGo sürümünün neye ihtiyaç duyduğuna bakın veya ekran kartı gerektirmeyen ama daha yavaş olan CPU sürümünü kullanın."
+
+#, fuzzy
+msgid "engine:problem:crashed"
+msgstr "KataGo beklenmedik bir şekilde durdu. Son çıktısı aşağıda, tamamı KataGo günlüğünde. Yeniden deneyin veya motor ayarlarını değiştirin: bu bilgisayar için fazla büyük bir model veya fazla iş parçacığı buna yol açabilir."
+
+#, fuzzy
+msgid "engine:remote_url:web"
+msgstr "Bilgisayarınızdaki katago-ws-server.mjs gibi bir KataGo sunucusunun adresi (README'deki \"Web version\" bölümüne bakın): tarayıcı KataGo'yu kendisi çalıştıramaz. https ile açılan bir sayfa yalnızca wss:// adresine bağlanabilir."
+
+#, fuzzy
+msgid "menu:issues"
+msgstr "Destek ve Hata Bildirimi"
+
+#, fuzzy
+msgid "debug:hint"
+msgstr "KataGo ile yapılan iletişimin ne kadarının KataGo günlüğünde (ana menüde) tutulacağı. Sorun bildirirken açın."
+
+#, fuzzy
+msgid "debug:0"
+msgstr "Kapalı"
+
+#, fuzzy
+msgid "debug:1"
+msgstr "KataGo'ya gönderilen sorgular"
+
+#, fuzzy
+msgid "debug:2"
+msgstr "Sorgular ve KataGo'nun yanıtları"
+
+#, fuzzy
+msgid "lock:ai"
+msgstr "Oynarken yapay zekâyı kilitle"
+
+#, fuzzy
+msgid "lock:ai:hint"
+msgstr "Oyna modunda, oyun bitene kadar KataGo'nun en iyi hamlelerini, hamle değerlendirmelerini, skoru, kazanma oranını ve grafiği gizler. Analiz modu bunları her zaman gösterir."
+
+#, fuzzy
+msgid "lock:hidden"
+msgstr "Yapay zekâ kilitli: KataGo'nun görüşü oyun bitince veya Analiz modunda gösterilir."
+
+#, fuzzy
+msgid "gameinfo:black"
+msgstr "Siyah"
+
+#, fuzzy
+msgid "gameinfo:white"
+msgstr "Beyaz"
+
+#, fuzzy
+msgid "gameinfo:name"
+msgstr "Ad"
+
+#, fuzzy
+msgid "gameinfo:rank"
+msgstr "Seviye"
+
+#, fuzzy
+msgid "gameinfo:title"
+msgstr "Oyun adı"
+
+#, fuzzy
+msgid "gameinfo:hint"
+msgstr "Kuralları veya komiyi değiştirmek tüm oyunu yeniden analiz eder."
+
+#, fuzzy
+msgid "gameinfo:reanalyzing"
+msgstr "Kurallar veya komi değişti: tüm oyun yeniden analiz ediliyor."
+
+#, fuzzy
+msgid "theme:files"
+msgstr "Uygulamanın ve tahtanın renklerini ya da tahta ve taş resimlerini değiştirmek için Katraineo veya KaTrain tema dosyası (.json ya da resimli .zip) içe aktarın."
+
+#, fuzzy
+msgid "theme:folder"
+msgstr "Katraineo veya KaTrain tema dosyası (.json ya da resimli .zip) içe aktarın veya {folder} klasörüne koyun: uygulamanın ve tahtanın renklerini ya da tahta ve taş resimlerini değiştirir."
+
+#, fuzzy
+msgid "theme:missing"
+msgstr "{name} (bulunamadı)"
+
+#, fuzzy
+msgid "theme:import"
+msgstr "İçe aktar…"
+
+#, fuzzy
+msgid "theme:remove"
+msgstr "Kaldır"
+
+#, fuzzy
+msgid "theme:reload"
+msgstr "Tema dosyalarını yeniden oku"
+
+#, fuzzy
+msgid "theme:failed"
+msgstr "{file} teması okunamıyor: {error}"
+
+#, fuzzy
+msgid "theme:taken"
+msgstr "Tema klasöründe {name} adlı bir tema zaten var."
+
+#, fuzzy
+msgid "theme:imported"
+msgstr "{name} teması içe aktarıldı."
+
+#, fuzzy
+msgid "engine:build"
+msgstr "KataGo sürümü"
+
+#, fuzzy
+msgid "engine:build:bundled"
+msgstr "Yerleşik (OpenCL)"
+
+#, fuzzy
+msgid "engine:build:cuda"
+msgstr "NVIDIA CUDA"
+
+#, fuzzy
+msgid "engine:build:tensorrt"
+msgstr "NVIDIA TensorRT"
+
+#, fuzzy
+msgid "engine:build:eigenavx2"
+msgstr "CPU (Eigen AVX2)"
+
+#, fuzzy
+msgid "engine:build:eigen"
+msgstr "CPU (Eigen, her işlemci)"
+
+#, fuzzy
+msgid "engine:build:custom"
+msgstr "Sizinki (aşağıdaki yol)"
+
+#, fuzzy
+msgid "engine:build:custom:hint"
+msgstr "Aşağıdaki yoldaki KataGo."
+
+#, fuzzy
+msgid "engine:build:needs:bundled"
+msgstr "OpenCL sürücüsü olan her ekran kartı. NVIDIA kartta CUDA veya TensorRT, AMD kartta ROCm, Intel kartta OpenVINO daha hızlıdır."
+
+#, fuzzy
+msgid "engine:build:needs:cuda"
+msgstr "NVIDIA ekran kartı ve NVIDIA'dan yüklenmiş CUDA 12.8 ile cuDNN 9.8 veya üstü. Genellikle en hızlısıdır."
+
+#, fuzzy
+msgid "engine:build:needs:tensorrt"
+msgstr "NVIDIA ekran kartı ve NVIDIA'dan yüklenmiş CUDA 12.8 ile TensorRT 10.9. CUDA'dan daha yavaş başlar."
+
+#, fuzzy
+msgid "engine:build:needs:eigenavx2"
+msgstr "Ekran kartı gerekmez: AVX2 destekli bir işlemci (2013'ten beri çoğu). Ekran kartından çok daha yavaştır."
+
+#, fuzzy
+msgid "engine:build:needs:eigen"
+msgstr "Ekran kartı gerekmez, her işlemcide çalışır: en yavaşıdır, Eigen AVX2 başlamadığında kullanılır."
+
+#, fuzzy
+msgid "engine:build:download"
+msgstr "İndir"
+
+#, fuzzy
+msgid "contribute:running"
+msgstr "KataGo'nun eğitimine katkıda bulunuluyor"
+
+#, fuzzy
+msgid "contribute:intro"
+msgstr "KataGo bu bilgisayarda eğitim oyunları oynar ve katagotraining.org'a yükler; oyunlar orada KataGo'nun sonraki ağlarının eğitilmesine yardımcı olur. Orada bir hesabınız olmalıdır. Oyunlar oynanırken kendi sekmelerinde gösterilir."
+
+#, fuzzy
+msgid "contribute:password:hint"
+msgstr "Sistemin anahtar zincirinde saklanır, ayar dosyasına hiç yazılmaz."
+
+#, fuzzy
+msgid "contribute:password:saved"
+msgstr "Bu hesabın parolası anahtar zincirinde: kullanmak için burayı boş bırakın."
+
+#, fuzzy
+msgid "contribute:remember"
+msgstr "Parolayı anahtar zincirinde hatırla"
+
+#, fuzzy
+msgid "contribute:forget"
+msgstr "Unut"
+
+#, fuzzy
+msgid "contribute:password-forgotten"
+msgstr "Parola anahtar zincirinden kaldırıldı."
+
+#, fuzzy
+msgid "contribute:keychain-failed"
+msgstr "Sistemin anahtar zinciri kullanılamadı: {error}"
+
+#, fuzzy
+msgid "contribute:games"
+msgstr "Oyunlar"
+
+#, fuzzy
+msgid "contribute:savepath"
+msgstr "SGF klasörü"
+
+#, fuzzy
+msgid "contribute:savepath:hint"
+msgstr "Biten her oyunu KataGo'nun analiziyle SGF olarak kaydeder."
+
+#, fuzzy
+msgid "contribute:engine-note"
+msgstr "KataGo katkıda bulunurken analiz motoru durur, katkı bitince yeniden başlar."
+
+#, fuzzy
+msgid "contribute:no-username"
+msgstr "katagotraining.org kullanıcı adınızı girin."
+
+#, fuzzy
+msgid "contribute:no-password"
+msgstr "katagotraining.org parolanızı girin."
+
+#, fuzzy
+msgid "contribute:starting"
+msgstr "KataGo başlatılıyor…"
+
+#, fuzzy
+msgid "contribute:failed"
+msgstr "Katkı başlatılamadı: {error}"
+
+#, fuzzy
+msgid "contribute:server-error"
+msgstr "Katkı durdu: {error}"
+
+#, fuzzy
+msgid "contribute:crashed"
+msgstr "KataGo katkıyı beklenmedik bir şekilde durdurdu (çıkış kodu {code}). Ayrıntılar KataGo günlüğünde."
+
+#, fuzzy
+msgid "contribute:stopped"
+msgstr "Katkı durduruldu. Yüklenen oyun: {count}."
+
+#, fuzzy
+msgid "contribute:engine-waits"
+msgstr "Katkı durunca analiz motoru yeniden başlar."
+
+#, fuzzy
+msgid "contribute:game"
+msgstr "Eğitim oyunu {id}"
+
+#, fuzzy
+msgid "contribute:watch"
+msgstr "İzle"
+
+#, fuzzy
+msgid "contribute:pause"
+msgstr "Duraklat"
+
+#, fuzzy
+msgid "contribute:resume"
+msgstr "Devam et"
+
+#, fuzzy
+msgid "contribute:paused"
+msgstr "Duraklatıldı"
+
+#, fuzzy
+msgid "contribute:finish"
+msgstr "Bitir ve durdur"
+
+#, fuzzy
+msgid "contribute:finish:hint"
+msgstr "Süren oyunlar bitip yüklenince durur (biraz zaman alabilir)"
+
+#, fuzzy
+msgid "contribute:finishing"
+msgstr "Süren oyunlar bitiriliyor, sonra durulacak…"
+
+#, fuzzy
+msgid "contribute:stop"
+msgstr "Hemen durdur"
+
+#, fuzzy
+msgid "contribute:stop:hint"
+msgstr "Hemen durdur: süren oyunlar yüklenmez"
+
+#, fuzzy
+msgid "contribute:stopping"
+msgstr "Durduruluyor…"
+
+#, fuzzy
+msgid "contribute:stats"
+msgstr "Yüklenen: {uploaded} · {moves} hamle/dk · {visits} ziyaret/sn"
+
+#, fuzzy
+msgid "contribute:shown"
+msgstr "Oyun {id}, hamle {move}"
+
+#, fuzzy
+msgid "contribute:result"
+msgstr "sonuç {result}"
+
+#, fuzzy
+msgid "contribute:waiting"
+msgstr "gösterilecek {count} oyun daha var"
+
+#, fuzzy
+msgid "contribute:seconds"
+msgstr "{seconds} sn/hamle"
+
+#, fuzzy
+msgid "analysis:rotate"
+msgstr "Tahtayı döndür"
+
+#, fuzzy
+msgid "appearance:territory"
+msgstr "Tahmini bölge"
+
+#, fuzzy
+msgid "appearance:territory:blended"
+msgstr "Yumuşak geçişli renkler"
+
+#, fuzzy
+msgid "appearance:territory:shaded"
+msgstr "Gölgeli kareler"
+
+#, fuzzy
+msgid "appearance:territory:marks"
+msgstr "Noktalarda işaretler"
+
+#, fuzzy
+msgid "appearance:territory:blocks"
+msgstr "Dolu bloklar"
+
+#, fuzzy
+msgid "appearance:stone-marks"
+msgstr "Taşlardaki işaretler"
+
+#, fuzzy
+msgid "appearance:stone-marks:hint"
+msgstr "Tahmini bölge gösterilirken: noktanın ait olması beklenen oyuncunun renginde bir kare."
+
+#, fuzzy
+msgid "appearance:stone-marks:weak"
+msgstr "Ölmesi beklenen taşlar"
+
+#, fuzzy
+msgid "appearance:stone-marks:all"
+msgstr "Tüm taşlar"
+
+#, fuzzy
+msgid "appearance:stone-marks:none"
+msgstr "Yok"
+
+#, fuzzy
+msgid "appearance:board:theme"
+msgstr "Temanın resmi"
+
+#, fuzzy
+msgid "appearance:stones:theme"
+msgstr "Temanın resimleri"
+
+#, fuzzy
+msgid "theme:imported-partly"
+msgstr "{name} teması içe aktarıldı. Atlanan: {count} (KataGo günlüğüne bakın)."
+
+#, fuzzy
+msgid "engine:build:rocm"
+msgstr "AMD ROCm"
+
+#, fuzzy
+msgid "engine:build:rocm103x"
+msgstr "Radeon RX 6000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm110x"
+msgstr "Radeon RX 7000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm1151"
+msgstr "Ryzen AI Max (ROCm)"
+
+#, fuzzy
+msgid "engine:build:rocm120x"
+msgstr "Radeon RX 9000 (ROCm)"
+
+#, fuzzy
+msgid "engine:build:openvino"
+msgstr "Intel OpenVINO"
+
+#, fuzzy
+msgid "engine:build:directml"
+msgstr "DirectML"
+
+#, fuzzy
+msgid "engine:build:needs:rocm"
+msgstr "AMD ekran kartı ve AMD'den yüklenmiş ROCm 7.14. OpenCL'den çok daha hızlıdır. Her modelle ilk başlatma bir dakika sürebilir."
+
+#, fuzzy
+msgid "engine:build:needs:rocm103x"
+msgstr "Radeon RX 6000 veya başka bir RDNA 2 kartı ve güncel AMD sürücüsü. OpenCL'den çok daha hızlıdır. Her modelle ilk başlatma bir dakika sürebilir."
+
+#, fuzzy
+msgid "engine:build:needs:rocm110x"
+msgstr "Radeon RX 7000 veya başka bir RDNA 3 kartı (işlemcideki Radeon 780M gibi yerleşikler dahil) ve güncel AMD sürücüsü. OpenCL'den çok daha hızlıdır. Her modelle ilk başlatma bir dakika sürebilir."
+
+#, fuzzy
+msgid "engine:build:needs:rocm1151"
+msgstr "Ryzen AI Max işlemci ve güncel AMD sürücüsü. OpenCL'den çok daha hızlıdır. Her modelle ilk başlatma bir dakika sürebilir."
+
+#, fuzzy
+msgid "engine:build:needs:rocm120x"
+msgstr "Radeon RX 9000 veya başka bir RDNA 4 kartı ve güncel AMD sürücüsü. OpenCL'den çok daha hızlıdır. Her modelle ilk başlatma bir dakika sürebilir."
+
+#, fuzzy
+msgid "engine:build:needs:openvino"
+msgstr "Intel ekran kartı (işlemcideki yerleşikler dahil) ve Intel sürücüsü (Linux'ta OpenCL sürücüsü). KataGo'nun eğitimine katkıda bulunamaz."
+
+#, fuzzy
+msgid "engine:build:needs:directml"
+msgstr "DirectX 12 destekli her ekran kartı: kartınıza uygun sürümler ve OpenCL çalışmadığında kullanılır. KataGo'nun eğitimine katkıda bulunamaz."
+
+#, fuzzy
+msgid "engine:build:unpacking"
+msgstr "Arşiv açılıyor…"
+
+#, fuzzy
+msgid "contribute:onnx"
+msgstr "KataGo'nun OpenVINO ve DirectML sürümleri katkıda bulunamaz: motor ayarlarında başka bir KataGo sürümü seçin."
+
+#, fuzzy
+msgid "menu:share"
+msgstr "Paylaş…"
+
+#, fuzzy
+msgid "share:failed"
+msgstr "Paylaşılamadı: {error}"
+
+#, fuzzy
+msgid "import:not-shared"
+msgstr "Ne bir oyun kaydı ne de ona bir bağlantı: {contents}"
