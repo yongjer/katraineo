@@ -69,7 +69,7 @@ src-tauri/       Rust backend: runs KataGo (local process, custom command, or a 
                  config and the app's data (library.json, deck.json); downloads models; lists folders of game records and
                  scans a watched folder for new ones (watch.rs); runs KataGo's contribute command, with the
                  katagotraining.org password from the system's keychain (contribute.rs)
-  plugins/share/   the Android app's share sheet (a Tauri plugin with a Kotlin class)
+  plugins/android/ the Android app's share sheet, and room for the system bars (a Tauri plugin with a Kotlin class)
 resources/       bundled KataGo binaries (Windows, Linux; macOS is built by scripts/build-katago-macos.sh),
                  the default model and the KataGo config
 tests-ts/        unit tests (vitest), golden data generated from the Python implementation, test games
@@ -247,8 +247,12 @@ A mobile app gets no file paths:
   the desktop, and `read_document` reads it, at most 10 MB. A shared text comes as a `data:` URL, and a link as itself:
   an SGF or a link to a game opens as if it was pasted.
 - *Share…* (Android, whose webview has no share sheet) writes the game to the app's cache folder and gives it to the app
-  the user chooses, through the `FileProvider` of Tauri's project template (`src-tauri/plugins/share`).
+  the user chooses, through the `FileProvider` of Tauri's project template (`src-tauri/plugins/android`).
 - The config, the autosave and the app's data are in the app's own data folder, as on the desktop.
+
+The app's window reaches behind the status bar, the navigation bar and a notch. On iOS the page keeps clear of them with
+`env(safe-area-inset-*)` (`styles.css`). On Android `src-tauri/plugins/android` makes the webview smaller by the room
+they and the keyboard take, as older Android webviews report only a notch to the page.
 
 What the app offers to open is in the two `tauri.*.conf.json` files:
 - Android has no type for game records, so most apps say `application/octet-stream`, a file of unknown type, or
@@ -269,8 +273,8 @@ the game itself. CI keeps a screenshot and the log of each step as the `e2e-andr
 emulator of your own, `KATRAINEO_APK=path/to/app-universal-debug.apk node e2e/android.mjs` does the same; it replaces an
 installed Katraineo, with its settings. On iOS, the job only checks that the built app declares the file types.
 
-Gradle fetches its plugins from Maven Central, which sometimes answers *429 Too Many Requests*, so the job tries the
-Android build up to three times.
+Gradle fetches its plugins from Maven Central, which sometimes answers *429 Too Many Requests*. So the job starts with
+what the last build of `main` downloaded, and tries the Android build up to three times.
 
 To build locally, you need Java 17, the Android SDK and NDK (with `ANDROID_HOME` and `NDK_HOME` set) and the Rust
 targets:

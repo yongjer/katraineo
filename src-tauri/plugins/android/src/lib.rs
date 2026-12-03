@@ -1,5 +1,6 @@
-//! Shares a file with another app, through Android's share sheet (android/src/main/java/SharePlugin.kt). The webview of
-//! Android has no `navigator.share`, with which the page does this on iOS.
+//! What the Android app needs from Android itself (android/src/main/java/PlatformPlugin.kt):
+//! - the share sheet: the webview of Android has no `navigator.share`, with which the page does this on iOS;
+//! - keeping the page clear of the system bars, which it does by itself once the plugin is there.
 #![cfg(target_os = "android")]
 
 use std::path::Path;
@@ -8,7 +9,7 @@ use serde::Serialize;
 use tauri::plugin::{Builder, PluginHandle, TauriPlugin};
 use tauri::{AppHandle, Manager, Runtime};
 
-struct Share<R: Runtime>(PluginHandle<R>);
+struct Platform<R: Runtime>(PluginHandle<R>);
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -18,10 +19,10 @@ struct ShareFileArgs<'a> {
 }
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("katraineo-share")
+    Builder::new("katraineo-android")
         .setup(|app, api| {
-            let handle = api.register_android_plugin("io.github.yongjer.katraineo.share", "SharePlugin")?;
-            app.manage(Share(handle));
+            let handle = api.register_android_plugin("io.github.yongjer.katraineo.platform", "PlatformPlugin")?;
+            app.manage(Platform(handle));
             Ok(())
         })
         .build()
@@ -30,7 +31,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 /// Let the user choose an app to give a file to, which has to be in the app's cache folder (the one that the
 /// FileProvider of Tauri's Android template hands files out of).
 pub fn share_file<R: Runtime>(app: &AppHandle<R>, path: &Path, mime_type: &str) -> tauri::Result<()> {
-    let share = app.state::<Share<R>>();
-    share.0.run_mobile_plugin::<()>("shareFile", ShareFileArgs { path, mime_type })?;
+    let platform = app.state::<Platform<R>>();
+    platform.0.run_mobile_plugin::<()>("shareFile", ShareFileArgs { path, mime_type })?;
     Ok(())
 }

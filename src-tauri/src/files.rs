@@ -220,7 +220,7 @@ pub fn share_document(app: AppHandle, name: String, contents: String) -> Result<
     fs::create_dir_all(&dir).map_err(|e| format!("Could not make {}: {e}", dir.display()))?;
     let path = dir.join(name);
     fs::write(&path, contents).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
-    tauri_plugin_katraineo_share::share_file(&app, &path, "application/x-go-sgf").map_err(|e| e.to_string())
+    tauri_plugin_katraineo_android::share_file(&app, &path, "application/x-go-sgf").map_err(|e| e.to_string())
 }
 
 #[tauri::command]
