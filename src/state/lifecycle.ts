@@ -23,10 +23,14 @@ async function keepUnreadableConfig() {
   void platform.showWarning(message).catch((e) => log(`Showing a warning failed: ${e}`, "error"));
 }
 
-let initialized = false;
-export async function init() {
-  if (initialized) return;
-  initialized = true;
+let started: Promise<void> | null = null;
+
+/** Start the app, once: done when its first game is there. */
+export function init(): Promise<void> {
+  return (started ??= start());
+}
+
+async function start() {
   const saved = await platform.loadConfig().catch(() => null);
   const config = parseSavedConfig(saved);
   // the web version, opened with the address of a KataGo server to use
@@ -43,15 +47,18 @@ export async function init() {
   set({ config, ready: true, lang: config.general.lang });
   const autosave = await platform.loadAutosave?.().catch(() => null);
   const pendingPath = await platform.takePendingOpenFile?.().catch(() => null);
-  // the autosave stays as it is while recovering it is on offer
-  if (!pendingPath && autosave?.trim()) set({ recoverySgf: autosave });
+  // the autosave stays as it is while recovering it is on offer (also next to a file to open: Android starts an app it
+  // ended in the background with the file it was last given)
+  if (autosave?.trim()) set({ recoverySgf: autosave });
   await startEngine();
   newGame(undefined, { fromConfig: true });
   if (pendingPath) await openGamePath(pendingPath);
-  else if (autosave?.trim()) set({ dialog: "recovery" });
-  // which server, on the first start of the web version or of the app for phones and tablets
-  else if (remoteOnly && !config.engine.remote_url?.trim()) set({ dialog: "settings" });
-  else if (getEngine()?.state === "dead") set({ dialog: "engine" });
+  if (autosave?.trim()) set({ dialog: "recovery" });
+  else if (!pendingPath) {
+    // which server, on the first start of the web version or of the app for phones and tablets
+    if (remoteOnly && !config.engine.remote_url?.trim()) set({ dialog: "settings" });
+    else if (getEngine()?.state === "dead") set({ dialog: "engine" });
+  }
   offerEngineRecovery();
   void platform.appVersion().then((currentVersion) => setUpdate({ currentVersion }));
   if (config.general.check_for_updates) void checkForUpdates(false);

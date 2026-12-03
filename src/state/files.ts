@@ -242,7 +242,29 @@ export function loadGameFromString(contents: string, filename: string, path: str
   }
 }
 
+/**
+ * The text or link that another app shared with this one, of the URI the platform gives for it; null for a file, of
+ * which it is the path or the URI.
+ */
+function sharedText(uri: string): string | null {
+  if (/^https?:/i.test(uri)) return uri;
+  const text = /^data:text\/plain[^,]*,([^]*)$/i.exec(uri)?.[1];
+  if (text === undefined) return null;
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text; // with a % of its own
+  }
+}
+
+/** Open a game record by its path, or what another app shared with this one. */
 export async function openGamePath(path: string) {
+  const text = sharedText(path);
+  if (text !== null) {
+    if (gameRecordLink(text) || text.trimStart().startsWith("(")) await openText(text);
+    else setStatus(tf("import:not-shared", { contents: text.trim().slice(0, 50) }), "error");
+    return;
+  }
   try {
     const file = await platform.readGameFile(path);
     loadGameFromString(file.contents, file.name, file.path);
@@ -267,9 +289,9 @@ function playerName(p: Player): string | null {
   return `${t(PLAYER_AI)} (${t(setup.strategy)})${SGF_INTERNAL_COMMENTS_MARKER}`;
 }
 
-export async function saveGame(saveAs = false): Promise<boolean> {
-  const { game, config } = get();
-  if (!game) return false;
+/** The game as SGF, with its players, for a file. */
+function gameFile(game: Game): string {
+  const { config } = get();
   game.updateRootProperties({ B: playerName("B"), W: playerName("W") });
   for (const p of ["B", "W"] as Player[]) {
     const setup = config.ui.players[p];
@@ -281,9 +303,25 @@ export async function saveGame(saveAs = false): Promise<boolean> {
     B: config.trainer.eval_show_ai || config.ui.players.B.type === PLAYER_HUMAN,
     W: config.trainer.eval_show_ai || config.ui.players.W.type === PLAYER_HUMAN,
   };
+  return game.toSgf(config.trainer, showDotsFor);
+}
+
+/** Give the game to another app (a chat, a mail), as a file: a copy, so it still has to be saved. */
+export async function shareGame() {
+  const { game } = get();
+  if (!game) return;
   try {
-    const sgf = game.toSgf(config.trainer, showDotsFor);
-    const path = await platform.saveTextFile(sgf, game.generateFilename(), saveAs ? null : game.sgfFilename);
+    await platform.shareTextFile?.(gameFile(game), game.generateFilename());
+  } catch (e) {
+    setStatus(tf("share:failed", { error: String(e) }), "error");
+  }
+}
+
+export async function saveGame(saveAs = false): Promise<boolean> {
+  const { game } = get();
+  if (!game) return false;
+  try {
+    const path = await platform.saveTextFile(gameFile(game), game.generateFilename(), saveAs ? null : game.sgfFilename);
     if (path) {
       game.sgfFilename = platform.isDesktop ? path : null;
       if (platform.isDesktop) recordRecentFile(path);
@@ -324,12 +362,14 @@ export async function pasteSgf() {
     setStatus(t("clipboard empty"), "info");
     return;
   }
+  await openText(text);
+}
+
+/** Open an SGF, or the game record behind a link. */
+async function openText(text: string) {
   const link = gameRecordLink(text);
-  if (link) {
-    await importFromLink(text, link);
-    return;
-  }
-  importSgf(text, null);
+  if (link) await importFromLink(text, link);
+  else importSgf(text, null);
 }
 
 /** Download and open the game record behind a link: an SGF file, or a game or review on OGS. */

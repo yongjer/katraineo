@@ -96,7 +96,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
   left; see *Translations* in [DEVELOPMENT.md](DEVELOPMENT.md)).
 * **Python:** you cannot install it with pip or pipx, or import it as a Python package.
 * **The phone and tablet app:** it is not in the app stores: each release has an Android APK, but on iOS only a build for
-  Xcode's simulator, as the app is not signed by Apple. It cannot open a game record shared from another app, and on Android, saving goes through the save dialog rather than the share sheet.
+  Xcode's simulator, as the app is not signed by Apple.
 
 **Moving from KaTrain:**
 - KaTrain's SGF files open as they are, including the analysis KaTrain saves in them (`KT`).
@@ -184,7 +184,8 @@ Why an agent gets further here than in KaTrain's codebase:
 * Run the frontend and Rust checks above.
 * CI also does more:
   * builds the installers on Windows, macOS and Linux;
-  * runs `e2e/smoke.mjs` against the Windows and Linux builds.
+  * runs `e2e/smoke.mjs` against the Windows and Linux builds;
+  * builds the Android and iOS apps, and runs `e2e/android.mjs` on an Android emulator.
 * **macOS:** there is no WebDriver for WKWebView, so no end-to-end test covers macOS. Describe how you tested a
   macOS-only change.
 * **UI flows:** if a change alters a flow that `e2e/smoke.mjs` uses (playing a move, pasting a game, closing a tab, the
@@ -249,7 +250,10 @@ installs verified updates from the menu (*Check for Updates*). Development test 
     iPad needs an app signed by Apple, which there is not yet; with Xcode you can run it on your own device (see
     [DEVELOPMENT.md](DEVELOPMENT.md)).
   * *Open* uses the system's file picker. *Save* uses the share sheet on iOS (AirDrop, Messages, *Save to Files*) and
-    the save dialog on Android (a folder on the device, Google Drive, …).
+    the save dialog on Android (a folder on the device, Google Drive, …), where *Share…* gives the game to another app.
+  * A game record in another app (a file manager, a mail, a chat) opens in Katraineo with that app's *Open with* or
+    *Share*. On Android, so does a shared link to a game on OGS or to an SGF file, or a text with an SGF. Android does not
+    know game records, so it also offers Katraineo for other files of unknown type.
 
 ## <a name="kata"></a> Configuring KataGo
 

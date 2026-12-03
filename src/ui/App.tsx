@@ -64,7 +64,8 @@ export function App() {
     const stopDrop = platform.onFileDrop((f) => {
       if (/\.(sgf|gib|ngf)$/i.test(f.name)) requestFileDrop(f);
     });
-    const stopOpen = platform.onOpenGameFile((path) => requestOpenGamePath(path));
+    // (not before the app has started, which ends with a new game)
+    const stopOpen = platform.onOpenGameFile((path) => void init().then(() => requestOpenGamePath(path)));
     const stopClose = platform.onCloseRequested(() => requestWindowClose());
     return () => {
       window.removeEventListener("keydown", onKeyDown);

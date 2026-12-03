@@ -2610,3 +2610,14 @@ msgstr "正在解壓縮…"
 
 msgid "contribute:onnx"
 msgstr "KataGo 的 OpenVINO 與 DirectML 版本無法貢獻訓練：請在引擎設定中選擇其他 KataGo 版本。"
+
+#. sharing the game with another app (Android)
+msgid "menu:share"
+msgstr "分享…"
+
+msgid "share:failed"
+msgstr "分享失敗：{error}"
+
+#. a text from another app
+msgid "import:not-shared"
+msgstr "不是棋譜，也沒有棋譜的連結：{contents}"

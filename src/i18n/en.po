@@ -2679,3 +2679,14 @@ msgstr "Unpacking…"
 
 msgid "contribute:onnx"
 msgstr "KataGo's OpenVINO and DirectML builds cannot contribute: choose another KataGo build in the engine settings."
+
+#. sharing the game with another app (Android)
+msgid "menu:share"
+msgstr "Share…"
+
+msgid "share:failed"
+msgstr "Sharing failed: {error}"
+
+#. a text from another app
+msgid "import:not-shared"
+msgstr "Not a game record, or a link to one: {contents}"

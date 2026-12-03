@@ -66,6 +66,7 @@ export {
   requestWindowClose,
   resolveUnsaved,
   saveGame,
+  shareGame,
 } from "./files";
 export {
   SETUP_TOOLS,

@@ -19,7 +19,6 @@ impl PendingOpenFile {
         Self(Mutex::new(initial))
     }
 
-    #[cfg(desktop)]
     pub fn set(&self, path: String) {
         if let Ok(mut guard) = self.0.lock() {
             *guard = Some(path);
@@ -145,6 +144,83 @@ pub fn write_document(app: AppHandle, uri: String, contents: String) -> Result<(
     options.write(true).create(true).truncate(true);
     let mut file = app.fs().open(path, options).map_err(|e| format!("Could not open {uri}: {e}"))?;
     file.write_all(contents.as_bytes()).and_then(|_| file.sync_all()).map_err(|e| format!("Could not write {uri}: {e}"))
+}
+
+/// What to open of what another app opened or shared with this one: a file, or else a text (which Tauri gives as a
+/// data: URL) or a link.
+#[cfg(any(mobile, test))]
+pub fn shared_item(urls: &[tauri::Url]) -> Option<String> {
+    let of = |schemes: &[&str]| urls.iter().find(|url| schemes.contains(&url.scheme())).map(|url| url.to_string());
+    of(&["content", "file"]).or_else(|| of(&["data", "http", "https"]))
+}
+
+/// The file name at the end of a URI.
+#[cfg(any(mobile, test))]
+fn uri_file_name(uri: &str) -> String {
+    let path = uri.split(['?', '#']).next().unwrap_or_default();
+    percent_decode(path.rsplit('/').next().unwrap_or_default())
+}
+
+/// A game record that another app opened or shared with this one.
+#[cfg(mobile)]
+#[derive(serde::Serialize)]
+pub struct Document {
+    name: String,
+    contents: String,
+}
+
+/// Read a game record that another app opened or shared with this one: a content:// URI on Android, a file URL on iOS.
+#[cfg(mobile)]
+#[tauri::command(async)]
+pub fn read_document(app: AppHandle, uri: String) -> Result<Document, String> {
+    use std::io::Read;
+    use tauri_plugin_fs::{FilePath, FsExt, OpenOptions};
+    let path = match uri.parse::<FilePath>() {
+        Ok(path) => path,
+        Err(never) => match never {},
+    };
+    let mut options = OpenOptions::new();
+    options.read(true);
+    let file = app.fs().open(path, options).map_err(|e| format!("Could not open {uri}: {e}"))?;
+    let mut bytes = Vec::new();
+    // (any file can be shared, as most apps do not know what a game record is)
+    file.take(MAX_GAME_RECORD as u64 + 1).read_to_end(&mut bytes).map_err(|e| format!("Could not read {uri}: {e}"))?;
+    // on Android, the app the file is from knows its name
+    let name = app.path().file_name(&uri).filter(|name| cfg!(target_os = "android") && !name.is_empty());
+    let name = name.unwrap_or_else(|| uri_file_name(&uri));
+    #[cfg(target_os = "ios")]
+    discard_inbox_copy(&app, &uri);
+    if bytes.len() > MAX_GAME_RECORD {
+        return Err(format!("{name} is too large to be a game record"));
+    }
+    Ok(Document { contents: decode_game_bytes(&bytes, &name), name })
+}
+
+/// iOS gives the app a copy of a file from another app, in a folder of the app's whose name ends in "Inbox", where it
+/// stays until the app removes it.
+#[cfg(target_os = "ios")]
+fn discard_inbox_copy(app: &AppHandle, uri: &str) {
+    use tauri_plugin_fs::FsExt;
+    let Some(path) = uri.parse::<tauri::Url>().ok().and_then(|url| url.to_file_path().ok()) else { return };
+    let _ = app.fs().stop_accessing_security_scoped_resource(path.clone());
+    let folder = path.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned());
+    if folder.is_some_and(|name| name.ends_with("Inbox")) {
+        let _ = fs::remove_file(path);
+    }
+}
+
+/// Show Android's share sheet for a game record, as a file named `name`.
+#[cfg(target_os = "android")]
+#[tauri::command(async)]
+pub fn share_document(app: AppHandle, name: String, contents: String) -> Result<(), String> {
+    let name = Path::new(&name).file_name().ok_or("no file name")?;
+    let dir = app.path().app_cache_dir().map_err(|e| e.to_string())?.join("shared");
+    // what was shared before
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).map_err(|e| format!("Could not make {}: {e}", dir.display()))?;
+    let path = dir.join(name);
+    fs::write(&path, contents).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
+    tauri_plugin_katraineo_share::share_file(&app, &path, "application/x-go-sgf").map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -514,6 +590,25 @@ mod tests {
         assert_eq!(decode_game_bytes(&gbk, "a.sgf"), "(;CA[GB2312]PB[李昌镐])");
         let (sjis, _, _) = encoding_rs::SHIFT_JIS.encode("(;PB[井山裕太]PW[張栩];B[pd];W[dp];B[pp];W[dd])");
         assert!(decode_game_bytes(&sjis, "a.sgf").contains("井山裕太"));
+    }
+
+    #[test]
+    fn opens_the_file_of_what_another_app_shares() {
+        let item = |urls: &[&str]| shared_item(&urls.iter().map(|url| url.parse().unwrap()).collect::<Vec<_>>());
+        let file = "content://com.android.providers.downloads.documents/document/msf%3A12";
+        assert_eq!(item(&["data:text/plain,hello", file]).as_deref(), Some(file));
+        assert_eq!(item(&["file:///var/x/Inbox/a%20b.sgf"]).as_deref(), Some("file:///var/x/Inbox/a%20b.sgf"));
+        assert_eq!(item(&["https://online-go.com/game/1"]).as_deref(), Some("https://online-go.com/game/1"));
+        assert_eq!(item(&["data:text/plain,(;B[aa])"]).as_deref(), Some("data:text/plain,(;B[aa])"));
+        assert_eq!(item(&["geo:1,2"]), None);
+        assert_eq!(item(&[]), None);
+    }
+
+    #[test]
+    fn names_a_file_by_the_end_of_its_uri() {
+        assert_eq!(uri_file_name("file:///var/x/Inbox/%E6%9D%8E%20vs%20x.sgf"), "李 vs x.sgf");
+        assert_eq!(uri_file_name("content://files/a.gib?version=2#x"), "a.gib");
+        assert_eq!(uri_file_name(""), "");
     }
 
     #[test]

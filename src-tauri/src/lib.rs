@@ -15,14 +15,13 @@ mod updates;
 #[cfg(desktop)]
 mod watch;
 
-use tauri::RunEvent;
-#[cfg(desktop)]
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, RunEvent};
 
-/// Store a game record path passed from the OS (double-click, CLI arg, or second instance) and notify the UI.
-#[cfg(desktop)]
+/// Store a game record passed from the OS and notify the UI: its path (a double-click, a command line argument, or a
+/// second instance), or on phones and tablets the URI of what another app opened or shared with this one.
 fn queue_open_file(app: &AppHandle, path: String) {
     app.state::<files::PendingOpenFile>().set(path.clone());
+    #[cfg(desktop)]
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
         let _ = window.set_focus();
@@ -62,6 +61,10 @@ pub fn run() {
     {
         builder = builder.plugin(tauri_plugin_fs::init());
     }
+    #[cfg(target_os = "android")]
+    {
+        builder = builder.plugin(tauri_plugin_katraineo_share::init());
+    }
 
     let app = builder
         .invoke_handler(tauri::generate_handler![
@@ -85,6 +88,10 @@ pub fn run() {
             files::decode_game_data,
             #[cfg(mobile)]
             files::write_document,
+            #[cfg(mobile)]
+            files::read_document,
+            #[cfg(target_os = "android")]
+            files::share_document,
             #[cfg(desktop)]
             contribute::contribute_start,
             #[cfg(desktop)]
@@ -139,6 +146,12 @@ pub fn run() {
                         break;
                     }
                 }
+            }
+        }
+        #[cfg(mobile)]
+        RunEvent::Opened { urls } => {
+            if let Some(uri) = files::shared_item(&urls) {
+                queue_open_file(handle, uri);
             }
         }
         _ => {}
