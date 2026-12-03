@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
-use crate::{appimage, engine};
+use crate::{appimage, engine, models};
 
 /// The keychain entries of the passwords: one for each katagotraining.org username.
 const KEYCHAIN_SERVICE: &str = "Katraineo (katagotraining.org)";
@@ -206,6 +206,9 @@ pub async fn contribute_start(app: AppHandle, settings: ContributeLaunch) -> Res
         }
     };
     let exe = engine::katago_exe(&app, &settings.katago)?;
+    if models::onnx_provider(&exe).is_some() {
+        return Err("KataGo's ONNX builds (OpenVINO, DirectML) cannot contribute".into());
+    }
     let home = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let dir = home.join("katago-contribute");
     fs::create_dir_all(&dir).map_err(|e| format!("Could not make {}: {e}", dir.display()))?;

@@ -2314,7 +2314,7 @@ msgid "engine:problem:library"
 msgstr "KataGo could not load a library it needs. On Windows, install the latest Microsoft Visual C++ Redistributable. On Linux, install KataGo from your distribution, or use its CPU build. On macOS, install it with Homebrew (brew install katago) and choose it in the engine settings."
 
 msgid "engine:problem:gpu"
-msgstr "KataGo could not use the graphics card (OpenCL, CUDA or Metal). Update the graphics driver, or use KataGo's CPU build, which needs no graphics card but is slower."
+msgstr "KataGo could not use the graphics card. Update the graphics driver, check what the KataGo build in the engine settings needs, or use KataGo's CPU build, which needs no graphics card but is slower."
 
 msgid "engine:problem:crashed"
 msgstr "KataGo stopped unexpectedly. What it printed last is below, and the KataGo log has all of it. Try again, or change the engine settings: a model too large for this computer, or too many threads, can make it stop."
@@ -2433,7 +2433,7 @@ msgstr "The KataGo at the path below."
 
 #. what each build needs
 msgid "engine:build:needs:bundled"
-msgstr "Any graphics card with OpenCL drivers. On an NVIDIA card, CUDA or TensorRT is faster."
+msgstr "Any graphics card with OpenCL drivers. On an NVIDIA card, CUDA or TensorRT is faster, on an AMD card ROCm, and on an Intel card OpenVINO."
 
 msgid "engine:build:needs:cuda"
 msgstr "An NVIDIA graphics card, with CUDA 12.8 and cuDNN 9.8 or later installed from NVIDIA. Usually the fastest."
@@ -2629,3 +2629,53 @@ msgstr "The theme's pictures"
 
 msgid "theme:imported-partly"
 msgstr "Imported the theme {name}. Left out: {count} (see KataGo log)."
+
+#. the builds for AMD cards, then for Intel and other cards
+msgid "engine:build:rocm"
+msgstr "AMD ROCm"
+
+msgid "engine:build:rocm103x"
+msgstr "Radeon RX 6000 (ROCm)"
+
+msgid "engine:build:rocm110x"
+msgstr "Radeon RX 7000 (ROCm)"
+
+msgid "engine:build:rocm1151"
+msgstr "Ryzen AI Max (ROCm)"
+
+msgid "engine:build:rocm120x"
+msgstr "Radeon RX 9000 (ROCm)"
+
+msgid "engine:build:openvino"
+msgstr "Intel OpenVINO"
+
+msgid "engine:build:directml"
+msgstr "DirectML"
+
+msgid "engine:build:needs:rocm"
+msgstr "An AMD graphics card, with ROCm 7.14 installed from AMD. Much faster than OpenCL. The first start with a model can take a minute."
+
+msgid "engine:build:needs:rocm103x"
+msgstr "A Radeon RX 6000 or another RDNA 2 card, with a recent AMD driver. Much faster than OpenCL. The first start with a model can take a minute."
+
+msgid "engine:build:needs:rocm110x"
+msgstr "A Radeon RX 7000 or another RDNA 3 card, also in a processor (Radeon 780M), with a recent AMD driver. Much faster than OpenCL. The first start with a model can take a minute."
+
+msgid "engine:build:needs:rocm1151"
+msgstr "A Ryzen AI Max processor, with a recent AMD driver. Much faster than OpenCL. The first start with a model can take a minute."
+
+msgid "engine:build:needs:rocm120x"
+msgstr "A Radeon RX 9000 or another RDNA 4 card, with a recent AMD driver. Much faster than OpenCL. The first start with a model can take a minute."
+
+msgid "engine:build:needs:openvino"
+msgstr "An Intel graphics card, also in a processor, with Intel's driver (on Linux, its OpenCL driver). It cannot contribute to KataGo's training."
+
+msgid "engine:build:needs:directml"
+msgstr "Any graphics card with DirectX 12: for when the builds for your card and OpenCL do not work. It cannot contribute to KataGo's training."
+
+#. after the download of a KataGo build
+msgid "engine:build:unpacking"
+msgstr "Unpacking…"
+
+msgid "contribute:onnx"
+msgstr "KataGo's OpenVINO and DirectML builds cannot contribute: choose another KataGo build in the engine settings."

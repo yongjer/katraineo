@@ -40,7 +40,8 @@ const LIBRARY =
  * STATUS_INVALID_IMAGE_FORMAT (a DLL for another architecture) and STATUS_ENTRYPOINT_NOT_FOUND, signed and not.
  */
 const LIBRARY_CODES = new Set([127, -1073741515, 3221225781, -1073741701, 3221225595, -1073741511, 3221225785]);
-const GPU = /OpenCL|clGetPlatformIDs|\bCL_[A-Z_]{3,}|CUDA|cuDNN|TensorRT|MTLDevice|Metal device|no (GPU|devices)/i;
+const GPU =
+  /OpenCL|clGetPlatformIDs|\bCL_[A-Z_]{3,}|CUDA|cuDNN|TensorRT|ROCm|MIOpen|\bHIP\b|ONNX|OpenVINO|DirectML|MTLDevice|Metal device|no (GPU|devices)/i;
 
 export function classifyEngineProblem(f: EngineFailure, remoteEngineOnly: boolean): EngineProblem {
   if (f.remote) return f.remoteUrl.trim() ? "remote" : "no-server";

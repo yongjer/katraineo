@@ -9,6 +9,7 @@ If you find your problem is not in here, you can ask on the [Computer Go Communi
 
 * [General](#General)
     * [GPU vs CPU](#CPU)
+    * [AMD and Intel graphics cards](#AMD)
     * [KataGo model versions](#Models)
 * [macOS specific help](#Mac)
 * [Windows specific help](#Windows)
@@ -31,6 +32,21 @@ path to it.
 
 With an NVIDIA card, the *NVIDIA CUDA* and *NVIDIA TensorRT* builds there are faster than the bundled OpenCL one, once
 NVIDIA's CUDA and cuDNN (or TensorRT) are installed in the versions the setting names.
+
+### <a name="AMD"></a> AMD and Intel graphics cards
+
+The ROCm builds under *KataGo build* are much faster on an AMD card than the bundled OpenCL one:
+
+* On Windows, choose the one for your graphics card (Radeon RX 6000, 7000 or 9000, or Ryzen AI Max). It has AMD's
+  libraries in it, so it only needs a recent graphics driver. A message like "no ROCm-capable device is detected" most
+  likely means that it is the build for another family of cards.
+* On Linux, install ROCm 7.14 from AMD first.
+* The first start with a model can take a minute, in which KataGo looks for the fastest way to run it on your card.
+
+*Intel OpenVINO* is for Intel's graphics cards, also those in its processors, and *DirectML* (Windows) for any card with
+DirectX 12 for which nothing else works. Both are KataGo's ONNX build, which needs the setting `onnxProvider`: Katraineo
+gives it to KataGo unless your KataGo config file has one. To use the NPU of an Intel processor, add
+`onnxOpenVINODeviceType = NPU` to the config file. These builds cannot contribute to KataGo's training.
 
 Keep in mind that a CPU based engine can be significantly slower, and you may want to set your maximum number of
 visits to a lower number to compensate for this.

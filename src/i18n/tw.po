@@ -2245,7 +2245,7 @@ msgid "engine:problem:library"
 msgstr "KataGo 無法載入它需要的函式庫。Windows 請安裝最新版的 Microsoft Visual C++ 可轉散發套件；Linux 請從發行版安裝 KataGo，或改用 CPU 版；macOS 請用 Homebrew 安裝（brew install katago），再到引擎設定中選擇它。"
 
 msgid "engine:problem:gpu"
-msgstr "KataGo 無法使用顯示卡（OpenCL、CUDA 或 Metal）。請更新顯示卡驅動程式，或改用不需要顯示卡、但比較慢的 KataGo CPU 版。"
+msgstr "KataGo 無法使用顯示卡。請更新顯示卡驅動程式、確認引擎設定中所選 KataGo 版本的需求，或改用不需要顯示卡、但比較慢的 KataGo CPU 版。"
 
 msgid "engine:problem:crashed"
 msgstr "KataGo 意外停止了。下面是它最後的輸出，完整內容在 KataGo 紀錄裡。請重試，或修改引擎設定：模型對這台電腦太大、或執行緒太多，都可能讓它停止。"
@@ -2364,7 +2364,7 @@ msgstr "使用下方路徑的 KataGo。"
 
 #. what each build needs
 msgid "engine:build:needs:bundled"
-msgstr "任何有 OpenCL 驅動程式的顯示卡。NVIDIA 顯示卡改用 CUDA 或 TensorRT 會更快。"
+msgstr "任何有 OpenCL 驅動程式的顯示卡。NVIDIA 顯示卡改用 CUDA 或 TensorRT、AMD 顯示卡改用 ROCm、Intel 顯示卡改用 OpenVINO 會更快。"
 
 msgid "engine:build:needs:cuda"
 msgstr "NVIDIA 顯示卡，並從 NVIDIA 安裝 CUDA 12.8 與 cuDNN 9.8 以上版本。通常最快。"
@@ -2560,3 +2560,53 @@ msgstr "主題的圖片"
 
 msgid "theme:imported-partly"
 msgstr "已匯入主題 {name}。略過 {count} 項（見 KataGo 紀錄）。"
+
+#. the builds for AMD cards, then for Intel and other cards
+msgid "engine:build:rocm"
+msgstr "AMD ROCm"
+
+msgid "engine:build:rocm103x"
+msgstr "Radeon RX 6000（ROCm）"
+
+msgid "engine:build:rocm110x"
+msgstr "Radeon RX 7000（ROCm）"
+
+msgid "engine:build:rocm1151"
+msgstr "Ryzen AI Max（ROCm）"
+
+msgid "engine:build:rocm120x"
+msgstr "Radeon RX 9000（ROCm）"
+
+msgid "engine:build:openvino"
+msgstr "Intel OpenVINO"
+
+msgid "engine:build:directml"
+msgstr "DirectML"
+
+msgid "engine:build:needs:rocm"
+msgstr "AMD 顯示卡，並從 AMD 安裝 ROCm 7.14。比 OpenCL 快很多。第一次用某個模型啟動時，可能要等一分鐘。"
+
+msgid "engine:build:needs:rocm103x"
+msgstr "Radeon RX 6000 或其他 RDNA 2 顯示卡，並安裝較新的 AMD 驅動程式。比 OpenCL 快很多。第一次用某個模型啟動時，可能要等一分鐘。"
+
+msgid "engine:build:needs:rocm110x"
+msgstr "Radeon RX 7000 或其他 RDNA 3 顯示卡（含處理器內建的，如 Radeon 780M），並安裝較新的 AMD 驅動程式。比 OpenCL 快很多。第一次用某個模型啟動時，可能要等一分鐘。"
+
+msgid "engine:build:needs:rocm1151"
+msgstr "Ryzen AI Max 處理器，並安裝較新的 AMD 驅動程式。比 OpenCL 快很多。第一次用某個模型啟動時，可能要等一分鐘。"
+
+msgid "engine:build:needs:rocm120x"
+msgstr "Radeon RX 9000 或其他 RDNA 4 顯示卡，並安裝較新的 AMD 驅動程式。比 OpenCL 快很多。第一次用某個模型啟動時，可能要等一分鐘。"
+
+msgid "engine:build:needs:openvino"
+msgstr "Intel 顯示卡（含處理器內建的），並安裝 Intel 驅動程式（Linux 上為其 OpenCL 驅動程式）。無法用於貢獻 KataGo 訓練。"
+
+msgid "engine:build:needs:directml"
+msgstr "任何支援 DirectX 12 的顯示卡：用於顯示卡專用版本與 OpenCL 都無法使用時。無法用於貢獻 KataGo 訓練。"
+
+#. after the download of a KataGo build
+msgid "engine:build:unpacking"
+msgstr "正在解壓縮…"
+
+msgid "contribute:onnx"
+msgstr "KataGo 的 OpenVINO 與 DirectML 版本無法貢獻訓練：請在引擎設定中選擇其他 KataGo 版本。"

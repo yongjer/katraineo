@@ -8,6 +8,7 @@ import { MODE_ANALYZE, PLAYER_HUMAN } from "../core/constants";
 import { ContributeGames, parseContributeLine, type ContributeGame } from "../core/contribute";
 import { Game } from "../core/game";
 import { t, tf } from "../core/i18n";
+import { canContributeWith } from "../core/katagoBuilds";
 import { get, log, refresh, set, setStatus, type ContributeStatus } from "./appState";
 import { getEngine, host, restartEngine } from "./engineState";
 import { platform, type ContributeHandlers } from "./platform";
@@ -65,6 +66,10 @@ export async function startContributing(password: string | null, remember: boole
   const username = settings.username.trim();
   if (!username) {
     setStatus(t("contribute:no-username"), "error");
+    return false;
+  }
+  if (!canContributeWith(engine.katago)) {
+    setStatus(t("contribute:onnx"), "error");
     return false;
   }
   if (password && remember) {
