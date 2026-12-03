@@ -37,6 +37,9 @@ export interface TimerSettings {
 export const UI_THEMES = ["dark", "light", "system"] as const;
 export const BOARD_STYLES = ["classic", "wood", "light", "gray"] as const;
 export const STONE_STYLES = ["classic", "slate-shell", "flat"] as const;
+/** How the expected territory is drawn, and which stones are marked with whose they are (src/ui/territory.ts). */
+export const TERRITORY_STYLES = ["blended", "shaded", "marks", "blocks"] as const;
+export const STONE_MARKS = ["weak", "all", "none"] as const;
 
 export interface AppearanceSettings {
   /**
@@ -46,6 +49,8 @@ export interface AppearanceSettings {
   theme: (typeof UI_THEMES)[number] | `custom:${string}`;
   board: (typeof BOARD_STYLES)[number];
   stones: (typeof STONE_STYLES)[number];
+  territory: (typeof TERRITORY_STYLES)[number];
+  stoneMarks: (typeof STONE_MARKS)[number];
 }
 
 export interface AppConfig {
@@ -129,7 +134,13 @@ export function defaultConfig(): AppConfig {
         B: { type: "player:human", strategy: "ai:p:rank", subtype: "game:normal" },
         W: { type: "player:ai", strategy: "ai:p:rank", subtype: "game:normal" },
       },
-      appearance: { theme: "dark", board: "classic", stones: "classic" },
+      appearance: {
+        theme: "dark",
+        board: "classic",
+        stones: "classic",
+        territory: "blended",
+        stoneMarks: "weak",
+      },
       human_rank: "5k",
     },
     contribute: { username: "", maxgames: 6, movespeed: 2, ownership: false, savesgf: false, savepath: "" },

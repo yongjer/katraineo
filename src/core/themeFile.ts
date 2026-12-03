@@ -42,9 +42,12 @@ export interface ThemeFile {
   name: string;
   /** the built-in theme whose colors it starts from */
   base: ThemeBase;
-  /** a board and a stone style it chooses, when it does */
+  /** a board and a stone style it chooses, when it does, */
   board?: string;
   stones?: string;
+  /** and how the territory is drawn, and which stones are marked */
+  territory?: string;
+  stoneMarks?: string;
   /** color token (without "--") → CSS color */
   colors: Record<string, string>;
   /** the evaluation colors, the worst class first */
@@ -68,18 +71,18 @@ export function isThemeColor(value: unknown): value is string {
   return typeof value === "string" && (HEX.test(value.trim()) || FUNCTION.test(value.trim()));
 }
 
-const KNOWN_KEYS = new Set(["name", "base", "board", "stones", "colors", "eval", "description", "author"]);
+/** What a theme can choose among the app's own styles. */
+export const STYLE_KEYS = ["board", "stones", "territory", "stoneMarks"] as const;
+export type ThemeStyles = Record<(typeof STYLE_KEYS)[number], readonly string[]>;
+
+const KNOWN_KEYS = new Set(["name", "base", ...STYLE_KEYS, "colors", "eval", "description", "author"]);
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
- * Read a theme file. `fallbackName` names a theme without a name (its file name); `styles` are the board and stone
- * styles there are. Throws when the text is no theme at all: not JSON, or not a JSON object.
+ * Read a theme file. `fallbackName` names a theme without a name (its file name); `styles` are the styles there
+ * are. Throws when the text is no theme at all: not JSON, or not a JSON object.
  */
-export function parseThemeFile(
-  text: string,
-  fallbackName: string,
-  styles: { board: readonly string[]; stones: readonly string[] },
-): ParsedTheme {
+export function parseThemeFile(text: string, fallbackName: string, styles: ThemeStyles): ParsedTheme {
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -100,7 +103,7 @@ export function parseThemeFile(
   }
 
   const theme: ThemeFile = { name, base, colors: {} };
-  for (const key of ["board", "stones"] as const) {
+  for (const key of STYLE_KEYS) {
     const value = json[key];
     if (value === undefined) continue;
     if (typeof value === "string" && styles[key].includes(value)) theme[key] = value;

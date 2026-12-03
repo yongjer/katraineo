@@ -16,8 +16,19 @@ import {
 } from "../../state/store";
 import { LANGUAGES } from "../i18nLoader";
 import { ModelPicker } from "../ModelPicker";
-import { BOARD_STYLES, EVAL_COLORS, IS_MAC, STONE_STYLES, UI_THEMES, appearanceOf, evalPalette } from "../theme";
+import {
+  BOARD_STYLES,
+  EVAL_COLORS,
+  IS_MAC,
+  STONE_MARKS,
+  STONE_STYLES,
+  TERRITORY_STYLES,
+  UI_THEMES,
+  appearanceOf,
+  evalPalette,
+} from "../theme";
 import { Field, Modal, NumberInput } from "./common";
+import { STYLE_KEYS } from "../../core/themeFile";
 import { customTheme, importTheme, loadThemes, removeTheme } from "../../state/themes";
 import { CpuFallback } from "./CpuFallback";
 import { KatagoBuildField } from "./KatagoBuilds";
@@ -211,6 +222,34 @@ export function SettingsDialog() {
           {STONE_STYLES.map((v) => (
             <option key={v} value={v}>
               {t(`appearance:stones:${v}`)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label={t("appearance:territory")}>
+        <select
+          value={appearance.territory}
+          onChange={(ev) =>
+            edit((c) => void (c.ui.appearance.territory = ev.target.value as typeof appearance.territory))
+          }
+        >
+          {TERRITORY_STYLES.map((v) => (
+            <option key={v} value={v}>
+              {t(`appearance:territory:${v}`)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label={t("appearance:stone-marks")} hint={t("appearance:stone-marks:hint")}>
+        <select
+          value={appearance.stoneMarks}
+          onChange={(ev) =>
+            edit((c) => void (c.ui.appearance.stoneMarks = ev.target.value as typeof appearance.stoneMarks))
+          }
+        >
+          {STONE_MARKS.map((v) => (
+            <option key={v} value={v}>
+              {t(`appearance:stone-marks:${v}`)}
             </option>
           ))}
         </select>
@@ -505,8 +544,7 @@ function ThemeField({ theme, edit }: { theme: string; edit: (f: (c: AppConfig) =
     edit((c) => {
       c.ui.appearance.theme = value as AppConfig["ui"]["appearance"]["theme"];
       const custom = customTheme(value); // the themes as they are now, an imported one included
-      if (custom?.board) c.ui.appearance.board = custom.board as AppConfig["ui"]["appearance"]["board"];
-      if (custom?.stones) c.ui.appearance.stones = custom.stones as AppConfig["ui"]["appearance"]["stones"];
+      for (const key of STYLE_KEYS) if (custom?.[key]) Object.assign(c.ui.appearance, { [key]: custom[key] });
     });
   const missing = theme.startsWith("custom:") && !chosen;
   return (

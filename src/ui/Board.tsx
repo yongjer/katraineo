@@ -28,10 +28,13 @@ const reducedMotion = () =>
   typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 import { useShortcutLabels } from "./shortcuts";
 import type { AnalysisToggles, AppearanceSettings } from "../state/config";
+import { stoneOwnership, territorySquares } from "./territory";
 import { THEME, appearanceOf, evalColor, evalPalette } from "./theme";
 import { woodTexture } from "./woodTexture";
 
-const STONE_R = 0.48;
+const STONE_R = THEME.stoneRadius;
+/** A stone of which nobody knows yet whose it will be. */
+const UNKNOWN = { opacity: 1, mark: null };
 const NO_TOGGLES: AnalysisToggles = {
   show_children: false,
   eval: false,
@@ -79,7 +82,12 @@ export function Board() {
   const rotation = useStore((s) => s.rotation);
   const [sizeX, sizeY] = game?.boardSize ?? [19, 19];
   const view = useMemo(() => boardView([sizeX, sizeY], rotation), [sizeX, sizeY, rotation]);
-  const { board: boardStyle, stones: stoneStyle } = appearanceOf(useStore((s) => s.config.ui.appearance));
+  const {
+    board: boardStyle,
+    stones: stoneStyle,
+    territory,
+    stoneMarks,
+  } = appearanceOf(useStore((s) => s.config.ui.appearance));
   const shell = stoneStyle === "slate-shell";
   const [box, setBox] = useState<[number, number, number, number] | null>(null);
   const justSelected = useRef(false); // the click that ends a region selection must not play a stone
@@ -116,58 +124,40 @@ export function Board() {
     let ownershipGrid: number[][] | null = null;
     const undone = cn.children.at(-1);
     if (toggles.ownership && ownership) {
-      const cells: ReactNode[] = [];
+      let grid: number[][];
+      let lossColor: string | null = null;
       if (teachingStatus && undone?.autoUndo && undone.ownership && undone.move) {
         // teaching undo: show where the undone move lost territory
         const sign = undone.move.player === "B" ? -1 : 1;
-        const loss = varToGrid(
+        grid = varToGrid(
           undone.ownership.map((o, i) => Math.max(0, sign * (o - ownership[i]))),
           [sx, sy],
         );
-        const lossColor = evalPalette(theme)[1];
-        for (let y = 0; y < sy; y++) {
-          for (let x = 0; x < sx; x++) {
-            const alpha = Math.min(1, loss[y][x]) ** (1 / THEME.ownershipGamma) * THEME.hintsAlpha;
-            if (alpha < 0.02) continue;
-            const [cx, cy] = at([x, y]);
-            cells.push(
-              <rect
-                key={`l${x},${y}`}
-                x={cx - 0.5}
-                y={cy - 0.5}
-                width={1}
-                height={1}
-                fill={lossColor}
-                opacity={alpha}
-              />,
-            );
-          }
-        }
-      } else {
-        ownershipGrid = varToGrid(ownership, [sx, sy]);
-        for (let y = 0; y < sy; y++) {
-          for (let x = 0; x < sx; x++) {
-            const o = ownershipGrid[y][x];
-            const alpha = Math.min(1, Math.abs(o)) ** (1 / THEME.ownershipGamma);
-            if (alpha < 0.02) continue;
-            const [cx, cy] = at([x, y]);
-            cells.push(
-              <rect
-                key={`o${x},${y}`}
-                x={cx - 0.5}
-                y={cy - 0.5}
-                width={1}
-                height={1}
-                fill={THEME.ownership[o > 0 ? "B" : "W"]}
-                opacity={alpha}
-              />,
-            );
-          }
-        }
-      }
+        lossColor = evalPalette(theme)[1];
+      } else grid = ownershipGrid = varToGrid(ownership, [sx, sy]);
+      const squares = territorySquares(grid, territory).map(({ x, y, owner, size, opacity }) => {
+        const [cx, cy] = at([x, y]);
+        const key = `o${x},${y}`;
+        const square = { x: cx - size / 2, y: cy - size / 2, width: size, height: size };
+        if (territory === "marks" && !lossColor) return <rect key={key} {...square} className={`mark mark-${owner}`} />;
+        return (
+          <rect
+            key={key}
+            {...square}
+            fill={lossColor ?? THEME.ownership[owner]}
+            opacity={lossColor && territory !== "marks" ? opacity * THEME.hintsAlpha : opacity}
+          />
+        );
+      });
       layers.push(
         <g key="ownership" clipPath="url(#board-clip)">
-          <g filter="url(#territory-blur)">{cells}</g>
+          {/* squares side by side have no seams between them without antialiasing */}
+          <g
+            filter={territory === "blended" ? "url(#territory-blur)" : undefined}
+            shapeRendering={territory === "shaded" || territory === "blocks" ? "crispEdges" : undefined}
+          >
+            {squares}
+          </g>
         </g>,
       );
     }
@@ -249,6 +239,7 @@ export function Board() {
         const evalCol = evalOn && pl !== null ? evalColor(pl, trainer.eval_thresholds, theme, trainer.show_dots) : null;
         const newMove = cn.move?.coords && m.sameCoords(cn.move) && !cn.ownership;
         const own = ownershipGrid && !newMove ? ownershipGrid[m.coords[1]][m.coords[0]] : null;
+        const { opacity, mark } = own === null ? UNKNOWN : stoneOwnership(m.player, own, { territory, stoneMarks });
         const [x, y] = at(m.coords);
         stones.push(
           <Stone
@@ -256,7 +247,9 @@ export function Board() {
             x={x}
             y={y}
             player={m.player}
-            ownership={own}
+            opacity={opacity}
+            markOwner={mark?.owner}
+            markSize={mark?.size}
             evalColor={evalCol}
             evalScale={evalScale}
             last={i === 0 && !isPlacement && !marked.has(key)}
@@ -430,6 +423,8 @@ export function Board() {
     shell,
     humanRank,
     view,
+    territory,
+    stoneMarks,
   ]);
 
   // hover: PV preview over a hint / next move, otherwise a ghost stone
@@ -909,7 +904,9 @@ const Stone = memo(function Stone(props: {
   y: number;
   player: Player;
   opacity?: number;
-  ownership?: number | null;
+  /** whose it is expected to be at the end: a square of this size in that player's color */
+  markOwner?: Player;
+  markSize?: number;
   evalColor?: string | null;
   evalScale?: number;
   last?: boolean;
@@ -921,29 +918,28 @@ const Stone = memo(function Stone(props: {
     x,
     y,
     player,
-    ownership = null,
+    opacity = 1,
+    markOwner,
+    markSize = 0,
     evalColor: ec = null,
     evalScale = 1,
     last = false,
     number = null,
     shell = false,
   } = props;
-  let opacity = props.opacity ?? 1;
-  let mark: ReactNode = null;
-  if (ownership !== null && ownership !== undefined) {
-    const owner: Player = ownership > 0 ? "B" : "W";
-    opacity =
-      player === owner ? THEME.stoneMinAlpha + (1 - THEME.stoneMinAlpha) * Math.abs(ownership) : THEME.stoneMinAlpha;
-    if (player !== owner) {
-      const size = THEME.markSize * Math.abs(ownership) * STONE_R * 2;
-      mark = <rect x={x - size / 2} y={y - size / 2} width={size} height={size} className={`mark mark-${owner}`} />;
-    }
-  }
   const evalR = STONE_R * (THEME.evalDotMin + Math.sqrt(evalScale) * (THEME.evalDotMax - THEME.evalDotMin));
   return (
     <g opacity={opacity}>
       <StoneBody x={x} y={y} player={player} shell={shell} />
-      {mark}
+      {markOwner && (
+        <rect
+          x={x - markSize / 2}
+          y={y - markSize / 2}
+          width={markSize}
+          height={markSize}
+          className={`mark mark-${markOwner}`}
+        />
+      )}
       {ec && <circle cx={x} cy={y} r={evalR} fill={ec} className="eval-dot" />}
       {last && <circle cx={x} cy={y} r={STONE_R * 0.4} className={`last-move last-${player}`} />}
       {number !== null && number > 0 && (

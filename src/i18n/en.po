@@ -2582,3 +2582,39 @@ msgstr "{seconds} s/move"
 #. menu item and shortcut: turns the view of the board
 msgid "analysis:rotate"
 msgstr "Rotate Board"
+
+#. how the expected territory is drawn on the board
+msgid "appearance:territory"
+msgstr "Expected territory"
+
+#. smooth colors
+msgid "appearance:territory:blended"
+msgstr "Blended colors"
+
+#. colored squares
+msgid "appearance:territory:shaded"
+msgstr "Shaded squares"
+
+#. a small square on each point
+msgid "appearance:territory:marks"
+msgstr "Marks on the points"
+
+#. whole areas in one color
+msgid "appearance:territory:blocks"
+msgstr "Solid blocks"
+
+#. squares on the stones in the color of the player expected to own the point
+msgid "appearance:stone-marks"
+msgstr "Marks on stones"
+
+msgid "appearance:stone-marks:hint"
+msgstr "While the expected territory is shown: a square in the color of the player the point is expected to belong to."
+
+msgid "appearance:stone-marks:weak"
+msgstr "Stones expected to die"
+
+msgid "appearance:stone-marks:all"
+msgstr "All stones"
+
+msgid "appearance:stone-marks:none"
+msgstr "None"
