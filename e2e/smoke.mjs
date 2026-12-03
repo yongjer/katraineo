@@ -221,6 +221,16 @@ try {
     const timing = `went there in ${secs(pasted, reached)}, analyzed ${secs(pasted)} after pasting`;
     await sleep(5000); // some analysis for the screenshot
     await shot("2-game");
+    // the numbers under the graph, each in its own column
+    const tooWide = await s.execute(
+      `return [...document.querySelectorAll('.stats .stat-value')].flatMap((e) => {
+         const range = document.createRange();
+         range.selectNodeContents(e);
+         const [text, column] = [range, e.parentElement].map((x) => x.getBoundingClientRect().width);
+         return text > column + 1 ? [e.textContent + ': ' + text + ' of ' + column + ' px'] : [];
+       })`,
+    );
+    if (tooWide.length) throw new Error(`the stats overlap: ${tooWide.join(", ")}`);
     return `${info.split("\n")[0]} (${timing})`;
   });
 
