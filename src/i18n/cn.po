@@ -3022,3 +3022,83 @@ msgstr "在 Docker 中设置 KataGo"
 #, fuzzy
 msgid "engine:problem:docker"
 msgstr "Docker 无法启动 KataGo 的容器。请确认 Docker 正在运行且你有使用权限、NVIDIA 驱动正常（nvidia-smi），并已安装 NVIDIA Container Toolkit。"
+
+#, fuzzy
+msgid "progress:board-size"
+msgstr "棋盘"
+
+#, fuzzy
+msgid "progress:color"
+msgstr "执色"
+
+#, fuzzy
+msgid "progress:search"
+msgstr "按对手或文件名筛选…"
+
+#, fuzzy
+msgid "progress:no-matches"
+msgstr "没有符合筛选条件的对局。"
+
+#, fuzzy
+msgid "progress:clear-filters"
+msgstr "清除筛选"
+
+#, fuzzy
+msgid "progress:remove"
+msgstr "从进度中移除"
+
+#, fuzzy
+msgid "deck:randomize-orientation"
+msgstr "随机旋转与翻转棋盘"
+
+#, fuzzy
+msgid "deck:randomize-orientation:hint"
+msgstr "复习时随机旋转并镜像翻转棋盘，避免只靠角落位置记答案。"
+
+#, fuzzy
+msgid "deck:randomize-colors"
+msgstr "随机黑白互换"
+
+#, fuzzy
+msgid "deck:randomize-colors:hint"
+msgstr "复习时随机对调黑白双方。"
+
+#, fuzzy
+msgid "deck:opponent-replied"
+msgstr "对手应 {move}，请继续"
+
+#, fuzzy
+msgid "deck:problem-sequence"
+msgstr "正解手顺：{moves}。"
+
+#, fuzzy
+msgid "deck:filter"
+msgstr "显示题目"
+
+#, fuzzy
+msgid "deck:filter-due"
+msgstr "到期"
+
+#, fuzzy
+msgid "deck:filter-mistakes"
+msgstr "实战失误"
+
+#, fuzzy
+msgid "deck:filter-problems"
+msgstr "题目"
+
+#, fuzzy
+msgid "deck:search"
+msgstr "搜索对局或题目…"
+
+#, fuzzy
+msgid "deck:no-matches"
+msgstr "没有符合筛选条件的题目。"
+
+#, fuzzy
+msgid "deck:practice-filtered"
+msgstr "练习筛选题（{count}）"
+
+#, fuzzy
+msgid "deck:reset-card"
+msgstr "重置复习进度"
