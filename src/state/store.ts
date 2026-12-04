@@ -126,6 +126,7 @@ export {
   nextCard,
   openCardGame,
   removeCard,
+  resetCardSchedule,
   setDeckSettings,
   startReview,
 } from "./deck";

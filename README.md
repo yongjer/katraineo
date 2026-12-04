@@ -351,8 +351,8 @@ middle game and endgame (the report shows it too). *Analyze games* estimates eve
 *Analyze games* analyzes a whole folder of game records, or the games of your OGS accounts, in the background, behind
 the game on screen. For OGS, enter your usernames: each time, it downloads the finished games that are not in the
 library yet (the newest 50 of each account by default), asking OGS no more than once a second, and adds the names to
-yours. *Progress* then follows your games: accuracy over time, points lost in the opening, middle game and endgame,
-the rank you played at, and each game, to open again.
+yours. *Progress* then follows your games — filtered by board size, color or opponent — showing accuracy over time, points
+lost in the opening, middle game and endgame, the rank you played at, and each game, to open again or remove.
 
 ### Mistake deck
 
@@ -360,13 +360,15 @@ The *Mistake deck* turns the positions where you lost the most points into probl
 game, with KataGo's hints hidden until KataGo has judged your move. Positions you solve come back after longer and
 longer intervals, and those you miss come back soon (spaced repetition). Add the mistakes of the game on screen from the
 deck, or let *Analyze games* add those of your own games. At most so many new positions come up each day
-(10 by default), so that a big folder does not bury the reviews.
+(10 by default), so that a big folder does not bury the reviews. Reviews can randomly rotate and mirror the board, or
+swap Black and White, so you read the position instead of recognizing the corner; you can also filter, search, practice
+a filtered set, or reset a card's progress.
 
 The deck takes problems too: import an SGF file of problems (one problem, or a collection in one file) or a folder of
 them. A try is judged by the lines the record marks correct (`RIGHT`, `Correct` or `+` in a comment, or the SGF `TE`
-property), or, when it marks none, by KataGo, on the problem in a tsumego frame. *Progress* shows the deck's history:
-the positions tried each day and how many you solved, the solve rate week by week, and the positions you miss most
-often.
+property) — playing opponent responses on multi-move problems and showing refutation comments — or, when it marks none,
+by KataGo, on the problem in a tsumego frame. *Progress* shows the deck's history: the positions tried each day and how
+many you solved, the solve rate week by week, and the positions you miss most often.
 
 ## <a name="analysis"></a> Analysis Tools
 

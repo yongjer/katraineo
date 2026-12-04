@@ -2747,3 +2747,46 @@ msgstr "Clear filters"
 
 msgid "progress:remove"
 msgstr "Remove from progress"
+
+#. Mistake deck 2.0: multi-move problems, randomized orientation/colors, filtering and resetting
+msgid "deck:randomize-orientation"
+msgstr "Randomize board orientation"
+
+msgid "deck:randomize-orientation:hint"
+msgstr "Rotate and mirror the board during reviews so you read the position instead of recognizing the corner."
+
+msgid "deck:randomize-colors"
+msgstr "Randomize stone colors"
+
+msgid "deck:randomize-colors:hint"
+msgstr "Sometimes swap Black and White during reviews."
+
+msgid "deck:opponent-replied"
+msgstr "Opponent played {move} — keep going"
+
+msgid "deck:problem-sequence"
+msgstr "Solution: {moves}."
+
+msgid "deck:filter"
+msgstr "Show positions"
+
+msgid "deck:filter-due"
+msgstr "Due"
+
+msgid "deck:filter-mistakes"
+msgstr "Mistakes"
+
+msgid "deck:filter-problems"
+msgstr "Problems"
+
+msgid "deck:search"
+msgstr "Search games or problems…"
+
+msgid "deck:no-matches"
+msgstr "No positions match this filter."
+
+msgid "deck:practice-filtered"
+msgstr "Practice these ({count})"
+
+msgid "deck:reset-card"
+msgstr "Reset progress"

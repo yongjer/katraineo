@@ -2678,3 +2678,46 @@ msgstr "清除篩選"
 
 msgid "progress:remove"
 msgstr "從進度中移除"
+
+#. Mistake deck 2.0: multi-move problems, randomized orientation/colors, filtering and resetting
+msgid "deck:randomize-orientation"
+msgstr "隨機旋轉與翻轉棋盤"
+
+msgid "deck:randomize-orientation:hint"
+msgstr "複習時隨機旋轉與鏡像翻轉棋盤，避免只靠角落位置記答案。"
+
+msgid "deck:randomize-colors"
+msgstr "隨機黑白互換"
+
+msgid "deck:randomize-colors:hint"
+msgstr "複習時隨機對調黑白雙方。"
+
+msgid "deck:opponent-replied"
+msgstr "對手應 {move}，請繼續"
+
+msgid "deck:problem-sequence"
+msgstr "正解手順：{moves}。"
+
+msgid "deck:filter"
+msgstr "顯示題目"
+
+msgid "deck:filter-due"
+msgstr "到期"
+
+msgid "deck:filter-mistakes"
+msgstr "實戰失誤"
+
+msgid "deck:filter-problems"
+msgstr "詰棋題庫"
+
+msgid "deck:search"
+msgstr "搜尋對局或題庫…"
+
+msgid "deck:no-matches"
+msgstr "沒有符合篩選條件的題目。"
+
+msgid "deck:practice-filtered"
+msgstr "練習篩選題（{count}）"
+
+msgid "deck:reset-card"
+msgstr "重設複習進度"
