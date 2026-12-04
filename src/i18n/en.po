@@ -2728,3 +2728,22 @@ msgstr "Set up KataGo in Docker"
 #. KataGo's container did not start
 msgid "engine:problem:docker"
 msgstr "Docker could not start KataGo's container. Check that Docker runs and lets you use it, that NVIDIA's driver works (nvidia-smi), and that the NVIDIA Container Toolkit is installed."
+
+#. Progress filters and managing games
+msgid "progress:board-size"
+msgstr "Board"
+
+msgid "progress:color"
+msgstr "Color"
+
+msgid "progress:search"
+msgstr "Filter by opponent or file…"
+
+msgid "progress:no-matches"
+msgstr "No games match these filters."
+
+msgid "progress:clear-filters"
+msgstr "Clear filters"
+
+msgid "progress:remove"
+msgstr "Remove from progress"

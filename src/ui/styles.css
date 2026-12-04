@@ -2089,6 +2089,31 @@ button.primary.small {
   gap: 10px 16px;
 }
 
+.progress-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.filter-search {
+  flex: 1 1 180px;
+  min-width: 140px;
+  padding: 5px 9px;
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--box-light);
+  border-radius: var(--radius);
+}
+
+.progress-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+
 .my-names {
   flex: 1 1 280px;
   display: flex;

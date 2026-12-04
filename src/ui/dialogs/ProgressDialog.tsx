@@ -4,10 +4,20 @@
 
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { rankLabel } from "../../core/ai";
+import type { Player } from "../../core/constants";
 import { t, tf } from "../../core/i18n";
-import { frequentNames, meanOf, myGames, rollingMean, type MyGame, type Phase } from "../../core/library";
+import {
+  boardSizes,
+  filterMyGames,
+  frequentNames,
+  meanOf,
+  myGames,
+  rollingMean,
+  type MyGame,
+  type Phase,
+} from "../../core/library";
 import { platform } from "../../state/platform";
-import { loadLibrary, openDialog, openLibraryGame, setMyNames, useStore } from "../../state/store";
+import { forgetLibraryGame, loadLibrary, openDialog, openLibraryGame, setMyNames, useStore } from "../../state/store";
 import { barPath, Delta, fmt, rankTicks, Tile, ticks, useWidth } from "../charts";
 import { rankText } from "../HumanPanel";
 import { Modal } from "./common";
@@ -60,12 +70,26 @@ export function ProgressDialog() {
 function GamesView() {
   const library = useStore((s) => s.library);
   const [range, setRange] = useState<(typeof RANGES)[number]>(50);
+  const [size, setSize] = useState<number | null>(null);
+  const [color, setColor] = useState<Player | null>(null);
+  const [query, setQuery] = useState("");
   useEffect(() => {
     void loadLibrary();
   }, []);
   const all = useMemo(() => (library ? myGames(library) : []), [library]);
-  const shown = range ? all.slice(-range) : all;
-  const earlier = range ? all.slice(0, -range) : [];
+  const sizes = useMemo(() => boardSizes(all), [all]);
+  const activeSize = size !== null && sizes.includes(size) ? size : null;
+  const filtered = useMemo(
+    () => filterMyGames(all, { size: activeSize, color, query }),
+    [all, activeSize, color, query],
+  );
+  const shown = range ? filtered.slice(-range) : filtered;
+  const earlier = range ? filtered.slice(0, -range) : [];
+  const clearFilters = () => {
+    setSize(null);
+    setColor(null);
+    setQuery("");
+  };
   return (
     <>
       {!library ? null : !library.games.length ? (
@@ -96,10 +120,72 @@ function GamesView() {
               {t("batch:title")}
             </button>
           </div>
-          {!shown.length ? (
+          {all.length > 0 && (
+            <div className="progress-filter-bar">
+              {sizes.length > 1 && (
+                <div className="tabs" role="radiogroup" aria-label={t("progress:board-size")}>
+                  <button
+                    role="radio"
+                    aria-checked={activeSize === null}
+                    className={activeSize === null ? "active" : ""}
+                    onClick={() => setSize(null)}
+                  >
+                    {t("progress:all")}
+                  </button>
+                  {sizes.map((s) => (
+                    <button
+                      key={s}
+                      role="radio"
+                      aria-checked={activeSize === s}
+                      className={activeSize === s ? "active" : ""}
+                      onClick={() => setSize(s)}
+                    >
+                      {`${s}×${s}`}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="tabs" role="radiogroup" aria-label={t("progress:color")}>
+                {(
+                  [
+                    [null, "progress:all"],
+                    ["B", "setup:black-short"],
+                    ["W", "setup:white-short"],
+                  ] as const
+                ).map(([c, label]) => (
+                  <button
+                    key={c ?? "all"}
+                    role="radio"
+                    aria-checked={color === c}
+                    className={color === c ? "active" : ""}
+                    onClick={() => setColor(c)}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                className="filter-search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("progress:search")}
+                aria-label={t("progress:search")}
+                spellCheck={false}
+              />
+            </div>
+          )}
+          {!all.length ? (
             <p className="progress-empty">
               {library.myNames.length ? t("progress:no-games-of-mine") : t("progress:names-first")}
             </p>
+          ) : !shown.length ? (
+            <div className="progress-empty">
+              <p>{t("progress:no-matches")}</p>
+              <button className="text-button small" onClick={clearFilters}>
+                {t("progress:clear-filters")}
+              </button>
+            </div>
           ) : (
             <>
               <StatTiles games={shown} earlier={earlier} />
@@ -119,7 +205,7 @@ function GamesView() {
                   <RankChart games={shown.filter((g) => g.rank)} />
                 </figure>
               )}
-              <GamesTable games={shown} />
+              <GamesTable games={shown} showSize={sizes.length > 1 && activeSize === null} />
             </>
           )}
         </>
@@ -447,7 +533,7 @@ function opponentLabel(g: MyGame): string {
   return g.opponent.rank ? `${name} (${g.opponent.rank})` : name;
 }
 
-function GamesTable({ games }: { games: MyGame[] }) {
+function GamesTable({ games, showSize }: { games: MyGame[]; showSize: boolean }) {
   const newest = [...games].reverse();
   const ranks = games.some((g) => g.rank);
   return (
@@ -456,6 +542,7 @@ function GamesTable({ games }: { games: MyGame[] }) {
         <thead>
           <tr>
             <th>{t("progress:date")}</th>
+            {showSize && <th>{t("progress:board-size")}</th>}
             <th>{t("progress:opponent")}</th>
             <th>{t("progress:result")}</th>
             <th className="num">{t("progress:accuracy")}</th>
@@ -469,6 +556,7 @@ function GamesTable({ games }: { games: MyGame[] }) {
           {newest.map((g) => (
             <tr key={g.entry.id}>
               <td>{g.day}</td>
+              {showSize && <td>{`${g.entry.size}×${g.entry.size}`}</td>}
               <td title={g.entry.name}>
                 <span
                   className={`stone-dot stone-dot-${g.color}`}
@@ -487,12 +575,20 @@ function GamesTable({ games }: { games: MyGame[] }) {
                   {g.rank ? rankLabel(g.rank.rank) : "–"}
                 </td>
               )}
-              <td>
+              <td className="progress-actions">
                 {((g.entry.path && platform.isDesktop) || g.entry.link) && (
                   <button className="text-button small" onClick={() => openLibraryGame(g.entry)}>
                     {t("watch:open")}
                   </button>
                 )}
+                <button
+                  className="icon-button small"
+                  aria-label={t("progress:remove")}
+                  title={t("progress:remove")}
+                  onClick={() => void forgetLibraryGame(g.entry.id)}
+                >
+                  ✕
+                </button>
               </td>
             </tr>
           ))}
