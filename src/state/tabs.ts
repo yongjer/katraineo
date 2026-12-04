@@ -261,3 +261,8 @@ export function resolveAllUnsaved(done: () => void | Promise<void>) {
 export function tabWithFile(path: string): GameTab | undefined {
   return currentTabs().find((t) => t.game.sgfFilename === path);
 }
+
+/** The tab that has the game imported from this link open, if any. */
+export function tabWithSourceUrl(url: string): GameTab | undefined {
+  return currentTabs().find((t) => t.game.sourceUrl === url);
+}

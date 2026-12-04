@@ -2558,6 +2558,11 @@ button.primary.small {
   align-items: center;
 }
 
+.quiz-comment {
+  font-weight: 400;
+  color: var(--text);
+}
+
 .deck-dialog {
   display: flex;
   flex-direction: column;
@@ -2693,6 +2698,15 @@ button.primary.small {
 
 .deck-actions {
   text-align: right;
+  white-space: nowrap;
+}
+
+.deck-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 8px;
 }
 
 .icon-button.small {

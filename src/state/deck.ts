@@ -13,11 +13,18 @@ import {
   dueCards,
   findMistakes,
   followGameInfo,
+  invertMoveGtp,
+  parseTransformedSgf,
   problemCards,
   quality,
+  randomTransform,
   readDeck,
+  resetCard,
   RUN_SIZE,
   schedule,
+  stepProblem,
+  transformMoveGtp,
+  transformTree,
   writeDeck,
   type Deck,
   type DeckCard,
@@ -26,15 +33,24 @@ import {
 import { Game } from "../core/game";
 import type { GameNode } from "../core/gameNode";
 import { t, tf } from "../core/i18n";
+import { Move } from "../core/move";
 import { parseSgf } from "../core/sgf";
 import { addTsumegoFrame } from "../core/tsumego";
 import { get, log, refresh, set, setStatus } from "./appState";
 import { getEngine, host } from "./engineState";
-import { openGamePath } from "./files";
+import { importUrl, openGamePath } from "./files";
 import { goTo } from "./moves";
 import { platform, type OpenedFile } from "./platform";
 import { quizOf, setQuiz, type Quiz } from "./quiz";
-import { requestCloseActiveTab, showGame, stashActiveTab, switchTab, tabTitle, tabWithFile } from "./tabs";
+import {
+  requestCloseActiveTab,
+  showGame,
+  stashActiveTab,
+  switchTab,
+  tabTitle,
+  tabWithFile,
+  tabWithSourceUrl,
+} from "./tabs";
 import { openDialog } from "./uiState";
 
 const DECK_FILE = "deck.json";
@@ -81,6 +97,11 @@ export function removeCard(id: string) {
   return changeDeck((d) => ({ ...d, cards: d.cards.filter((c) => c.id !== id) }));
 }
 
+export function resetCardSchedule(id: string) {
+  const now = Date.now();
+  return changeDeck((d) => ({ ...d, cards: d.cards.map((c) => (c.id === id ? resetCard(c, now) : c)) }));
+}
+
 /** After the game info of a game changed: its cards, found by `positions` (cardPositions before the change), follow. */
 export async function followGameInfoInDeck(positions: Map<string, GameNode>) {
   const deck = await loadDeck();
@@ -91,7 +112,7 @@ export async function followGameInfoInDeck(positions: Map<string, GameNode>) {
 export async function addMistakes(
   root: GameNode,
   player: Player,
-  source: { name: string; path: string | null },
+  source: { name: string; path: string | null; link?: string },
 ): Promise<number> {
   const deck = await loadDeck();
   const now = Date.now();
@@ -115,7 +136,11 @@ export function gameMistakes(player: Player): GameNode[] {
 export async function addGameMistakes(player: Player) {
   const game = get().game;
   if (!game) return;
-  const added = await addMistakes(game.root, player, { name: tabTitle(game), path: game.sgfFilename });
+  const added = await addMistakes(game.root, player, {
+    name: tabTitle(game),
+    path: game.sgfFilename,
+    ...(game.sourceUrl ? { link: game.sourceUrl } : {}),
+  });
   setStatus(tf("deck:added", { count: added }), "info");
 }
 
@@ -172,15 +197,27 @@ export async function importProblems(from: "file" | "folder") {
   else setStatus(message, "info");
 }
 
-/** Open the game a mistake comes from, at the move played there (when its file is known). */
+/** Open the game a mistake comes from, at the move played there (from disk or its online link). */
 export async function openCardGame(card: DeckCard) {
+  if (card.answers) return;
   const path = card.source.path;
-  if (!path || card.answers) return;
-  const open = tabWithFile(path);
+  const link = card.source.link;
+  if (path && platform.isDesktop) {
+    const open = tabWithFile(path);
+    if (open) switchTab(open.id);
+    else await openGamePath(path);
+    const game = get().game;
+    if (game?.sgfFilename !== path) return;
+    const node = mainLine(game.root)[card.moveNumber];
+    if (node) goTo(node);
+    return;
+  }
+  if (!link) return;
+  const open = tabWithSourceUrl(link);
   if (open) switchTab(open.id);
-  else await openGamePath(path);
+  else if (!(await importUrl(link))) return;
   const game = get().game;
-  if (game?.sgfFilename !== path) return;
+  if (!game) return;
   const node = mainLine(game.root)[card.moveNumber];
   if (node) goTo(node);
 }
@@ -199,11 +236,31 @@ function showCard(card: DeckCard, run: Pick<Quiz, "queue" | "index" | "total">) 
   stashActiveTab();
   const engine = getEngine();
   engine?.focusGame();
-  let game: Game;
+  const settings = get().deck?.settings;
+  let rawRoot: GameNode;
   try {
-    game = new Game(host, engine, { moveTree: parseSgf(card.sgf), analyze: false });
+    rawRoot = parseSgf(card.sgf);
   } catch (e) {
     return setStatus(tf("Failed to load SGF", { error: String(e) }), "error");
+  }
+  const boardSize = rawRoot.boardSize;
+  const transform = randomTransform(boardSize, {
+    orientation: !!settings?.randomizeOrientation,
+    colors: !!settings?.randomizeColors,
+  });
+  let game: Game;
+  try {
+    game = new Game(host, engine, { moveTree: transformTree(rawRoot, transform), analyze: false });
+  } catch (e) {
+    return setStatus(tf("Failed to load SGF", { error: String(e) }), "error");
+  }
+  let solutionRoot: GameNode | null = null;
+  if (card.solution) {
+    try {
+      solutionRoot = parseTransformedSgf(card.solution, transform);
+    } catch {
+      solutionRoot = null;
+    }
   }
   game.title = card.answers
     ? tf("deck:problem-tab", { name: card.source.name })
@@ -217,7 +274,19 @@ function showCard(card: DeckCard, run: Pick<Quiz, "queue" | "index" | "total">) 
     if (region) game.setRegionOfInterest(region);
     position = framed;
   }
-  setQuiz(game, { card, position, answer: null, result: null, ...run });
+  setQuiz(game, {
+    card,
+    position,
+    transform,
+    boardSize,
+    solutionRoot,
+    solutionNode: solutionRoot,
+    expectFrom: position,
+    lastReply: null,
+    answer: null,
+    result: null,
+    ...run,
+  });
   set({ dialog: null });
   showGame(game, MODE_ANALYZE, { replace });
   if (game.regionOfInterest) {
@@ -253,33 +322,73 @@ export function backToPosition() {
 }
 
 /**
- * Judge the first move played in a quiz: by a problem's answers at once, or once KataGo has analyzed it and the
- * position. Runs after every change.
+ * Judge the move played in a quiz: by a problem's solution tree (playing opponent replies for multi-move problems),
+ * by legacy first-move answers, or once KataGo has analyzed it and the position. Runs after every change.
  */
 export function updateQuiz() {
   const game = get().game;
   const quiz = quizOf(game);
   if (!game || !quiz || quiz.result) return;
   const cn = game.currentNode;
+  const solver: Player = quiz.transform.swapColors ? (quiz.card.player === "B" ? "W" : "B") : quiz.card.player;
+
+  if (quiz.solutionNode) {
+    if (cn.parent !== quiz.expectFrom || !cn.move || cn.move.player !== solver) return;
+    if (!quiz.answer) quiz.answer = cn;
+    const step = stepProblem(quiz.solutionNode, cn.move.gtp(), solver, (replies) => {
+      return replies[Math.floor(Math.random() * replies.length)];
+    });
+    const opponent: Player = solver === "B" ? "W" : "B";
+    if (step.reply) {
+      try {
+        game.play(Move.fromGtp(step.reply, opponent), { analyze: step.status !== "continue" });
+      } catch {
+        // malformed SGF reply on an occupied point: leave the solver's move as the last node
+      }
+    }
+    if (step.status === "continue") {
+      quiz.solutionNode = step.nextNode;
+      quiz.expectFrom = game.currentNode;
+      quiz.lastReply = step.reply ? { move: step.reply, comment: step.comment } : null;
+      refresh();
+      return;
+    }
+    quiz.lastReply = null;
+    judge(quiz, quiz.answer.move!.gtp(), null, step.status === "correct", step.comment);
+    return;
+  }
+
   if (!quiz.answer && cn.parent === quiz.position && cn.move) quiz.answer = cn;
   const answer = quiz.answer;
   if (!answer) return;
   const move = answer.move!.gtp();
-  if (quiz.card.answers?.length) judge(quiz, move, null, quiz.card.answers.includes(move));
-  else if (answer.analysisComplete && quiz.position.analysisComplete) judge(quiz, move, answer.pointsLost ?? null);
+  if (quiz.card.answers?.length) {
+    const expected = quiz.card.answers.map((m) => transformMoveGtp(m, quiz.boardSize, quiz.transform));
+    judge(quiz, move, null, expected.includes(move));
+  } else if (answer.analysisComplete && quiz.position.analysisComplete) {
+    judge(quiz, move, answer.pointsLost ?? null);
+  }
 }
 
 /** Judge a try: passed by `correct` (a problem's answers), or else by the points it lost. */
-function judge(quiz: Quiz, move: string | null, pointsLost: number | null, correct?: boolean) {
+function judge(quiz: Quiz, move: string | null, pointsLost: number | null, correct?: boolean, comment?: string) {
   const deck = get().deck;
   if (!deck) return;
   const passLoss = deck.settings.passLoss;
   const byAnswers = !!quiz.card.answers?.length;
   const passed = byAnswers ? !!correct : pointsLost !== null && pointsLost <= passLoss;
-  const review = { at: Date.now(), move: move ?? "", pointsLost, passed };
+  const canonicalMove = move ? invertMoveGtp(move, quiz.boardSize, quiz.transform) : "";
+  const review = { at: Date.now(), move: canonicalMove, pointsLost, passed };
   const card = deck.cards.find((c) => c.id === quiz.card.id) ?? quiz.card;
   const next = schedule(card, review, byAnswers ? answerQuality(move, passed) : quality(pointsLost, passLoss));
-  quiz.result = { move, pointsLost, passed, at: review.at, due: next.due };
+  quiz.result = {
+    move,
+    pointsLost,
+    passed,
+    ...(comment ? { comment } : {}),
+    at: review.at,
+    due: next.due,
+  };
   quiz.card = next;
   refresh();
   if (deck.cards.some((c) => c.id === next.id))

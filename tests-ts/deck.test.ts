@@ -7,7 +7,11 @@ import {
   DAY,
   dueCards,
   emptyDeck,
+  filterCards,
   findMistakes,
+  invertCoords,
+  invertMoveGtp,
+  isTrivialVerdictComment,
   MIN_EASE,
   mostMissed,
   newLeftToday,
@@ -17,13 +21,21 @@ import {
   problemCards,
   problemStart,
   quality,
+  randomTransform,
   readDeck,
   RELEARN_DELAY,
+  resetCard,
   reviewsByDay,
   schedule,
+  solutionLine,
   solveRateByWeek,
   startOfDay,
+  stepProblem,
+  transformCoords,
+  transformMoveGtp,
+  transformTree,
   writeDeck,
+  type BoardTransform,
   type DeckCard,
   type Review,
 } from "../src/core/deck";
@@ -245,6 +257,129 @@ describe("problem collections", () => {
 
   it("judges a try at a problem by its answers", () => {
     expect([answerQuality("E9", true), answerQuality("C9", false), answerQuality(null, false)]).toEqual([5, 1, 0]);
+  });
+
+  it("steps through multi-move problem trees, opponent replies and refutations", () => {
+    const multi =
+      "(;GM[1]SZ[9]AB[ba][bb][cb][db]AW[ab][ac][bc][cc][dc][ec][eb]PL[B]" +
+      "(;B[ea](;W[fa];B[ga]C[RIGHT])(;W[ga];B[fa]C[Correct]))" +
+      "(;B[ca];W[ea]C[Black dies.]))";
+    const card = problemCard(parseSgf(multi), { name: "multi.sgf", path: null }, 0)!;
+    expect(card.solution).toBeTruthy();
+    const sol = parseSgf(card.solution!);
+    expect(solutionLine(sol, "B")).toEqual(["E9", "F9", "G9"]);
+
+    // move 1 right -> opponent responds F9 -> continue
+    const step1 = stepProblem(sol, "E9", "B", (r) => r[0]);
+    expect(step1).toMatchObject({ status: "continue", reply: "F9" });
+    // move 2 wrong -> off-tree fails
+    expect(stepProblem(step1.nextNode!, "H9", "B")).toMatchObject({ status: "wrong", reply: null });
+    // move 2 right -> solved
+    expect(stepProblem(step1.nextNode!, "G9", "B")).toMatchObject({ status: "correct", reply: null });
+
+    // alternative opponent branch G9 requires F9
+    const alt1 = stepProblem(sol, "E9", "B", (r) => r[1]);
+    expect(alt1).toMatchObject({ status: "continue", reply: "G9" });
+    expect(stepProblem(alt1.nextNode!, "F9", "B")).toMatchObject({ status: "correct", reply: null });
+
+    // wrong first move plays refutation and keeps its comment
+    expect(stepProblem(sol, "C9", "B")).toMatchObject({ status: "wrong", reply: "E9", comment: "Black dies." });
+    expect(isTrivialVerdictComment("RIGHT")).toBe(true);
+    expect(isTrivialVerdictComment("正解")).toBe(true);
+    expect(isTrivialVerdictComment("Black dies.")).toBe(false);
+
+    // re-importing upgrades an older card that lacked `solution` without touching its schedule
+    const oldCard: DeckCard = { ...card, reps: 3, interval: 14, solution: undefined };
+    const upgraded = addCards({ ...emptyDeck(), cards: [oldCard] }, [card]);
+    expect(upgraded.added).toBe(0);
+    expect(upgraded.deck.cards[0]).toMatchObject({ reps: 3, interval: 14, solution: card.solution });
+  });
+});
+
+describe("board transforms, resetting and filtering", () => {
+  it("bijectively transforms and inverts coordinates for all dihedral symmetries", () => {
+    for (const size of [
+      [19, 19],
+      [9, 9],
+    ] as const) {
+      for (const rotation of [0, 1, 2, 3] as const) {
+        for (const flip of [false, true]) {
+          const t: BoardTransform = { rotation, flip, swapColors: false };
+          for (const p of [
+            [0, 0],
+            [3, 15],
+            [size[0] - 1, size[1] - 1],
+          ] as [number, number][]) {
+            const mapped = transformCoords(p, size, t);
+            expect(invertCoords(mapped, size, t)).toEqual(p);
+          }
+          expect(invertMoveGtp(transformMoveGtp("Q16", [19, 19], t), [19, 19], t)).toBe("Q16");
+          expect(transformMoveGtp("pass", [19, 19], t)).toBe("pass");
+        }
+      }
+    }
+    // rectangular boards only pick 0 or 180 degree rotations so dimensions stay intact
+    for (let i = 0; i < 10; i++) {
+      const tr = randomTransform([9, 13], { orientation: true, colors: true }, () => i / 10);
+      expect([0, 2]).toContain(tr.rotation);
+    }
+  });
+
+  it("transforms SGF trees including setup stones, labels, moves and color swaps", () => {
+    const src = parseSgf("(;GM[1]SZ[9]KM[6.5]PB[Alice]PW[Bob]AB[aa]AW[bi]LB[aa:A]PL[B];B[ea];W[fa])");
+    const tr: BoardTransform = { rotation: 1, flip: false, swapColors: true };
+    const dst = transformTree(src, tr);
+    expect(dst.getProperty("PB")).toBe("Bob");
+    expect(dst.getProperty("PW")).toBe("Alice");
+    expect(dst.getProperty("KM")).toBe("-6.5");
+    expect(dst.getProperty("PL")).toBe("W");
+    // B[ea] (4,8 on 9x9) -> rot1 (8,4) -> W[ie] (J5); AB[aa] (0,8) -> rot1 (8,8) -> AW[ia]
+    expect(dst.children[0].move?.player).toBe("W");
+    expect(dst.children[0].move?.gtp()).toBe(transformMoveGtp("E9", [9, 9], tr));
+    expect(dst.getListProperty("AW")).toEqual(["ia"]);
+    expect(dst.getListProperty("LB")).toEqual(["ia:A"]);
+    // original tree is untouched
+    expect(src.getProperty("PB")).toBe("Alice");
+    expect(src.getProperty("KM")).toBe("6.5");
+  });
+
+  it("resets card schedules and filters cards by category and text", () => {
+    const now = 10_000;
+    const mistakeDue = {
+      id: "m1",
+      due: now - 100,
+      played: "Q16",
+      source: { name: "a.sgf", path: null, date: "2026-11-01", black: "Alice", white: "Bob" },
+      reviews: [{ at: now - 500, move: "D4", pointsLost: 0.2, passed: true }],
+      reps: 2,
+      interval: 6,
+      ease: 2.6,
+      lapses: 1,
+    } as DeckCard;
+    const mistakeFuture = {
+      ...mistakeDue,
+      id: "m2",
+      due: now + DAY,
+      source: { name: "b.sgf", path: null, date: "2026-11-02", black: "Alice", white: "Charlie" },
+    } as DeckCard;
+    const problem = {
+      ...mistakeDue,
+      id: "p1",
+      answers: ["E9"],
+      played: "",
+      reviews: [],
+      due: now + DAY,
+      source: { name: "tsumego.sgf #1", path: null, date: null, black: "", white: "" },
+    } as DeckCard;
+    const all = [mistakeDue, mistakeFuture, problem];
+    expect(filterCards(all, { kind: "due" }, now).map((c) => c.id)).toEqual(["m1", "p1"]);
+    expect(filterCards(all, { kind: "mistakes" }, now).map((c) => c.id)).toEqual(["m1", "m2"]);
+    expect(filterCards(all, { kind: "problems" }, now).map((c) => c.id)).toEqual(["p1"]);
+    expect(filterCards(all, { query: "charlie" }, now).map((c) => c.id)).toEqual(["m2"]);
+    expect(filterCards(all, { kind: "problems", query: "tsumego" }, now).map((c) => c.id)).toEqual(["p1"]);
+
+    const reset = resetCard(mistakeDue, now);
+    expect(reset).toMatchObject({ due: now, interval: 0, reps: 0, lapses: 0, reviews: [] });
   });
 });
 

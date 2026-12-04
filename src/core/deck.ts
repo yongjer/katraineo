@@ -4,11 +4,12 @@
 // one missed comes back soon, so the mistakes one keeps making keep coming back.
 
 import type { Player } from "./constants";
-import type { GameNode } from "./gameNode";
+import { GameNode } from "./gameNode";
 import { mainLine } from "./batch";
 import { Board } from "./board";
 import { gameDate, hashText, isoDay, MISTAKE_POINTS } from "./library";
-import { escapeValue, parseSgfCollection } from "./sgf";
+import { Move, type Coords } from "./move";
+import { escapeValue, parseSgf, parseSgfCollection, writeSgf } from "./sgf";
 
 export const DAY = 24 * 60 * 60 * 1000;
 /** A position missed comes back after this long (then a day after it is solved, then six days, …). */
@@ -25,7 +26,20 @@ export interface DeckSettings {
   perGame: number;
   /** at most this many positions never tried come up each day */
   newPerDay: number;
+  /** randomly rotate and mirror the board when reviewing, so positions are read rather than recognized by corner */
+  randomizeOrientation: boolean;
+  /** randomly swap Black and White when reviewing */
+  randomizeColors: boolean;
 }
+
+/** A symmetry of the board (rotation + horizontal mirror) and optional color swap, applied during a review. */
+export interface BoardTransform {
+  rotation: 0 | 1 | 2 | 3;
+  flip: boolean;
+  swapColors: boolean;
+}
+
+export const IDENTITY_TRANSFORM: BoardTransform = { rotation: 0, flip: false, swapColors: false };
 
 /** A try at a card. */
 export interface Review {
@@ -56,7 +70,12 @@ export interface DeckCard {
    * marks none, and KataGo judges by the points lost.
    */
   answers?: string[];
-  source: { name: string; path: string | null; date: string | null; black: string; white: string };
+  /**
+   * Only for a problem with marked answers: the sanitized SGF variation tree from the starting position, so multi-move
+   * problems can play opponent responses and check follow-up moves.
+   */
+  solution?: string;
+  source: { name: string; path: string | null; link?: string; date: string | null; black: string; white: string };
   added: number;
   /** when to review it next (ms since the epoch) */
   due: number;
@@ -76,7 +95,17 @@ export interface Deck {
 }
 
 export function emptyDeck(): Deck {
-  return { settings: { minLoss: MISTAKE_POINTS, passLoss: 1, perGame: 10, newPerDay: 10 }, cards: [] };
+  return {
+    settings: {
+      minLoss: MISTAKE_POINTS,
+      passLoss: 1,
+      perGame: 10,
+      newPerDay: 10,
+      randomizeOrientation: false,
+      randomizeColors: false,
+    },
+    cards: [],
+  };
 }
 
 const isCard = (c: unknown): c is DeckCard => {
@@ -102,9 +131,11 @@ export function readDeck(text: string | null): Deck {
     return deck;
   }
   if (saved.settings && typeof saved.settings === "object") {
-    for (const key of Object.keys(deck.settings) as (keyof DeckSettings)[])
-      if (typeof saved.settings[key] === "number" && Number.isFinite(saved.settings[key]))
-        deck.settings[key] = saved.settings[key];
+    const s = saved.settings as unknown as Record<string, unknown>;
+    for (const key of ["minLoss", "passLoss", "perGame", "newPerDay"] as const)
+      if (typeof s[key] === "number" && Number.isFinite(s[key])) deck.settings[key] = s[key];
+    for (const key of ["randomizeOrientation", "randomizeColors"] as const)
+      if (typeof s[key] === "boolean") deck.settings[key] = s[key];
   }
   if (Array.isArray(saved.cards))
     deck.cards = saved.cards.filter(isCard).map((c) => ({
@@ -115,6 +146,7 @@ export function readDeck(text: string | null): Deck {
       lapses: Number(c.lapses) || 0,
       reviews: Array.isArray(c.reviews) ? c.reviews : [],
       ...(c.answers === undefined ? {} : { answers: Array.isArray(c.answers) ? c.answers.map(String) : [] }),
+      ...(typeof c.solution === "string" ? { solution: c.solution } : {}),
     }));
   return deck;
 }
@@ -172,7 +204,11 @@ export function findMistakes(
 }
 
 /** A card for finding a better move than the mistake `node`. */
-export function cardOf(node: GameNode, source: { name: string; path: string | null }, now: number): DeckCard {
+export function cardOf(
+  node: GameNode,
+  source: { name: string; path: string | null; link?: string },
+  now: number,
+): DeckCard {
   const position = node.parent!;
   const root = node.root;
   const sgf = positionSgf(position);
@@ -185,7 +221,14 @@ export function cardOf(node: GameNode, source: { name: string; path: string | nu
     played: node.move!.gtp(),
     pointsLost: node.pointsLost!,
     best: position.candidateMoves.find((c) => c.order === 0)?.move ?? null,
-    source: { ...source, date: gameDate(root.getProperty("DT")), black: name("B"), white: name("W") },
+    source: {
+      name: source.name,
+      path: source.path,
+      ...(source.link ? { link: source.link } : {}),
+      date: gameDate(root.getProperty("DT")),
+      black: name("B"),
+      white: name("W"),
+    },
     added: now,
     due: now,
     interval: 0,
@@ -224,11 +267,66 @@ export function followGameInfo(deck: Deck, before: Map<string, GameNode>): Deck 
   return { ...deck, cards };
 }
 
-/** The deck with the cards it does not have yet (by position); the cards it has keep their schedule. */
+/**
+ * The deck with the cards it does not have yet (by position); the cards it has keep their schedule, while gaining
+ * newly available metadata (a problem's solution tree or an OGS link).
+ */
 export function addCards(deck: Deck, cards: DeckCard[]): { deck: Deck; added: number } {
-  const known = new Set(deck.cards.map((c) => c.id));
-  const fresh = cards.filter((c) => !known.has(c.id) && known.add(c.id));
-  return { deck: fresh.length ? { ...deck, cards: [...deck.cards, ...fresh] } : deck, added: fresh.length };
+  const byId = new Map(deck.cards.map((c, i) => [c.id, i]));
+  const next = [...deck.cards];
+  let changed = false;
+  let added = 0;
+  for (const card of cards) {
+    const existingIdx = byId.get(card.id);
+    if (existingIdx === undefined) {
+      byId.set(card.id, next.length);
+      next.push(card);
+      added++;
+      changed = true;
+    } else {
+      const existing = next[existingIdx];
+      const addSolution = !existing.solution && card.solution;
+      const addLink = !existing.source.link && card.source.link;
+      if (addSolution || addLink) {
+        next[existingIdx] = {
+          ...existing,
+          ...(addSolution ? { solution: card.solution } : {}),
+          ...(addLink ? { source: { ...existing.source, link: card.source.link } } : {}),
+        };
+        changed = true;
+      }
+    }
+  }
+  return { deck: changed ? { ...deck, cards: next } : deck, added };
+}
+
+/** Reset a card's spaced-repetition progress so it comes up for review again as a new card. */
+export function resetCard(card: DeckCard, now: number): DeckCard {
+  return { ...card, due: now, interval: 0, ease: START_EASE, reps: 0, lapses: 0, reviews: [] };
+}
+
+export type DeckFilterKind = "all" | "due" | "mistakes" | "problems";
+
+export interface DeckFilter {
+  kind?: DeckFilterKind;
+  query?: string;
+}
+
+/** Filter cards in the deck dialog by category (due, mistakes, problems) and text search. */
+export function filterCards(cards: DeckCard[], filter: DeckFilter, now: number): DeckCard[] {
+  const kind = filter.kind ?? "all";
+  const q = filter.query?.trim().toLowerCase() ?? "";
+  return cards.filter((card) => {
+    if (kind === "due" && !isDue(card, now)) return false;
+    if (kind === "mistakes" && card.answers) return false;
+    if (kind === "problems" && !card.answers) return false;
+    if (q) {
+      const hay =
+        `${card.source.name} ${card.source.black} ${card.source.white} ${card.source.date ?? ""} ${card.played}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 }
 
 /** A run of reviews takes at most this many cards. */
@@ -309,19 +407,121 @@ export function problemStart(root: GameNode): GameNode {
   return node;
 }
 
+/** The child move nodes of `parent` that lead to a correct line (same rules as `problemAnswers`). */
+function correctMoveChildren(parent: GameNode): GameNode[] {
+  const firsts = parent.children.filter((c) => c.move && !c.move.isPass);
+  const correct = firsts.filter((c) => c.nodesInTree.some(markedCorrect));
+  if (correct.length) return correct;
+  const wrong = firsts.filter((c) => c.nodesInTree.some(markedWrong));
+  if (wrong.length) return wrong.length < firsts.length ? firsts.filter((c) => !wrong.includes(c)) : [];
+  return firsts.length === 1 ? firsts : [];
+}
+
 /**
  * The first moves a problem's record marks correct: those with a line marked correct after them; else, when some
  * lines are marked wrong, the first moves of the others; else the first move of the only line, the solution. Empty
  * when the record tells nothing.
  */
 export function problemAnswers(start: GameNode): string[] {
-  const firsts = start.children.filter((c) => c.move && !c.move.isPass);
-  const gtp = (nodes: GameNode[]) => [...new Set(nodes.map((n) => n.move!.gtp()))];
-  const correct = firsts.filter((c) => c.nodesInTree.some(markedCorrect));
-  if (correct.length) return gtp(correct);
-  const wrong = firsts.filter((c) => c.nodesInTree.some(markedWrong));
-  if (wrong.length) return wrong.length < firsts.length ? gtp(firsts.filter((c) => !wrong.includes(c))) : [];
-  return firsts.length === 1 ? gtp(firsts) : [];
+  return [...new Set(correctMoveChildren(start).map((n) => n.move!.gtp()))];
+}
+
+const SOLUTION_NODE_PROPS = new Set(["B", "W", "C", "TE", "BM", "TR", "SQ", "CR", "MA", "LB", "PL"]);
+
+/** Copy a problem's variation tree (from `start` downward) without board setup stones or analysis. */
+export function solutionSgf(start: GameNode, player: Player): string | undefined {
+  if (!start.children.some((c) => c.move && !c.move.isPass)) return undefined;
+  const root = new GameNode();
+  const sz = start.root.getProperty("SZ");
+  if (sz) root.setProperty("SZ", sz);
+  root.setProperty("PL", player);
+  const copyChildren = (src: GameNode, dst: GameNode) => {
+    for (const child of src.children) {
+      const next = new GameNode(dst);
+      for (const [k, vals] of child.properties) {
+        if (SOLUTION_NODE_PROPS.has(k) && vals.length) next.addListProperty(k, [...vals]);
+      }
+      if (child.note) next.note = child.note;
+      copyChildren(child, next);
+    }
+  };
+  copyChildren(start, root);
+  return writeSgf(root);
+}
+
+export interface ProblemStep {
+  status: "continue" | "correct" | "wrong";
+  /** the opponent's response move in GTP, when the problem tree has one */
+  reply: string | null;
+  /** the node in the solution tree after the move (and opponent's reply, if any) */
+  nextNode: GameNode | null;
+  /** SGF comment on the played or reply node, if any */
+  comment: string;
+}
+
+/**
+ * Advance one solver move through a problem's solution tree.
+ * Returns `"continue"` with an opponent reply when the problem needs another move from the solver,
+ * `"correct"` when a winning leaf is reached, or `"wrong"` (with any refutation reply from the tree).
+ */
+export function stepProblem(
+  parent: GameNode,
+  moveGtp: string,
+  solver: Player,
+  pickReply: (replies: GameNode[]) => GameNode = (replies) => replies[0],
+): ProblemStep {
+  const played = parent.children.find((c) => c.move && !c.move.isPass && c.move.gtp() === moveGtp);
+  if (!played) return { status: "wrong", reply: null, nextNode: null, comment: "" };
+  const winning = new Set(correctMoveChildren(parent));
+  const oppMoves = played.children.filter((c) => c.move && !c.move.isPass && c.move.player !== solver);
+  if (!winning.has(played)) {
+    const wrongOpps = oppMoves.filter((o) => o.nodesInTree.some(markedWrong));
+    const opp = oppMoves.length ? pickReply(wrongOpps.length ? wrongOpps : oppMoves) : null;
+    const comment = (opp?.note.trim() || played.note.trim()).trim();
+    return { status: "wrong", reply: opp?.move?.gtp() ?? null, nextNode: opp ?? played, comment };
+  }
+  if (!oppMoves.length) return { status: "correct", reply: null, nextNode: played, comment: played.note.trim() };
+  const continuing = oppMoves.filter((o) =>
+    o.children.some((c) => c.move && !c.move.isPass && c.move.player === solver),
+  );
+  if (continuing.length) {
+    const solvable = continuing.filter((o) => correctMoveChildren(o).length > 0);
+    const opp = pickReply(solvable.length ? solvable : continuing);
+    const comment = (opp.note.trim() || played.note.trim()).trim();
+    return { status: "continue", reply: opp.move!.gtp(), nextNode: opp, comment };
+  }
+  const goodOpps = oppMoves.filter(markedCorrect);
+  const opp = pickReply(goodOpps.length ? goodOpps : oppMoves);
+  const comment = (opp.note.trim() || played.note.trim()).trim();
+  return { status: "correct", reply: opp.move!.gtp(), nextNode: opp, comment };
+}
+
+/** Extract one primary winning sequence (GTP moves) from a problem's solution tree, for showing after the verdict. */
+export function solutionLine(start: GameNode, solver: Player): string[] {
+  const line: string[] = [];
+  let node: GameNode | null = start;
+  while (node && line.length < 20) {
+    const best: GameNode | undefined = correctMoveChildren(node)[0];
+    if (!best?.move) break;
+    line.push(best.move.gtp());
+    const oppMoves: GameNode[] = best.children.filter((c) => c.move && !c.move.isPass && c.move.player !== solver);
+    if (!oppMoves.length) break;
+    const continuing: GameNode[] = oppMoves.filter((o) => correctMoveChildren(o).length > 0);
+    const opp: GameNode | undefined = continuing[0] ?? oppMoves.find(markedCorrect) ?? oppMoves[0];
+    if (!opp?.move) break;
+    line.push(opp.move.gtp());
+    if (!continuing.length) break;
+    node = opp;
+  }
+  return line;
+}
+
+const VERDICT_ONLY =
+  /^\s*(right|correct|wrong|incorrect|fail(ure|ed|s)?|\+|-|正解|正确|正確|失敗|失败|錯誤|错误)[.!。！]?\s*$/i;
+
+/** True when a comment only restates right/wrong and adds no extra explanation for the quiz bar. */
+export function isTrivialVerdictComment(comment: string): boolean {
+  return !comment.trim() || VERDICT_ONLY.test(comment);
 }
 
 /** A card for a problem (the root of its record), or null when it has no stones to solve. */
@@ -336,6 +536,7 @@ export function problemCard(
   const first = start.children.find((c) => c.move)?.move;
   const player: Player = start.hasProperty("PL") || !first ? start.nextPlayer : first.player;
   const sgf = positionSgf(start, { player, comment: true });
+  const solution = answers.length ? solutionSgf(start, player) : undefined;
   return {
     id: hashText(sgf),
     sgf,
@@ -345,6 +546,7 @@ export function problemCard(
     pointsLost: 0,
     best: answers[0] ?? null,
     answers,
+    ...(solution ? { solution } : {}),
     source: { ...source, date: null, black: "", white: "" },
     added: now,
     due: now,
@@ -354,6 +556,191 @@ export function problemCard(
     lapses: 0,
     reviews: [],
   };
+}
+
+// ---------------------------------------------------------------- board orientation & color transforms
+export function isIdentityTransform(t: BoardTransform): boolean {
+  return t.rotation === 0 && !t.flip && !t.swapColors;
+}
+
+/** Pick a random board symmetry (8 for square boards, 4 for rectangular) and optional color swap. */
+export function randomTransform(
+  [sx, sy]: readonly [number, number],
+  opts: { orientation: boolean; colors: boolean },
+  rand: () => number = Math.random,
+): BoardTransform {
+  const rotations: (0 | 1 | 2 | 3)[] = sx === sy ? [0, 1, 2, 3] : [0, 2];
+  return {
+    rotation: opts.orientation ? rotations[Math.floor(rand() * rotations.length)] : 0,
+    flip: opts.orientation ? rand() < 0.5 : false,
+    swapColors: opts.colors ? rand() < 0.5 : false,
+  };
+}
+
+/** Apply `t` (horizontal flip then clockwise rotation) to board coordinates `[x, y]` (0-indexed from bottom-left). */
+export function transformCoords([x, y]: Coords, [sx, sy]: readonly [number, number], t: BoardTransform): Coords {
+  const fx = t.flip ? sx - 1 - x : x;
+  const fy = y;
+  switch (t.rotation) {
+    case 0:
+      return [fx, fy];
+    case 1:
+      return [fy, sx - 1 - fx];
+    case 2:
+      return [sx - 1 - fx, sy - 1 - fy];
+    case 3:
+      return [sx - 1 - fy, fx];
+  }
+}
+
+/** Invert `transformCoords`: map displayed coordinates back to the canonical board. */
+export function invertCoords([tx, ty]: Coords, [sx, sy]: readonly [number, number], t: BoardTransform): Coords {
+  let ux: number;
+  let uy: number;
+  switch (t.rotation) {
+    case 0:
+      [ux, uy] = [tx, ty];
+      break;
+    case 1:
+      [ux, uy] = [sx - 1 - ty, tx];
+      break;
+    case 2:
+      [ux, uy] = [sx - 1 - tx, sy - 1 - ty];
+      break;
+    case 3:
+      [ux, uy] = [ty, sx - 1 - tx];
+      break;
+  }
+  return [t.flip ? sx - 1 - ux : ux, uy];
+}
+
+/** Transform a GTP move string (like "Q16"); passes and invalid strings pass through unchanged. */
+export function transformMoveGtp(gtp: string, boardSize: readonly [number, number], t: BoardTransform): string {
+  if (!gtp || (!t.rotation && !t.flip)) return gtp;
+  try {
+    const m = Move.fromGtp(gtp);
+    if (!m.coords) return gtp;
+    return new Move(transformCoords(m.coords, boardSize, t)).gtp();
+  } catch {
+    return gtp;
+  }
+}
+
+/** Map a displayed GTP move string back to canonical coordinates. */
+export function invertMoveGtp(gtp: string, boardSize: readonly [number, number], t: BoardTransform): string {
+  if (!gtp || (!t.rotation && !t.flip)) return gtp;
+  try {
+    const m = Move.fromGtp(gtp);
+    if (!m.coords) return gtp;
+    return new Move(invertCoords(m.coords, boardSize, t)).gtp();
+  } catch {
+    return gtp;
+  }
+}
+
+const POINT_LIST_PROPS = new Set(["AB", "AW", "AE", "TR", "SQ", "CR", "MA"]);
+
+/** Transform an SGF point or compressed rectangle ("aa:cc") into one or more transformed SGF points. */
+function transformSgfPoints(value: string, boardSize: [number, number], t: BoardTransform): string[] {
+  if (value.includes(":")) {
+    const [a, b] = value.split(":");
+    const ma = Move.fromSgf(a, boardSize);
+    const mb = Move.fromSgf(b, boardSize);
+    if (!ma.coords || !mb.coords) return [value];
+    const [x0, x1] = [Math.min(ma.coords[0], mb.coords[0]), Math.max(ma.coords[0], mb.coords[0])];
+    const [y0, y1] = [Math.min(ma.coords[1], mb.coords[1]), Math.max(ma.coords[1], mb.coords[1])];
+    const out: string[] = [];
+    for (let x = x0; x <= x1; x++)
+      for (let y = y0; y <= y1; y++) out.push(new Move(transformCoords([x, y], boardSize, t)).sgf(boardSize));
+    return out;
+  }
+  const m = Move.fromSgf(value, boardSize);
+  if (!m.coords) return [value];
+  return [new Move(transformCoords(m.coords, boardSize, t)).sgf(boardSize)];
+}
+
+/** Return a transformed copy of an SGF tree (preserving the original), applying rotation, mirror and/or color swap. */
+export function transformTree(root: GameNode, t: BoardTransform): GameNode {
+  if (isIdentityTransform(t)) return root;
+  const boardSize = root.boardSize;
+  const swapKey = (k: string): string => {
+    if (!t.swapColors) return k;
+    switch (k) {
+      case "B":
+        return "W";
+      case "W":
+        return "B";
+      case "AB":
+        return "AW";
+      case "AW":
+        return "AB";
+      case "PB":
+        return "PW";
+      case "PW":
+        return "PB";
+      case "BR":
+        return "WR";
+      case "WR":
+        return "BR";
+      default:
+        return k;
+    }
+  };
+  const clone = (src: GameNode, parent?: GameNode): GameNode => {
+    const dst = new GameNode(parent);
+    for (const [rawKey, vals] of src.properties) {
+      const key = swapKey(rawKey);
+      if (rawKey === "B" || rawKey === "W") {
+        dst.addListProperty(
+          key,
+          vals.map((v) => {
+            const m = Move.fromSgf(v, boardSize);
+            return m.coords ? new Move(transformCoords(m.coords, boardSize, t)).sgf(boardSize) : v;
+          }),
+        );
+      } else if (POINT_LIST_PROPS.has(rawKey)) {
+        dst.addListProperty(
+          key,
+          vals.flatMap((v) => transformSgfPoints(v, boardSize, t)),
+        );
+      } else if (rawKey === "LB") {
+        dst.addListProperty(
+          key,
+          vals.map((v) => {
+            const sep = v.indexOf(":");
+            if (sep < 0) return v;
+            const m = Move.fromSgf(v.slice(0, sep), boardSize);
+            if (!m.coords) return v;
+            return `${new Move(transformCoords(m.coords, boardSize, t)).sgf(boardSize)}${v.slice(sep)}`;
+          }),
+        );
+      } else if (rawKey === "PL" && t.swapColors) {
+        dst.addListProperty(
+          key,
+          vals.map((v) => (v === "B" ? "W" : v === "W" ? "B" : v)),
+        );
+      } else if (rawKey === "KM" && t.swapColors) {
+        dst.addListProperty(
+          key,
+          vals.map((v) => {
+            const n = Number(v);
+            return Number.isFinite(n) && n !== 0 ? String(-n) : v;
+          }),
+        );
+      } else {
+        dst.addListProperty(key, [...vals]);
+      }
+    }
+    if (src.note) dst.note = src.note;
+    for (const child of src.children) clone(child, dst);
+    return dst;
+  };
+  return clone(root);
+}
+
+/** Parse and transform an SGF string in one step. */
+export function parseTransformedSgf(sgf: string, t: BoardTransform): GameNode {
+  return transformTree(parseSgf(sgf), t);
 }
 
 /** The cards of the problems in an SGF file, which may hold one problem or a collection of them. */

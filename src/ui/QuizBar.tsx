@@ -2,7 +2,8 @@
 // position comes from, then how the move played went, when the position comes back, and on to the next one.
 
 import { useEffect, useState } from "react";
-import { DAY } from "../core/deck";
+import type { Player } from "../core/constants";
+import { DAY, isTrivialVerdictComment, solutionLine, transformMoveGtp } from "../core/deck";
 import { t, tf } from "../core/i18n";
 import { platform } from "../state/platform";
 import { backToPosition, giveUp, nextCard, openCardGame, quizOf, useStore, type Quiz } from "../state/store";
@@ -46,30 +47,42 @@ export function QuizBar() {
   useStore((s) => s.tick); // the quiz changes with the game
   const quiz = quizOf(game);
   if (!game || !quiz) return null;
-  const { card, result } = quiz;
+  const { card, result, transform, boardSize } = quiz;
   const remaining = quiz.total - quiz.index;
   const problem = !!card.answers;
   const byAnswers = !!card.answers?.length;
+  const player: Player = transform.swapColors ? (card.player === "B" ? "W" : "B") : card.player;
+  const showMove = (m: string) => transformMoveGtp(m, boardSize, transform);
   const players = [`${card.source.black || "?"} – ${card.source.white || "?"}`, card.source.date]
     .filter(Boolean)
     .join(", ");
   const source = problem ? card.source.name : tf("deck:source", { game: players, move: card.moveNumber });
   const verdict = quizVerdict(quiz);
-  const best = card.best ?? quiz.position.candidateMoves.find((c) => c.order === 0)?.move ?? "–";
+  const best = card.best ? showMove(card.best) : (quiz.position.candidateMoves.find((c) => c.order === 0)?.move ?? "–");
+  const line = quiz.solutionRoot ? solutionLine(quiz.solutionRoot, player) : [];
   const answer = byAnswers
-    ? tf("deck:problem-answer", { moves: card.answers!.join(t("deck:or")) })
+    ? line.length > 1
+      ? tf("deck:problem-sequence", { moves: line.join(" → ") })
+      : tf("deck:problem-answer", { moves: card.answers!.map(showMove).join(t("deck:or")) })
     : problem
       ? tf("deck:problem-best", { best })
-      : tf("deck:answer", { played: card.played, lost: card.pointsLost.toFixed(1), best });
+      : tf("deck:answer", { played: showMove(card.played), lost: card.pointsLost.toFixed(1), best });
   const find = problem
-    ? t(card.player === "B" ? "deck:problem-B" : "deck:problem-W")
-    : t(card.player === "B" ? "deck:find-B" : "deck:find-W");
+    ? t(player === "B" ? "deck:problem-B" : "deck:problem-W")
+    : t(player === "B" ? "deck:find-B" : "deck:find-W");
+  const note = result?.comment && !isTrivialVerdictComment(result.comment) ? result.comment : null;
+  const replyNote =
+    quiz.lastReply?.comment && !isTrivialVerdictComment(quiz.lastReply.comment) ? quiz.lastReply.comment : null;
+  const canOpenGame = !problem && ((!!card.source.path && platform.isDesktop) || !!card.source.link);
   return (
     <div className="quiz-bar" role="region" aria-label={t("deck:title")}>
       <div className="quiz-text">
         {verdict ? (
           <>
-            <strong className={`verdict verdict-${verdict.tone}`}>{verdict.text}</strong>
+            <strong className={`verdict verdict-${verdict.tone}`}>
+              {verdict.text}
+              {note && <span className="quiz-comment"> — {note}</span>}
+            </strong>
             <span>
               {answer} {tf("deck:next-review", { when: dueLabel(result!.due, result!.at) })}
             </span>
@@ -77,23 +90,27 @@ export function QuizBar() {
         ) : (
           <>
             <strong className="quiz-title">
-              <span className={`stone-dot stone-dot-${card.player}`} aria-hidden="true" />
+              <span className={`stone-dot stone-dot-${player}`} aria-hidden="true" />
               {find}
             </strong>
             <span className="muted">
-              {quiz.answer ? tf("deck:checking", { move: quiz.answer.move!.gtp() }) : source}
+              {quiz.lastReply
+                ? `${tf("deck:opponent-replied", { move: quiz.lastReply.move })}${replyNote ? ` — ${replyNote}` : ""}`
+                : quiz.answer
+                  ? tf("deck:checking", { move: quiz.answer.move!.gtp() })
+                  : source}
               {quiz.total > 1 && ` · ${tf("deck:count", { index: quiz.index, total: quiz.total })}`}
             </span>
           </>
         )}
       </div>
       <div className="quiz-actions">
-        {!result && !quiz.answer && (
+        {!result && (!quiz.answer || !!quiz.solutionNode) && (
           <button className="text-button small" onClick={giveUp}>
             {t("deck:give-up")}
           </button>
         )}
-        {result && !problem && card.source.path && platform.isDesktop && (
+        {result && canOpenGame && (
           <button className="text-button small" onClick={() => void openCardGame(card)}>
             {t("deck:open-game")}
           </button>

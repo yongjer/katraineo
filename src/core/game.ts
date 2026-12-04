@@ -70,6 +70,8 @@ export class Game {
   sgfFilename: string | null;
   /** a name for a game without a file, such as the link it came from */
   title: string | null = null;
+  /** the web address the game was imported from (such as an OGS game page), if any */
+  sourceUrl: string | null = null;
   externalGame = false;
   regionOfInterest: number[] | null = null;
   /** insert mode: the original next move, whose line gets copied after the inserted moves */

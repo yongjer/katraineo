@@ -11,6 +11,8 @@ const fake = vi.hoisted(() => {
     data: {} as Record<string, string>,
     /** game records on disk, by path */
     files: {} as Record<string, string>,
+    /** web responses, by URL */
+    urls: {} as Record<string, string>,
     /** what the file and folder pickers choose */
     picked: {
       file: null as { contents: string; name: string; path: string | null } | null,
@@ -56,6 +58,10 @@ vi.mock("../src/state/platform", () => ({
       if (!(path in fake.files)) throw new Error(`no file ${path}`);
       return { contents: fake.files[path], name: path.split("/").pop()!, path };
     },
+    fetchText: async (url: string) => {
+      if (!(url in fake.urls)) throw new Error(`404 ${url}`);
+      return fake.urls[url];
+    },
   },
 }));
 
@@ -90,6 +96,7 @@ async function boot(problems: string[] = []) {
   vi.resetModules();
   fake.data = {};
   fake.files = {};
+  fake.urls = {};
   fake.picked = { file: null, folder: null };
   fake.queries.length = 0;
   const i18n = await import("../src/core/i18n");
@@ -300,5 +307,90 @@ describe("problems in the mistake deck", () => {
       message: "Problems added to the mistake deck: 2 (of 2 found) Unreadable: easy/broken.sgf",
       level: "error",
     });
+  });
+
+  it("plays opponent responses in multi-move problems until the line ends or fails", async () => {
+    const multi =
+      "(;GM[1]FF[4]SZ[9]AB[ba][bb][cb][db]AW[ab][ac][bc][cc][dc][ec][eb]PL[B]" +
+      "(;B[ea];W[fa];B[ga]C[RIGHT])(;B[ca];W[ea]C[Black dies.]))";
+    const { store, state, puzzles } = await boot([multi]);
+    const [problem] = puzzles;
+    await store.startReview([problem.id]);
+    const game = state().game!;
+    const quiz = store.quizOf(game)!;
+    expect(quiz.solutionNode).not.toBeNull();
+
+    // move 1: E9 -> opponent auto-replies F9, quiz stays open with hints hidden
+    store.playAt([4, 8]); // E9
+    await vi.waitFor(() => expect(quiz.lastReply?.move).toBe("F9"));
+    expect(quiz.result).toBeNull();
+    expect(store.quizHidesAnalysis(game)).toBe(true);
+    expect(game.currentNode.move?.gtp()).toBe("F9");
+    expect(game.currentNode.move?.player).toBe("W");
+
+    // move 2: G9 -> solved!
+    store.playAt([6, 8]); // G9
+    await vi.waitFor(() => expect(quiz.result).toMatchObject({ move: "E9", passed: true }));
+    expect(store.quizHidesAnalysis(game)).toBe(false);
+
+    // wrong move 1: C9 -> refutation E9 is played on the board with its comment
+    await store.startReview([problem.id]);
+    const failGame = state().game!;
+    const failQuiz = store.quizOf(failGame)!;
+    store.playAt([2, 8]); // C9
+    await vi.waitFor(() =>
+      expect(failQuiz.result).toMatchObject({ move: "C9", passed: false, comment: "Black dies." }),
+    );
+    expect(failGame.currentNode.move?.gtp()).toBe("E9");
+  });
+
+  it("applies randomized orientation and color swaps while storing canonical moves, and resets cards", async () => {
+    const { store, state, puzzles } = await boot([PROBLEM]);
+    const [problem] = puzzles;
+    await store.setDeckSettings({ randomizeOrientation: true, randomizeColors: true });
+    // rand() = 0.25 -> rotation 1 (90° CW), flip = false (< 0.5 is true! wait: 0.25 < 0.5 -> flip true, swapColors true)
+    const spy = vi.spyOn(Math, "random").mockReturnValue(0.25);
+    try {
+      await store.startReview([problem.id]);
+      const game = state().game!;
+      const quiz = store.quizOf(game)!;
+      expect(quiz.transform).toEqual({ rotation: 1, flip: true, swapColors: true });
+      expect(game.currentNode.nextPlayer).toBe("W"); // swapped from B to W
+
+      const { transformCoords } = await import("../src/core/deck");
+      const target = transformCoords([4, 8], [9, 9], quiz.transform); // transformed E9
+      store.playAt(target);
+      await vi.waitFor(() => expect(quiz.result?.passed).toBe(true));
+
+      const { readDeck } = await import("../src/core/deck");
+      await vi.waitFor(() => expect(readDeck(fake.data["deck.json"]).cards[2].reviews).toHaveLength(1));
+      // review stores the canonical coordinate ("E9"), not the rotated one
+      expect(readDeck(fake.data["deck.json"]).cards[2].reviews[0].move).toBe("E9");
+
+      await store.resetCardSchedule(problem.id);
+      const reset = readDeck(fake.data["deck.json"]).cards[2];
+      expect(reset).toMatchObject({ reps: 0, interval: 0, reviews: [] });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("opens an OGS-linked mistake card in a tab at the mistake's move", async () => {
+    const { store, state, white } = await boot();
+    const ogsLink = "https://online-go.com/game/42";
+    fake.urls["https://online-go.com/api/v1/games/42/sgf"] = GAME;
+    const ogsCard = { ...white, source: { ...white.source, path: null, link: ogsLink } };
+    await store.openCardGame(ogsCard);
+    const game = state().game!;
+    expect(game.sourceUrl).toBe(ogsLink);
+    expect(game.currentNode.depth).toBe(4);
+    expect(game.currentNode.move!.gtp()).toBe(white.played);
+
+    // opening again switches back to the same tab instead of downloading twice
+    const tab = state().activeTab;
+    store.newTab();
+    expect(state().activeTab).not.toBe(tab);
+    await store.openCardGame(ogsCard);
+    expect(state().activeTab).toBe(tab);
   });
 });
