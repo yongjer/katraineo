@@ -3081,3 +3081,83 @@ msgstr "Installer KataGo dans Docker"
 #, fuzzy
 msgid "engine:problem:docker"
 msgstr "Docker n'a pas pu démarrer le conteneur de KataGo. Vérifiez que Docker est démarré et que vous avez le droit de l'utiliser, que le pilote NVIDIA fonctionne (nvidia-smi) et que le NVIDIA Container Toolkit est installé."
+
+#, fuzzy
+msgid "progress:board-size"
+msgstr "Goban"
+
+#, fuzzy
+msgid "progress:color"
+msgstr "Couleur"
+
+#, fuzzy
+msgid "progress:search"
+msgstr "Filtrer par adversaire ou fichier…"
+
+#, fuzzy
+msgid "progress:no-matches"
+msgstr "Aucune partie ne correspond à ces filtres."
+
+#, fuzzy
+msgid "progress:clear-filters"
+msgstr "Effacer les filtres"
+
+#, fuzzy
+msgid "progress:remove"
+msgstr "Retirer des progrès"
+
+#, fuzzy
+msgid "deck:randomize-orientation"
+msgstr "Orientation aléatoire du goban"
+
+#, fuzzy
+msgid "deck:randomize-orientation:hint"
+msgstr "Tourne et retourne le goban en miroir pendant les révisions afin de lire la position plutôt que de reconnaître le coin."
+
+#, fuzzy
+msgid "deck:randomize-colors"
+msgstr "Inverser les couleurs au hasard"
+
+#, fuzzy
+msgid "deck:randomize-colors:hint"
+msgstr "Inverse parfois Noir et Blanc pendant les révisions."
+
+#, fuzzy
+msgid "deck:opponent-replied"
+msgstr "L'adversaire a joué {move} — continuez"
+
+#, fuzzy
+msgid "deck:problem-sequence"
+msgstr "Solution : {moves}."
+
+#, fuzzy
+msgid "deck:filter"
+msgstr "Positions affichées"
+
+#, fuzzy
+msgid "deck:filter-due"
+msgstr "À revoir"
+
+#, fuzzy
+msgid "deck:filter-mistakes"
+msgstr "Erreurs"
+
+#, fuzzy
+msgid "deck:filter-problems"
+msgstr "Problèmes"
+
+#, fuzzy
+msgid "deck:search"
+msgstr "Rechercher des parties ou des problèmes…"
+
+#, fuzzy
+msgid "deck:no-matches"
+msgstr "Aucune position ne correspond à ce filtre."
+
+#, fuzzy
+msgid "deck:practice-filtered"
+msgstr "S'entraîner sur celles-ci ({count})"
+
+#, fuzzy
+msgid "deck:reset-card"
+msgstr "Réinitialiser la progression"
