@@ -2659,3 +2659,22 @@ msgstr "在 Docker 中設定 KataGo"
 #. KataGo's container did not start
 msgid "engine:problem:docker"
 msgstr "Docker 無法啟動 KataGo 的容器。請確認 Docker 正在執行且你有使用權限、NVIDIA 驅動程式正常（nvidia-smi），並已安裝 NVIDIA Container Toolkit。"
+
+#. Progress filters and managing games
+msgid "progress:board-size"
+msgstr "棋盤"
+
+msgid "progress:color"
+msgstr "執色"
+
+msgid "progress:search"
+msgstr "依對手或檔名篩選…"
+
+msgid "progress:no-matches"
+msgstr "沒有符合篩選條件的對局。"
+
+msgid "progress:clear-filters"
+msgstr "清除篩選"
+
+msgid "progress:remove"
+msgstr "從進度中移除"
