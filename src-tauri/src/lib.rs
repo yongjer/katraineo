@@ -24,10 +24,11 @@ use tauri::{AppHandle, Emitter, Manager, RunEvent};
 #[cfg(all(test, unix))]
 static STARTS_PROGRAMS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-/// Store a game record passed from the OS and notify the UI: its path (a double-click, a command line argument, or a
-/// second instance), or on phones and tablets the URI of what another app opened or shared with this one.
+/// Queue a game record passed from the OS and notify the UI, which takes it from the queue: its path (a double-click, a
+/// command line argument, or a second instance), or on phones and tablets the URI of what another app opened or shared
+/// with this one.
 fn queue_open_file(app: &AppHandle, path: String) {
-    app.state::<files::PendingOpenFile>().set(path.clone());
+    app.state::<files::PendingOpenFiles>().push(path.clone());
     #[cfg(desktop)]
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
@@ -38,13 +39,13 @@ fn queue_open_file(app: &AppHandle, path: String) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let initial_file = files::first_game_file_arg(std::env::args().skip(1));
+    let initial_files = files::game_file_args(std::env::args().skip(1));
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_opener::init())
         .manage(engine::EngineState::default())
-        .manage(files::PendingOpenFile::new(initial_file));
+        .manage(files::PendingOpenFiles::new(initial_files));
 
     #[cfg(desktop)]
     {
@@ -52,8 +53,11 @@ pub fn run() {
             .plugin(tauri_plugin_updater::Builder::new().build())
             .plugin(tauri_plugin_window_state::Builder::default().build())
             .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-                if let Some(path) = files::first_game_file_arg(argv.into_iter().skip(1)) {
-                    queue_open_file(app, path);
+                let paths = files::game_file_args(argv.into_iter().skip(1));
+                if !paths.is_empty() {
+                    for path in paths {
+                        queue_open_file(app, path);
+                    }
                 } else if let Some(window) = app.get_webview_window("main") {
                     let _ = window.unminimize();
                     let _ = window.set_focus();
@@ -150,7 +154,6 @@ pub fn run() {
                     let s = path.to_string_lossy().into_owned();
                     if files::is_game_record_path(&s) {
                         queue_open_file(handle, s);
-                        break;
                     }
                 }
             }

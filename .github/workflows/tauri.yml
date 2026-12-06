@@ -255,10 +255,10 @@ jobs:
             "$katago" version
           done
           test -z "$(find deb/usr/lib squashfs-root/usr/lib -type f -name katago)"
-          # Not an absolute path: the AppImage shares this
-          # entry, and would then start the installed program instead of its own.
-          grep -Fx 'Exec=katraineo' deb/usr/share/applications/Katraineo.desktop
-          grep -Fx 'Exec=katraineo' squashfs-root/*.desktop
+          # Not an absolute path: the AppImage shares this entry, and would then start the installed program instead of
+          # its own. %F: a selection of game records opened together comes to one start of the app (src-tauri/src/lib.rs).
+          grep -Fx 'Exec=katraineo %F' deb/usr/share/applications/Katraineo.desktop
+          grep -Fx 'Exec=katraineo %F' squashfs-root/*.desktop
           test -x deb/usr/bin/katraineo
           test -x squashfs-root/usr/bin/katraineo
           # the GStreamer plugins WebKit needs to play the sounds (WAV files)
