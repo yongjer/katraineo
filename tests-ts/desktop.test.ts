@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { addRecentFile } from "../src/state/config";
 
 const fake = vi.hoisted(() => ({
-  pending: null as string | null,
+  pending: [] as string[],
   files: new Map<string, string>(),
   saved: [] as string[],
 }));
@@ -16,11 +16,7 @@ vi.mock("../src/state/platform", () => ({
     checkForUpdate: async () => null,
     makeTransport: () => ({ setHandlers() {}, async start() {}, async send() {}, async stop() {} }),
     transportKind: () => "fake",
-    takePendingOpenFile: async () => {
-      const p = fake.pending;
-      fake.pending = null;
-      return p;
-    },
+    takePendingOpenFile: async () => fake.pending.shift() ?? null,
     readGameFile: async (path: string) => {
       const contents = fake.files.get(path);
       if (!contents) throw new Error("missing");
@@ -44,7 +40,7 @@ describe("recent files & OS file opening", () => {
   it("opens a pending OS file on startup and records recent files", async () => {
     fake.files.set("/games/match.sgf", "(;GM[1]SZ[9]PB[Black]PW[White];B[ee];W[cc])");
     fake.files.set("/games/other.sgf", "(;GM[1]SZ[9];B[dd])");
-    fake.pending = "/games/match.sgf";
+    fake.pending = ["/games/match.sgf"];
     vi.resetModules();
     const store = await import("../src/state/store");
     await store.init();
@@ -56,5 +52,19 @@ describe("recent files & OS file opening", () => {
 
     store.clearRecentFiles();
     expect(store.useStore.getState().config.general.recent_files).toEqual([]);
+  });
+
+  it("opens every file the app is started with, each in a tab of its own", async () => {
+    // a selection opened from a file manager: Linux launchers pass all of the files to one start of the app (%F)
+    fake.files.set("/games/a.sgf", "(;GM[1]SZ[9];B[ee])");
+    fake.files.set("/games/b.sgf", "(;GM[1]SZ[9];B[dd])");
+    fake.pending = ["/games/a.sgf", "/games/b.sgf"];
+    vi.resetModules();
+    const store = await import("../src/state/store");
+    await store.init();
+    const state = store.useStore.getState();
+    expect(state.tabs.map((t) => t.game.sgfFilename)).toEqual(["/games/a.sgf", "/games/b.sgf"]);
+    expect(state.game?.sgfFilename).toBe("/games/b.sgf");
+    expect(fake.pending).toEqual([]);
   });
 });

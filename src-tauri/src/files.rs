@@ -1,5 +1,6 @@
 //! File access for game records and the user config.
 
+use std::collections::VecDeque;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -10,23 +11,24 @@ use std::time::Duration;
 use encoding_rs::{Encoding, UTF_8};
 use tauri::{AppHandle, Manager, State};
 
-/// A game record path passed from the OS before the frontend finished mounting.
+/// The game records passed from the OS that the window has not taken yet, oldest first: several at once when a file
+/// manager opens a selection of files (the Linux launchers pass them all to one process, `%F`).
 #[derive(Default)]
-pub struct PendingOpenFile(Mutex<Option<String>>);
+pub struct PendingOpenFiles(Mutex<VecDeque<String>>);
 
-impl PendingOpenFile {
-    pub fn new(initial: Option<String>) -> Self {
-        Self(Mutex::new(initial))
+impl PendingOpenFiles {
+    pub fn new(initial: Vec<String>) -> Self {
+        Self(Mutex::new(initial.into()))
     }
 
-    pub fn set(&self, path: String) {
-        if let Ok(mut guard) = self.0.lock() {
-            *guard = Some(path);
+    pub fn push(&self, path: String) {
+        if let Ok(mut queue) = self.0.lock() {
+            queue.push_back(path);
         }
     }
 
     pub fn take(&self) -> Option<String> {
-        self.0.lock().ok().and_then(|mut guard| guard.take())
+        self.0.lock().ok().and_then(|mut queue| queue.pop_front())
     }
 }
 
@@ -36,23 +38,20 @@ pub fn is_game_record_path(path: &str) -> bool {
     lower.ends_with(".sgf") || lower.ends_with(".gib") || lower.ends_with(".ngf")
 }
 
-/// Return the first non-flag CLI argument that looks like a game record path.
-pub fn first_game_file_arg<I, S>(args: I) -> Option<String>
+/// The command line arguments that look like game record paths (not flags), in order.
+pub fn game_file_args<I, S>(args: I) -> Vec<String>
 where
     I: IntoIterator<Item = S>,
     S: AsRef<str>,
 {
-    args.into_iter().find_map(|arg| {
-        let s = arg.as_ref();
-        if s.starts_with('-') || !is_game_record_path(s) {
-            return None;
-        }
-        Some(s.to_string())
-    })
+    args.into_iter()
+        .map(|arg| arg.as_ref().to_string())
+        .filter(|s| !s.starts_with('-') && is_game_record_path(s))
+        .collect()
 }
 
 #[tauri::command]
-pub fn take_pending_open_file(state: State<'_, PendingOpenFile>) -> Option<String> {
+pub fn take_pending_open_file(state: State<'_, PendingOpenFiles>) -> Option<String> {
     state.take()
 }
 
@@ -800,14 +799,24 @@ mod tests {
     }
 
     #[test]
-    fn picks_first_game_record_from_cli_args() {
+    fn picks_game_records_from_cli_args() {
         assert_eq!(
-            first_game_file_arg(["--flag", "notes.txt", "/games/match.SGF", "/games/other.gib"]),
-            Some("/games/match.SGF".into())
+            game_file_args(["--flag", "notes.txt", "/games/match.SGF", "/games/other.gib"]),
+            ["/games/match.SGF", "/games/other.gib"]
         );
-        assert_eq!(first_game_file_arg(["-open.sgf", "readme.md"]), None);
+        assert!(game_file_args(["-open.sgf", "readme.md"]).is_empty());
         assert!(is_game_record_path("game.gib"));
         assert!(is_game_record_path("game.NGF"));
         assert!(!is_game_record_path("game.txt"));
+    }
+
+    #[test]
+    fn pending_files_are_taken_in_order_once() {
+        let pending = PendingOpenFiles::new(vec!["/a.sgf".into(), "/b.gib".into()]);
+        pending.push("/c.ngf".into());
+        assert_eq!(pending.take().as_deref(), Some("/a.sgf"));
+        assert_eq!(pending.take().as_deref(), Some("/b.gib"));
+        assert_eq!(pending.take().as_deref(), Some("/c.ngf"));
+        assert_eq!(pending.take(), None);
     }
 }
