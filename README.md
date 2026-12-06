@@ -62,13 +62,13 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 - teaching mode, the point-loss dots, the performance report and the tsumego frame;
 - nearly all of the keyboard shortcuts.
 
-**What changes**, compared as of KaTrain 1.20.0 and Katraineo 2.6.0:
+**What changes**, compared as of KaTrain 1.20.1 and Katraineo 2.7.0:
 
 | | KaTrain | Katraineo |
 | --- | --- | --- |
 | Built with | Python + Kivy | Tauri v2 (Rust) + React + TypeScript, on the system's web view |
-| Download size (Windows / macOS) | 152 MB / 91 MB | 48 MB / 51 MB (KataGo and a model are bundled in both apps) |
-| Linux | `pipx install katrain` (Python 3.11+) | `.deb` and AppImage |
+| Download size (Windows / macOS) | 152 MB / 93 MB | 48 MB / 51 MB (KataGo and a model are bundled in both apps) |
+| Linux | an AppImage (since 1.20.1), or `pipx install katrain` (Python 3.11+) | `.deb` and AppImage |
 | Package managers | PyPI; a Homebrew cask that can lag behind releases | a Homebrew Cask and a Scoop manifest are attached to every release |
 | Updates | download each release by hand | signed in-app updates |
 | Open games | one at a time | tabs, each analyzed in the background |
