@@ -3012,3 +3012,83 @@ msgstr "Docker에 KataGo 설치하기"
 #, fuzzy
 msgid "engine:problem:docker"
 msgstr "Docker가 KataGo 컨테이너를 시작하지 못했습니다. Docker가 실행 중이고 사용할 권한이 있는지, NVIDIA 드라이버가 정상인지(nvidia-smi), NVIDIA Container Toolkit이 설치되어 있는지 확인하세요."
+
+#, fuzzy
+msgid "progress:board-size"
+msgstr "바둑판"
+
+#, fuzzy
+msgid "progress:color"
+msgstr "돌 색"
+
+#, fuzzy
+msgid "progress:search"
+msgstr "상대 또는 파일명으로 필터…"
+
+#, fuzzy
+msgid "progress:no-matches"
+msgstr "이 필터에 맞는 대국이 없습니다."
+
+#, fuzzy
+msgid "progress:clear-filters"
+msgstr "필터 지우기"
+
+#, fuzzy
+msgid "progress:remove"
+msgstr "성장 기록에서 빼기"
+
+#, fuzzy
+msgid "deck:randomize-orientation"
+msgstr "바둑판 방향 무작위 변경"
+
+#, fuzzy
+msgid "deck:randomize-orientation:hint"
+msgstr "복습할 때 바둑판을 무작위로 회전·반전하여 귀 위치가 아니라 수읽기로 풀도록 합니다."
+
+#, fuzzy
+msgid "deck:randomize-colors"
+msgstr "흑백 무작위 바꾸기"
+
+#, fuzzy
+msgid "deck:randomize-colors:hint"
+msgstr "복습할 때 흑과 백을 무작위로 바꿉니다."
+
+#, fuzzy
+msgid "deck:opponent-replied"
+msgstr "상대가 {move}에 응수 — 계속 두세요"
+
+#, fuzzy
+msgid "deck:problem-sequence"
+msgstr "정답 수순: {moves}."
+
+#, fuzzy
+msgid "deck:filter"
+msgstr "표시할 문제"
+
+#, fuzzy
+msgid "deck:filter-due"
+msgstr "복습할 문제"
+
+#, fuzzy
+msgid "deck:filter-mistakes"
+msgstr "실전 실수"
+
+#, fuzzy
+msgid "deck:filter-problems"
+msgstr "문제"
+
+#, fuzzy
+msgid "deck:search"
+msgstr "대국이나 문제 검색…"
+
+#, fuzzy
+msgid "deck:no-matches"
+msgstr "이 필터에 맞는 문제가 없습니다."
+
+#, fuzzy
+msgid "deck:practice-filtered"
+msgstr "필터된 문제 연습 ({count})"
+
+#, fuzzy
+msgid "deck:reset-card"
+msgstr "진행 상태 초기화"

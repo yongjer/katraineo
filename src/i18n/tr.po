@@ -3143,3 +3143,83 @@ msgstr "KataGo'yu Docker'da kur"
 #, fuzzy
 msgid "engine:problem:docker"
 msgstr "Docker, KataGo'nun kapsayıcısını başlatamadı. Docker'ın çalıştığını ve onu kullanma izniniz olduğunu, NVIDIA sürücüsünün çalıştığını (nvidia-smi) ve NVIDIA Container Toolkit'in yüklü olduğunu kontrol edin."
+
+#, fuzzy
+msgid "progress:board-size"
+msgstr "Tahta"
+
+#, fuzzy
+msgid "progress:color"
+msgstr "Renk"
+
+#, fuzzy
+msgid "progress:search"
+msgstr "Rakibe veya dosyaya göre filtrele…"
+
+#, fuzzy
+msgid "progress:no-matches"
+msgstr "Bu filtrelere uyan oyun yok."
+
+#, fuzzy
+msgid "progress:clear-filters"
+msgstr "Filtreleri temizle"
+
+#, fuzzy
+msgid "progress:remove"
+msgstr "İlerlemeden çıkar"
+
+#, fuzzy
+msgid "deck:randomize-orientation"
+msgstr "Tahta yönünü rastgele değiştir"
+
+#, fuzzy
+msgid "deck:randomize-orientation:hint"
+msgstr "Köşeyi ezberlemek yerine konumu okumanız için tekrarlarda tahtayı rastgele döndürür ve yansıtır."
+
+#, fuzzy
+msgid "deck:randomize-colors"
+msgstr "Taş renklerini rastgele değiştir"
+
+#, fuzzy
+msgid "deck:randomize-colors:hint"
+msgstr "Tekrarlarda bazen siyah ve beyazı yer değiştirir."
+
+#, fuzzy
+msgid "deck:opponent-replied"
+msgstr "Rakip {move} oynadı — devam edin"
+
+#, fuzzy
+msgid "deck:problem-sequence"
+msgstr "Çözüm: {moves}."
+
+#, fuzzy
+msgid "deck:filter"
+msgstr "Gösterilen konumlar"
+
+#, fuzzy
+msgid "deck:filter-due"
+msgstr "Vakti gelenler"
+
+#, fuzzy
+msgid "deck:filter-mistakes"
+msgstr "Hatalar"
+
+#, fuzzy
+msgid "deck:filter-problems"
+msgstr "Problemler"
+
+#, fuzzy
+msgid "deck:search"
+msgstr "Oyun veya problem ara…"
+
+#, fuzzy
+msgid "deck:no-matches"
+msgstr "Bu filtreye uyan konum yok."
+
+#, fuzzy
+msgid "deck:practice-filtered"
+msgstr "Bunlarla alıştırma yap ({count})"
+
+#, fuzzy
+msgid "deck:reset-card"
+msgstr "İlerlemeyi sıfırla"

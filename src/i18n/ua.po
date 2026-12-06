@@ -3129,3 +3129,83 @@ msgstr "Установити KataGo в Docker"
 #, fuzzy
 msgid "engine:problem:docker"
 msgstr "Docker не зміг запустити контейнер KataGo. Перевірте, що Docker запущено й у вас є права на його використання, що драйвер NVIDIA працює (nvidia-smi) і що встановлено NVIDIA Container Toolkit."
+
+#, fuzzy
+msgid "progress:board-size"
+msgstr "Дошка"
+
+#, fuzzy
+msgid "progress:color"
+msgstr "Колір"
+
+#, fuzzy
+msgid "progress:search"
+msgstr "Фільтр за суперником або файлом…"
+
+#, fuzzy
+msgid "progress:no-matches"
+msgstr "Немає партій, що відповідають цим фільтрам."
+
+#, fuzzy
+msgid "progress:clear-filters"
+msgstr "Очистити фільтри"
+
+#, fuzzy
+msgid "progress:remove"
+msgstr "Прибрати з прогресу"
+
+#, fuzzy
+msgid "deck:randomize-orientation"
+msgstr "Випадкова орієнтація дошки"
+
+#, fuzzy
+msgid "deck:randomize-orientation:hint"
+msgstr "Повертає й віддзеркалює дошку під час повторення, щоб ви читали позицію, а не впізнавали кут."
+
+#, fuzzy
+msgid "deck:randomize-colors"
+msgstr "Випадкова зміна кольорів"
+
+#, fuzzy
+msgid "deck:randomize-colors:hint"
+msgstr "Іноді міняє чорних і білих місцями під час повторення."
+
+#, fuzzy
+msgid "deck:opponent-replied"
+msgstr "Суперник відповів {move} — продовжуйте"
+
+#, fuzzy
+msgid "deck:problem-sequence"
+msgstr "Розв'язок: {moves}."
+
+#, fuzzy
+msgid "deck:filter"
+msgstr "Показані позиції"
+
+#, fuzzy
+msgid "deck:filter-due"
+msgstr "До повторення"
+
+#, fuzzy
+msgid "deck:filter-mistakes"
+msgstr "Помилки"
+
+#, fuzzy
+msgid "deck:filter-problems"
+msgstr "Задачі"
+
+#, fuzzy
+msgid "deck:search"
+msgstr "Пошук партій або задач…"
+
+#, fuzzy
+msgid "deck:no-matches"
+msgstr "Немає позицій, що відповідають цьому фільтру."
+
+#, fuzzy
+msgid "deck:practice-filtered"
+msgstr "Тренуватися на цих ({count})"
+
+#, fuzzy
+msgid "deck:reset-card"
+msgstr "Скинути прогрес"

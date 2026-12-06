@@ -3075,3 +3075,83 @@ msgstr "Docker で KataGo を使えるようにする"
 #, fuzzy
 msgid "engine:problem:docker"
 msgstr "Docker が KataGo のコンテナを起動できませんでした。Docker が動いていて使う権限があること、NVIDIA のドライバーが正常なこと（nvidia-smi）、NVIDIA Container Toolkit がインストールされていることを確認してください。"
+
+#, fuzzy
+msgid "progress:board-size"
+msgstr "盤面"
+
+#, fuzzy
+msgid "progress:color"
+msgstr "手番"
+
+#, fuzzy
+msgid "progress:search"
+msgstr "対戦相手やファイル名で絞り込み…"
+
+#, fuzzy
+msgid "progress:no-matches"
+msgstr "条件に一致する対局がありません。"
+
+#, fuzzy
+msgid "progress:clear-filters"
+msgstr "絞り込みを解除"
+
+#, fuzzy
+msgid "progress:remove"
+msgstr "上達記録から削除"
+
+#, fuzzy
+msgid "deck:randomize-orientation"
+msgstr "盤面の向きをランダムにする"
+
+#, fuzzy
+msgid "deck:randomize-orientation:hint"
+msgstr "復習時に盤面をランダムに回転・反転し、隅の位置で答えを覚えずに読み直せるようにします。"
+
+#, fuzzy
+msgid "deck:randomize-colors"
+msgstr "黒白をランダムに入れ替える"
+
+#, fuzzy
+msgid "deck:randomize-colors:hint"
+msgstr "復習時に黒と白をランダムに入れ替えます。"
+
+#, fuzzy
+msgid "deck:opponent-replied"
+msgstr "相手は {move} — 続けてください"
+
+#, fuzzy
+msgid "deck:problem-sequence"
+msgstr "正解手順：{moves}。"
+
+#, fuzzy
+msgid "deck:filter"
+msgstr "表示する局面"
+
+#, fuzzy
+msgid "deck:filter-due"
+msgstr "復習対象"
+
+#, fuzzy
+msgid "deck:filter-mistakes"
+msgstr "実戦の悪手"
+
+#, fuzzy
+msgid "deck:filter-problems"
+msgstr "問題"
+
+#, fuzzy
+msgid "deck:search"
+msgstr "対局や問題を検索…"
+
+#, fuzzy
+msgid "deck:no-matches"
+msgstr "条件に一致する局面がありません。"
+
+#, fuzzy
+msgid "deck:practice-filtered"
+msgstr "絞り込んだ問題を練習（{count}）"
+
+#, fuzzy
+msgid "deck:reset-card"
+msgstr "復習履歴をリセット"

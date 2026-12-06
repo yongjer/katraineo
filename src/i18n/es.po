@@ -3121,3 +3121,83 @@ msgstr "Configurar KataGo en Docker"
 #, fuzzy
 msgid "engine:problem:docker"
 msgstr "Docker no pudo iniciar el contenedor de KataGo. Comprueba que Docker esté en marcha y que tengas permiso para usarlo, que el controlador de NVIDIA funcione (nvidia-smi) y que NVIDIA Container Toolkit esté instalado."
+
+#, fuzzy
+msgid "progress:board-size"
+msgstr "Tablero"
+
+#, fuzzy
+msgid "progress:color"
+msgstr "Color"
+
+#, fuzzy
+msgid "progress:search"
+msgstr "Filtrar por rival o archivo…"
+
+#, fuzzy
+msgid "progress:no-matches"
+msgstr "Ninguna partida coincide con estos filtros."
+
+#, fuzzy
+msgid "progress:clear-filters"
+msgstr "Limpiar filtros"
+
+#, fuzzy
+msgid "progress:remove"
+msgstr "Quitar del progreso"
+
+#, fuzzy
+msgid "deck:randomize-orientation"
+msgstr "Orientación aleatoria del tablero"
+
+#, fuzzy
+msgid "deck:randomize-orientation:hint"
+msgstr "Rota y refleja el tablero al repasar para que leas la posición en lugar de reconocer la esquina."
+
+#, fuzzy
+msgid "deck:randomize-colors"
+msgstr "Intercambiar colores al azar"
+
+#, fuzzy
+msgid "deck:randomize-colors:hint"
+msgstr "A veces intercambia negras y blancas durante el repaso."
+
+#, fuzzy
+msgid "deck:opponent-replied"
+msgstr "El rival jugó {move} — continúa"
+
+#, fuzzy
+msgid "deck:problem-sequence"
+msgstr "Solución: {moves}."
+
+#, fuzzy
+msgid "deck:filter"
+msgstr "Mostrar posiciones"
+
+#, fuzzy
+msgid "deck:filter-due"
+msgstr "Pendientes"
+
+#, fuzzy
+msgid "deck:filter-mistakes"
+msgstr "Errores"
+
+#, fuzzy
+msgid "deck:filter-problems"
+msgstr "Problemas"
+
+#, fuzzy
+msgid "deck:search"
+msgstr "Buscar partidas o problemas…"
+
+#, fuzzy
+msgid "deck:no-matches"
+msgstr "Ninguna posición coincide con este filtro."
+
+#, fuzzy
+msgid "deck:practice-filtered"
+msgstr "Practicar estas ({count})"
+
+#, fuzzy
+msgid "deck:reset-card"
+msgstr "Reiniciar progreso"
