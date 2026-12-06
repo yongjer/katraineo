@@ -46,15 +46,17 @@ async function start() {
   else void loadThemes();
   set({ config, ready: true, lang: config.general.lang });
   const autosave = await platform.loadAutosave?.().catch(() => null);
-  const pendingPath = await platform.takePendingOpenFile?.().catch(() => null);
+  // the game records the app was started with: one, or a selection of files opened together
+  const pendingPaths: string[] = [];
+  for (let path; (path = await platform.takePendingOpenFile?.().catch(() => null));) pendingPaths.push(path);
   // the autosave stays as it is while recovering it is on offer (also next to a file to open: Android starts an app it
   // ended in the background with the file it was last given)
   if (autosave?.trim()) set({ recoverySgf: autosave });
   await startEngine();
   newGame(undefined, { fromConfig: true });
-  if (pendingPath) await openGamePath(pendingPath);
+  for (const path of pendingPaths) await openGamePath(path);
   if (autosave?.trim()) set({ dialog: "recovery" });
-  else if (!pendingPath) {
+  else if (!pendingPaths.length) {
     // which server, on the first start of the web version or of the app for phones and tablets
     if (remoteOnly && !config.engine.remote_url?.trim()) set({ dialog: "settings" });
     else if (getEngine()?.state === "dead") set({ dialog: "engine" });

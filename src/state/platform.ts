@@ -134,8 +134,9 @@ export interface Platform {
   /** Read a game file at a known disk path (recent files, OS file open). */
   readGameFile(path: string): Promise<OpenedFile>;
   /**
-   * Consume a game file path passed by the OS before the UI mounted; on phones and tablets the URI of a file, or a link
-   * or a text (as a data: URL), that another app opened or shared with this one.
+   * Take the next game file path passed by the OS (null when there is none left): several when a file manager opens a
+   * selection of files. On phones and tablets the URI of a file, or a link or a text (as a data: URL), that another app
+   * opened or shared with this one.
    */
   takePendingOpenFile(): Promise<string | null>;
   /** Subscribe to game file paths forwarded by the OS while running (double-click, second instance). */
@@ -456,9 +457,13 @@ const tauriPlatform: Platform = {
     const { invoke } = await import("@tauri-apps/api/core");
     return invoke<string | null>("take_pending_open_file");
   },
+  /** Taken from the app rather than the event, so that each file is opened once: here, or by the start of the app. */
   async onOpenGameFile(cb) {
     const { listen } = await import("@tauri-apps/api/event");
-    return listen<string>("open-game-file", (e) => cb(e.payload));
+    const { invoke } = await import("@tauri-apps/api/core");
+    return listen("open-game-file", async () => {
+      for (let path; (path = await invoke<string | null>("take_pending_open_file"));) cb(path);
+    });
   },
   async onFileDrop(cb) {
     const { getCurrentWebview } = await import("@tauri-apps/api/webview");
@@ -919,8 +924,7 @@ const mobilePlatform: Platform = {
   async onOpenGameFile(cb) {
     const { listen } = await import("@tauri-apps/api/event");
     return listen("open-game-file", async () => {
-      const uri = await tauriPlatform.takePendingOpenFile();
-      if (uri) cb(uri);
+      for (let uri; (uri = await tauriPlatform.takePendingOpenFile());) cb(uri);
     });
   },
   /** A game record that another app opened or shared with this one, by its URI: a copy, with no path to save to. */
