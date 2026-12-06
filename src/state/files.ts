@@ -373,16 +373,23 @@ async function openText(text: string) {
 }
 
 /** Download and open the game record behind a link: an SGF file, or a game or review on OGS. */
-export async function importUrl(text: string) {
+export async function importUrl(text: string): Promise<boolean> {
   const link = gameRecordLink(text);
   if (!link) {
     setStatus(tf("import:not-a-link", { contents: text.trim().slice(0, 50) }), "error");
-    return;
+    return false;
   }
-  await importFromLink(text, link);
+  return importFromLink(text, link);
 }
 
-async function importFromLink(text: string, link: GameRecordLink) {
+/** Canonical page URL for a downloaded game record (e.g. OGS game page rather than its API SGF endpoint). */
+function canonicalSourceUrl(url: string): string {
+  const m = /^https?:\/\/online-go\.com\/api\/v1\/(games|reviews)\/(\d+)\/sgf$/i.exec(url);
+  if (m) return `https://online-go.com/${m[1] === "games" ? "game" : "review"}/${m[2]}`;
+  return url;
+}
+
+async function importFromLink(text: string, link: GameRecordLink): Promise<boolean> {
   log(`Recognized url: ${link.url}`, "info");
   setStatus(tf("import:downloading", { name: link.name }), "info");
   let sgf: string;
@@ -390,28 +397,30 @@ async function importFromLink(text: string, link: GameRecordLink) {
     sgf = await platform.fetchText(link.url);
   } catch (e) {
     setStatus(tf("Failed to import from clipboard", { error: String(e), contents: text.trim().slice(0, 50) }), "error");
-    return;
+    return false;
   }
-  importSgf(sgf, link.name);
+  return importSgf(sgf, link.name, canonicalSourceUrl(link.url));
 }
 
 /** Open a game record from the clipboard or a download (`name` for a download). */
-function importSgf(text: string, name: string | null) {
+function importSgf(text: string, name: string | null, sourceUrl: string | null = null): boolean {
   let tree: GameNode;
   try {
     tree = parseSgf(text);
   } catch (e) {
     setStatus(tf("Failed to import from clipboard", { error: String(e), contents: text.slice(0, 50) }), "error");
-    return;
+    return false;
   }
   stashActiveTab();
   const engine = getEngine();
   engine?.focusGame();
   const game = new Game(host, engine, { moveTree: tree, analyzeFast: true });
   game.title = name;
+  game.sourceUrl = sourceUrl;
   game.redo(9999);
   reviewWithHumans();
   startGame(game, MODE_ANALYZE);
   if (name) setStatus(tf("import:done", { name }), "info");
   log(name ? `Imported ${name}.` : "Imported game from clipboard.", "info");
+  return true;
 }

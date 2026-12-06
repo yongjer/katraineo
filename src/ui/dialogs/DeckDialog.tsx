@@ -1,9 +1,9 @@
 // The mistake deck (src/state/deck.ts): reviewing the positions due, adding the mistakes of the game on screen,
 // importing problems, the settings, and the positions with when each comes back.
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Player } from "../../core/constants";
-import { dueCards, isDue, RUN_SIZE, type DeckCard } from "../../core/deck";
+import { dueCards, filterCards, isDue, RUN_SIZE, type DeckCard, type DeckFilterKind } from "../../core/deck";
 import { t, tf } from "../../core/i18n";
 import {
   addGameMistakes,
@@ -13,6 +13,7 @@ import {
   openDialog,
   quizOf,
   removeCard,
+  resetCardSchedule,
   setDeckSettings,
   startReview,
   useStore,
@@ -100,6 +101,20 @@ export function DeckDialog() {
                   onValue={(v) => void setDeckSettings({ newPerDay: Math.max(1, Math.round(v)) })}
                 />
               </Field>
+              <Field label={t("deck:randomize-orientation")} hint={t("deck:randomize-orientation:hint")}>
+                <input
+                  type="checkbox"
+                  checked={deck.settings.randomizeOrientation}
+                  onChange={(e) => void setDeckSettings({ randomizeOrientation: e.target.checked })}
+                />
+              </Field>
+              <Field label={t("deck:randomize-colors")} hint={t("deck:randomize-colors:hint")}>
+                <input
+                  type="checkbox"
+                  checked={deck.settings.randomizeColors}
+                  onChange={(e) => void setDeckSettings({ randomizeColors: e.target.checked })}
+                />
+              </Field>
             </div>
           </section>
           {deck.cards.length > 0 && <Cards cards={deck.cards} now={now} />}
@@ -145,70 +160,131 @@ function FromThisGame() {
   );
 }
 
+const DECK_FILTERS: [DeckFilterKind, string][] = [
+  ["all", "progress:all"],
+  ["due", "deck:filter-due"],
+  ["mistakes", "deck:filter-mistakes"],
+  ["problems", "deck:filter-problems"],
+];
+
 function Cards({ cards, now }: { cards: DeckCard[]; now: number }) {
-  const sorted = [...cards].sort((a, b) => a.due - b.due);
+  const [kind, setKind] = useState<DeckFilterKind>("all");
+  const [query, setQuery] = useState("");
+  const filtered = useMemo(
+    () => filterCards(cards, { kind, query }, now).sort((a, b) => a.due - b.due),
+    [cards, kind, query, now],
+  );
+  const filtering = kind !== "all" || query.trim() !== "";
   return (
-    <div className="progress-table-wrap">
-      <table className="progress-table deck-table">
-        <thead>
-          <tr>
-            <th>
-              <span className="visually-hidden">{t("deck:position")}</span>
-            </th>
-            <th>{t("deck:game")}</th>
-            <th>{t("deck:move")}</th>
-            <th className="num">{t("deck:lost")}</th>
-            <th>{t("deck:next-review-short")}</th>
-            <th className="num">{t("deck:tries")}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((card) => {
-            const passed = card.reviews.filter((r) => r.passed).length;
-            return (
-              <tr key={card.id}>
-                <td className="deck-preview">
-                  <PositionPreview sgf={card.sgf} />
-                </td>
-                <td className="deck-game" title={card.source.path ?? card.source.name}>
-                  <CardSource card={card} />
-                </td>
-                <td>
-                  <span className="move-name">
-                    <span
-                      className={`stone-dot stone-dot-${card.player}`}
-                      role="img"
-                      aria-label={t(card.player === "B" ? "setup:black" : "setup:white")}
-                    />
-                    {card.answers
-                      ? t("deck:problem")
-                      : tf("deck:move-at", { move: card.played, number: card.moveNumber })}
-                  </span>
-                </td>
-                <td className="num">{card.answers ? "–" : `−${card.pointsLost.toFixed(1)}`}</td>
-                <td className={isDue(card, now) ? "deck-due" : ""}>
-                  {card.reviews.length ? dueLabel(card.due, now) : t("deck:new")}
-                </td>
-                <td className="num">{card.reviews.length ? `${passed}/${card.reviews.length}` : "–"}</td>
-                <td className="deck-actions">
-                  <button className="text-button small" onClick={() => void startReview([card.id])}>
-                    {t("deck:practice")}
-                  </button>
-                  <button
-                    className="icon-button small"
-                    aria-label={t("deck:remove")}
-                    title={t("deck:remove")}
-                    onClick={() => void removeCard(card.id)}
-                  >
-                    ✕
-                  </button>
-                </td>
+    <section className="deck-section">
+      <div className="deck-filter-bar">
+        <div className="tabs" role="radiogroup" aria-label={t("deck:filter")}>
+          {DECK_FILTERS.map(([id, label]) => (
+            <button
+              key={id}
+              role="radio"
+              aria-checked={kind === id}
+              className={kind === id ? "active" : ""}
+              onClick={() => setKind(id)}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          className="filter-search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("deck:search")}
+          aria-label={t("deck:search")}
+          spellCheck={false}
+        />
+        {filtering && filtered.length > 0 && (
+          <button
+            className="text-button small"
+            onClick={() => void startReview(filtered.slice(0, RUN_SIZE).map((c) => c.id))}
+          >
+            {tf("deck:practice-filtered", { count: Math.min(filtered.length, RUN_SIZE) })}
+          </button>
+        )}
+      </div>
+      {!filtered.length ? (
+        <p className="muted deck-hint">{t("deck:no-matches")}</p>
+      ) : (
+        <div className="progress-table-wrap">
+          <table className="progress-table deck-table">
+            <thead>
+              <tr>
+                <th>
+                  <span className="visually-hidden">{t("deck:position")}</span>
+                </th>
+                <th>{t("deck:game")}</th>
+                <th>{t("deck:move")}</th>
+                <th className="num">{t("deck:lost")}</th>
+                <th>{t("deck:next-review-short")}</th>
+                <th className="num">{t("deck:tries")}</th>
+                <th />
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+            </thead>
+            <tbody>
+              {filtered.map((card) => {
+                const passed = card.reviews.filter((r) => r.passed).length;
+                return (
+                  <tr key={card.id}>
+                    <td className="deck-preview">
+                      <PositionPreview sgf={card.sgf} />
+                    </td>
+                    <td className="deck-game" title={card.source.path ?? card.source.link ?? card.source.name}>
+                      <CardSource card={card} />
+                    </td>
+                    <td>
+                      <span className="move-name">
+                        <span
+                          className={`stone-dot stone-dot-${card.player}`}
+                          role="img"
+                          aria-label={t(card.player === "B" ? "setup:black" : "setup:white")}
+                        />
+                        {card.answers
+                          ? t("deck:problem")
+                          : tf("deck:move-at", { move: card.played, number: card.moveNumber })}
+                      </span>
+                    </td>
+                    <td className="num">{card.answers ? "–" : `−${card.pointsLost.toFixed(1)}`}</td>
+                    <td className={isDue(card, now) ? "deck-due" : ""}>
+                      {card.reviews.length ? dueLabel(card.due, now) : t("deck:new")}
+                    </td>
+                    <td className="num">{card.reviews.length ? `${passed}/${card.reviews.length}` : "–"}</td>
+                    <td className="deck-actions">
+                      <button className="text-button small" onClick={() => void startReview([card.id])}>
+                        {t("deck:practice")}
+                      </button>
+                      {card.reviews.length > 0 && (
+                        <button
+                          className="icon-button small"
+                          aria-label={t("deck:reset-card")}
+                          title={t("deck:reset-card")}
+                          onClick={() => void resetCardSchedule(card.id)}
+                        >
+                          ↺
+                        </button>
+                      )}
+                      <button
+                        className="icon-button small"
+                        aria-label={t("deck:remove")}
+                        title={t("deck:remove")}
+                        onClick={() => void removeCard(card.id)}
+                      >
+                        ✕
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
