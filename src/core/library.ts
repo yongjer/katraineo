@@ -150,10 +150,26 @@ export function gameDate(dt: string | null | undefined): string | null {
   return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
 }
 
-/** Who won, from an RE property ("B+R", "W+3.5", "黑中盤勝" is not understood). */
+/** Results that mean no side won (a draw, jigo, or void game). */
+const DRAW_RESULT = /\b(draw|jigo|void)\b|和棋|平局|持碁|無勝負|无胜负|무승부|무효/i;
+
+/**
+ * Who won, from an RE property: standard SGF ("B+R", "W+3.5"), English ("Black wins"), or Chinese, Japanese and Korean
+ * records ("黑中盤勝", "白胜2.5目", "黒中押し勝ち", "흑 불계승").
+ */
 export function winnerOf(result: string): Player | null {
-  const m = /^\s*([BW])\+/i.exec(result);
-  return m ? (m[1].toUpperCase() as Player) : null;
+  const s = result.trim();
+  if (!s || DRAW_RESULT.test(s)) return null;
+  const sgf = /^([BW])\+/i.exec(s);
+  if (sgf) return sgf[1].toUpperCase() as Player;
+  if (/^black\s*(?:\+|wins?\b)/i.test(s)) return "B";
+  if (/^white\s*(?:\+|wins?\b)/i.test(s)) return "W";
+  // Chinese, Japanese and Korean results start with the winner's color and name how they won
+  const winTerm =
+    /[勝胜贏赢勝ち승+]|中[盤盘押]|半目|目|子|집|[時时][間间]|超[時时]|不[戰战]|棄權|弃权|反則|불계|시간|반칙/;
+  if (/^[黑黒흑]/.test(s) && winTerm.test(s.slice(1))) return "B";
+  if (/^[白백]/.test(s) && winTerm.test(s.slice(1))) return "W";
+  return null;
 }
 
 /** The statistics of each player in each phase of an analyzed game: the moves of its main line. */
@@ -263,17 +279,44 @@ export function myGames(library: Library): MyGame[] {
     const color = myColor(entry, library.myNames);
     if (!color || (entry.stats[color].game?.moves ?? 0) < MIN_MY_MOVES) continue;
     const other: Player = color === "B" ? "W" : "B";
+    const winner = entry.winner ?? winnerOf(entry.result);
     games.push({
       entry,
       color,
       opponent: entry.players[other],
-      won: entry.winner ? entry.winner === color : null,
+      won: winner ? winner === color : null,
       stats: entry.stats[color],
       rank: entry.ranks?.[color].game ?? null,
       day: entry.date ?? isoDay(entry.analyzedAt),
     });
   }
   return games.sort((a, b) => a.day.localeCompare(b.day) || a.entry.analyzedAt - b.entry.analyzedAt);
+}
+
+/** Filters for the games shown in Progress. */
+export interface ProgressFilter {
+  size?: number | null;
+  color?: Player | null;
+  query?: string;
+}
+
+/** The board sizes present in `games`, largest first (19, 13, 9, …). */
+export function boardSizes(games: MyGame[]): number[] {
+  return [...new Set(games.map((g) => g.entry.size))].sort((a, b) => b - a);
+}
+
+/** The games matching `filter`: board size, color played, and opponent or game name. */
+export function filterMyGames(games: MyGame[], filter: ProgressFilter): MyGame[] {
+  const q = filter.query?.trim().toLowerCase() ?? "";
+  return games.filter((g) => {
+    if (filter.size && g.entry.size !== filter.size) return false;
+    if (filter.color && g.color !== filter.color) return false;
+    if (q) {
+      const hay = `${g.opponent.name} ${g.opponent.rank} ${g.entry.name} ${g.day}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 }
 
 /** The mean of a statistic over games that have it, or null when none has. */

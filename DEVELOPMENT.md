@@ -371,11 +371,6 @@ To try it without releasing anything:
 * `KATRAINEO_UPDATE_ENDPOINT=https://.../latest.json` makes the app check that manifest instead of the latest release.
   It must be served over https.
 
-## Not ported from the Python version
-
-- Downloading KataGo binaries from the settings (set the path to a KataGo you downloaded instead)
-- Contributing to KataGo's distributed training
-
 ## Shortcuts and themes
 
 The keyboard shortcuts are the actions in `src/ui/shortcuts.ts`, each with its default keys. The config's `shortcuts`

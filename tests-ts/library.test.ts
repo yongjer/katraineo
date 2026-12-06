@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { analyzeMainLine, BatchCancelled, mainLine } from "../src/core/batch";
 import {
+  boardSizes,
   emptyLibrary,
+  filterMyGames,
   frequentNames,
   gameDate,
   gameStats,
@@ -27,7 +29,21 @@ describe("the library of analyzed games", () => {
     expect(gameDate("sometime")).toBeNull();
     expect(winnerOf("B+R")).toBe("B");
     expect(winnerOf("w+3.5")).toBe("W");
+    expect(winnerOf("Black wins by resignation")).toBe("B");
+    expect(winnerOf("White+2.5")).toBe("W");
+    expect(winnerOf("黑中盤勝")).toBe("B");
+    expect(winnerOf("黑中盘胜")).toBe("B");
+    expect(winnerOf("白勝2.5目")).toBe("W");
+    expect(winnerOf("白胜3又1/4子")).toBe("W");
+    expect(winnerOf("黒中押し勝ち")).toBe("B");
+    expect(winnerOf("白半目勝ち")).toBe("W");
+    expect(winnerOf("흑 불계승")).toBe("B");
+    expect(winnerOf("백 3.5집승")).toBe("W");
     expect(winnerOf("Draw")).toBeNull();
+    expect(winnerOf("Jigo")).toBeNull();
+    expect(winnerOf("和棋")).toBeNull();
+    expect(winnerOf("持碁")).toBeNull();
+    expect(winnerOf("무승부")).toBeNull();
     expect(hashText("(;B[aa])")).toBe(hashText("(;B[aa])"));
     expect(hashText("(;B[aa])")).not.toBe(hashText("(;B[ab])"));
   });
@@ -100,6 +116,18 @@ describe("the library of analyzed games", () => {
     ]);
     expect(mine[0].opponent.name).toBe("Rival");
     expect(rollingMean([1, 2, 3, 4], 2)).toEqual([1, 1.5, 2.5, 3.5]);
+
+    // an older library entry saved with winner: null still resolves a localized result
+    const localized: LibraryEntry = { ...entry("f", "Me", "FoxPro", "2026-05-01", "黑中盤勝"), winner: null, size: 9 };
+    const withLocalized = myGames({ ...emptyLibrary(), myNames: ["Me"], games: [...games, localized] });
+    expect(withLocalized.at(-1)?.won).toBe(true);
+    expect(boardSizes(withLocalized)).toEqual([19, 9]);
+    expect(filterMyGames(withLocalized, { size: 9 }).map((g) => g.entry.id)).toEqual(["f"]);
+    expect(filterMyGames(withLocalized, { color: "W" }).map((g) => g.entry.id)).toEqual(["a"]);
+    expect(filterMyGames(withLocalized, { query: "foxpro" }).map((g) => g.entry.id)).toEqual(["f"]);
+    expect(filterMyGames(withLocalized, { size: 19, color: "B", query: "rival" }).map((g) => g.entry.id)).toEqual([
+      "c",
+    ]);
   });
 });
 
