@@ -1249,6 +1249,18 @@ msgstr "Win rate"
 msgid "top_move_visits"
 msgstr "Visits"
 
+msgid "candidates:title"
+msgstr "KataGo's candidate moves"
+
+msgid "candidates:move"
+msgstr "Move"
+
+msgid "candidates:prior"
+msgstr "Policy"
+
+msgid "candidates:play"
+msgstr "Play {move}"
+
 #. Dropdown menu option
 msgid "top_move_nothing"
 msgstr "(nothing)"
