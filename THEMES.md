@@ -2,13 +2,13 @@
 
 A theme file changes the colors of Katraineo: the windows and panels, the board, the graph, and the evaluation of the
 moves (the dots and the top moves). It can also choose a board and a stone style and how the territory is shown, or
-bring its own pictures of the board and the stones. [`themes/forest.json`](themes/forest.json) is an example to start
+bring its own pictures of the board and the stones, and its own sounds. [`themes/forest.json`](themes/forest.json) is an example to start
 from. [KaTrain's themes](#katrains-themes) work too.
 
 ## Using a theme
 
 * **Import:** *Settings* (<kbd>F8</kbd>) → *Appearance* → *Theme* → *Import…* and pick the `.json` file, or the `.zip`
-  when the theme has pictures. Katraineo keeps a copy: in its data folder as `themes.json` (on the web version, in the
+  when the theme has pictures or sounds. Katraineo keeps a copy: in its data folder as `themes.json` (on the web version, in the
   browser's local storage), so the original can go. Large pictures are made smaller in the copy. Importing a theme with the name of one imported before replaces it; *Remove* forgets the theme shown.
 * **The themes folder (desktop):** put the file in the `themes` folder of the app's data folder, which the *Theme*
   setting names; Katraineo makes it on its first start. ↻ reads the folder again, without a restart. The data folder
@@ -53,6 +53,7 @@ Every key is optional:
 | `stoneMarks` | Which stones get a mark that says whose they are: `weak` (those expected to die), `all` or `none`. |
 | `images` | [Pictures](#pictures) of the `board` and of the `black` and `white` stones. |
 | `stoneSize` | How wide the pictures of the stones are, from 0.5 to 1.5; 1 (the default) is the distance between two lines. |
+| `sounds` | Its own [sounds](#sounds), in place of the app's. |
 | `colors` | Colors by name, from the list below. |
 | `eval` | Six colors for the evaluation of a move, from the worst mistake to the best move (the classes of *point loss threshold* in the teacher settings). They replace the normal colors while the theme is chosen; the colorblind-friendly palette stays as it is. |
 
@@ -98,6 +99,34 @@ A theme with pictures is a `.zip` of the theme file and the pictures it names:
 * Also give the colors `board` and `board-approx`, near those of the picture: what is written on the board covers the
   lines under it with them.
 
+### Sounds
+
+A theme with sounds is a `.zip` too, of the theme file and the sounds it names:
+
+```json
+{
+  "name": "Rain",
+  "sounds": {
+    "stone": ["drop1.wav", "drop2.wav"],
+    "capture": "splash.mp3",
+    "mistake": []
+  }
+}
+```
+
+* `sounds` has a list of sounds for each of these, and one of them, at random, is played:
+  * `stone`: a move is played;
+  * `capture`: a move captures stones;
+  * `mistake`: your move lost many points (Play mode);
+  * `countdown`: the last seconds of a byo-yomi period;
+  * `minimumTime`: the minimum time to use for a move in byo-yomi has passed.
+* A sound is a WAV, MP3 or Ogg file of at most 2 MB, in the `.zip` (a theme file outside a `.zip` can only have
+  `data:audio/…;base64,…` URLs). It can also be the name of one of the app's own: `stone1.wav` to `stone5.wav`,
+  `capturing.wav`, `boing.wav` and `countdownbeep.wav`.
+* An empty list is silence. What the theme does not name keeps the app's sound.
+* As the app's, `countdown` and `minimumTime` are played only when *count down sound* is on in the clock settings
+  (<kbd>F5</kbd>). Ogg may not play on macOS.
+
 ## KaTrain's themes
 
 Import one of [KaTrain's themes](https://github.com/sanderland/katrain/blob/main/THEMES.md) as it is: the `.zip`, or
@@ -109,9 +138,10 @@ the `theme….json` by itself when only its colors matter. These of KaTrain's va
 | `STONE_SIZE` | `stoneSize` (twice the value) |
 | `TERRITORY_DISPLAY`, `STONE_MARKS` | `territory`, `stoneMarks` |
 | `EVAL_COLORS` (`theme:normal`) | `eval` |
+| `STONE_SOUNDS`, `CAPTURING_SOUND`, `MISTAKE_SOUNDS`, `COUNTDOWN_SOUND`, `MINIMUM_TIME_PASSED_SOUND`, or a sound in the `.zip` with the name of one of KaTrain's (`stone1.wav`, `capturing.wav`, …) | `sounds` |
 | `BACKGROUND_COLOR`, `BOX_BACKGROUND_COLOR`, `LIGHTER_BACKGROUND_COLOR`, `TEXT_COLOR`, `PLAY_ANALYZE_TAB_COLOR`, `PAUSE_ACTIVE_COLOR`, `SCORE_COLOR`, `WINRATE_COLOR`, `POINTLOSS_COLOR`, `APPROX_BOARD_COLOR`, `LINE_COLOR`, `MOVE_TREE_LINE` | `colors` |
 
-The rest, such as its sounds, fonts and shortcuts, is left out.
+The rest, such as its fonts and shortcuts, is left out.
 
 ## When something is wrong
 
