@@ -573,11 +573,11 @@ mod tests {
         assert_eq!(names, ["A.JSON", "b.json", "bad.json", "big.json", "stones.Zip"]);
         assert_eq!(files[0].contents.as_deref(), Some(r#"{"name":"A"}"#));
         assert!(files[2].contents.is_none() && files[2].error.is_some());
-        assert_eq!(files[3].error.as_deref(), Some("larger than 16 MB"));
+        assert_eq!(files[3].error.as_deref(), Some("larger than 32 MB"));
         // a .zip is read by itself, as bytes
         assert!(files[4].contents.is_none() && files[4].error.is_none());
         assert_eq!(read_theme_bytes(Path::new(&files[4].path)).unwrap(), b"PK");
-        assert_eq!(read_theme_bytes(&dir.join("big.json")).unwrap_err(), "larger than 16 MB");
+        assert_eq!(read_theme_bytes(&dir.join("big.json")).unwrap_err(), "larger than 32 MB");
         assert!(read_theme_bytes(&dir.join("notes.txt")).unwrap_err().ends_with("is not a theme file (.json or .zip)"));
         fs::remove_dir_all(&dir).unwrap();
     }
