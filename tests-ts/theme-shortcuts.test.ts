@@ -175,6 +175,8 @@ describe("the keys of the theme chosen", () => {
       },
     });
     expect(themeShortcuts(useStore.getState())).toEqual({ coordinates: ["J"] });
+    // a store selector: the same object while nothing changes, or React renders again and again
+    expect(themeShortcuts(useStore.getState())).toBe(themeShortcuts(useStore.getState()));
     const before = useStore.getState().showCoords;
     expect(press("KeyK", "k")).toBe(false);
     expect(press("KeyJ", "j")).toBe(true);
@@ -188,5 +190,6 @@ describe("the keys of the theme chosen", () => {
     });
     expect(press("KeyK", "k")).toBe(true);
     expect(useStore.getState().showCoords).toBe(before);
+    expect(themeShortcuts(useStore.getState())).toBe(themeShortcuts(useStore.getState()));
   });
 });

@@ -346,9 +346,11 @@ export function comboLabel(combo: string, mac = IS_MAC): string {
 /** A theme file's keys: action id → key combinations. */
 export type ThemeShortcuts = Record<string, string[]>;
 
-/** The keys of the theme file chosen in `state`, if it has any. */
+const NO_SHORTCUTS: ThemeShortcuts = Object.freeze({});
+
+/** The keys of the theme file chosen in `state`, if it has any (the same object each time, as a store selector). */
 export function themeShortcuts(state: ReturnType<typeof useStore.getState>): ThemeShortcuts {
-  return customTheme(state.config.ui.appearance.theme, state.themes.list)?.shortcuts ?? {};
+  return customTheme(state.config.ui.appearance.theme, state.themes.list)?.shortcuts ?? NO_SHORTCUTS;
 }
 
 /** Every action without the user's keys: the theme's for the actions it names, else the defaults, without those of the
