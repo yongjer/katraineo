@@ -307,6 +307,8 @@ jobs:
           cd src-tauri/target/release/bundle/macos
           COPYFILE_DISABLE=1 tar --no-mac-metadata -czf "Katraineo_${version}_${arch}.app.tar.gz" Katraineo.app
           tar -tzf "Katraineo_${version}_${arch}.app.tar.gz" | cut -d/ -f1 | sort -u
+      # The AppImage only from appimage/ itself: its tools/ (since Tauri 2.13) holds linuxdeploy's AppImages, which the
+      # nightly and release jobs would otherwise publish as installers.
       - uses: actions/upload-artifact@v5
         with:
           name: katraineo-tauri-${{ matrix.platform }}
@@ -316,7 +318,7 @@ jobs:
             src-tauri/target/release/bundle/**/*.exe
             src-tauri/target/release/bundle/**/*.dmg
             src-tauri/target/release/bundle/**/*.deb
-            src-tauri/target/release/bundle/**/*.AppImage
+            src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: ignore
 
   # Installs what the build job made on Windows and Linux, starts it and uses it through WebDriver:
