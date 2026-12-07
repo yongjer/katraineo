@@ -1569,6 +1569,10 @@ msgid "shortcuts:moved"
 msgstr "Quitada de: {actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "Acciones con teclas del tema {theme}: {count}. ↺ vuelve a ellas."
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "Cambiar entre Jugar y Análisis"
 

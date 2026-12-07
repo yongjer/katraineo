@@ -1561,6 +1561,10 @@ msgid "shortcuts:moved"
 msgstr "Entfernt bei: {actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "Aktionen mit Tasten aus dem Design {theme}: {count}. ↺ stellt sie wieder her."
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "Zwischen Spielen und Analyse wechseln"
 

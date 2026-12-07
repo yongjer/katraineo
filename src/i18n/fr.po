@@ -1529,6 +1529,10 @@ msgid "shortcuts:moved"
 msgstr "Retirée de : {actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "Actions dont les touches viennent du thème {theme} : {count}. ↺ y revient."
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "Passer de Partie à Analyse"
 
