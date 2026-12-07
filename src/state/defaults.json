@@ -166,7 +166,8 @@
             "endgame": 0.4
         },
         "ai:p:rank": {
-            "kyu_rank": 4.0
+            "kyu_rank": 4.0,
+            "adjust_rank": false
         },
         "ai:human": {
             "human_kyu_rank": 8,

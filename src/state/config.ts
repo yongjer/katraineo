@@ -166,8 +166,15 @@ export function mergeConfig<T>(defaults: T, saved: unknown): T {
     else if (k === "ai" || dv === null || typeof dv === typeof sv || (Array.isArray(dv) && Array.isArray(sv)))
       out[k] = sv;
   }
-  // AI strategy sections are open-ended
-  if ("ai" in out && isObject(saved.ai)) out.ai = { ...(out.ai as object), ...(saved.ai as object) };
+  // AI strategy sections are open-ended: those saved are kept as they are, with the settings added since
+  if ("ai" in out && isObject(saved.ai)) {
+    const ai: Record<string, unknown> = { ...(out.ai as object) };
+    for (const [strategy, settings] of Object.entries(saved.ai)) {
+      const own = (defaults as Record<string, Record<string, unknown>>).ai?.[strategy];
+      ai[strategy] = isObject(own) && isObject(settings) ? { ...own, ...settings } : settings;
+    }
+    out.ai = ai;
+  }
   // so are the changed shortcuts: action id → key combinations
   if ("shortcuts" in out && isObject(saved.shortcuts)) {
     const shortcuts: Record<string, string[]> = {};
