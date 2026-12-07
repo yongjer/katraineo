@@ -1190,6 +1190,12 @@ msgstr ""
 msgid "estimated strength"
 msgstr "Estimated Strength"
 
+msgid "ai:adjust-won"
+msgstr "You won: Calibrated Rank now plays at {rank} (was {was})."
+
+msgid "ai:adjust-lost"
+msgstr "You lost: Calibrated Rank now plays at {rank} (was {was})."
+
 #. button in general settings for downloading models
 msgid "download models button"
 msgstr "Download Models"

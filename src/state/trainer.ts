@@ -1,4 +1,5 @@
-// The logic that runs after every change (refresh): the mistake sound, teaching undos, AI moves and pondering.
+// The logic that runs after every change (refresh): the mistake sound, teaching undos, AI moves, pondering, and the
+// rank of an adaptive Calibrated Rank AI when a game ends.
 
 import { generateAiMove } from "../core/ai";
 import { MODE_PLAY, PLAYER_AI, PLAYER_HUMAN, PLAYING_TEACHING } from "../core/constants";
@@ -11,6 +12,7 @@ import { markDirty } from "./files";
 import { updateQuiz } from "./deck";
 import { updateHumanComparison } from "./human";
 import { guessHidesAnalysis } from "./scoreGuess";
+import { aiPlayedIn, updateAdaptiveRank } from "./adaptiveRank";
 
 const mistakeSoundPlayed = new WeakSet<GameNode>();
 
@@ -68,6 +70,7 @@ function updateState() {
   }
   updateHumanComparison();
   updateQuiz();
+  updateAdaptiveRank();
 }
 setUpdateLogic(updateState);
 
@@ -79,6 +82,7 @@ async function aiMove(node: GameNode) {
   try {
     const played = await generateAiMove(game, strategy, config.ai[strategy] ?? {});
     if (played && get().game === game) {
+      aiPlayedIn(game);
       sounds.stone();
       markDirty();
     }

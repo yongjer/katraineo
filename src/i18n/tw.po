@@ -679,6 +679,12 @@ msgstr "隨機選擇有限數量的合法選點，並下出最佳的一手。愈
 msgid "estimated strength"
 msgstr "預估棋力"
 
+msgid "ai:adjust-won"
+msgstr "你贏了：可變棋力 現在以 {rank} 下棋（原本 {was}）。"
+
+msgid "ai:adjust-lost"
+msgstr "你輸了：可變棋力 現在以 {rank} 下棋（原本 {was}）。"
+
 #. button in general settings for downloading models
 msgid "download models button"
 msgstr "下載模型"
