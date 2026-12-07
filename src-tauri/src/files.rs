@@ -424,8 +424,8 @@ pub struct ThemeFolder {
     files: Vec<ThemeFile>,
 }
 
-/// The largest theme file read: a theme is a few colours, but can have pictures in it.
-const MAX_THEME_FILE: u64 = 16 << 20;
+/// The largest theme file read: a theme is a few colours, but can have pictures, sounds and a font in it.
+const MAX_THEME_FILE: u64 = 32 << 20;
 /// The most theme files read, and the most of the .json ones together, which are sent to the app at once.
 const MAX_THEME_FILES: usize = 100;
 const MAX_THEME_BYTES: u64 = 64 << 20;

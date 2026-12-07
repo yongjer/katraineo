@@ -1,6 +1,8 @@
 // The sounds of a theme (THEMES.md): what the app plays, its own sounds for each, and what a sound file is by its
 // contents. A theme's sounds are kept as data: URLs, or as the names of the app's own.
 
+import { dataUrl, dataUrlBytes } from "./dataUrl";
+
 /** What the app plays a sound for. */
 export const SOUND_EVENTS = ["stone", "capture", "mistake", "countdown", "minimumTime"] as const;
 export type SoundEvent = (typeof SOUND_EVENTS)[number];
@@ -42,24 +44,6 @@ export function soundProblem(b: Uint8Array): string | null {
   if (b.length > MAX_SOUND_BYTES) return `larger than ${MAX_SOUND_BYTES >> 20} MB`;
   if (!soundType(b)) return "not a WAV, MP3 or Ogg sound";
   return null;
-}
-
-/** Bytes as a data: URL of `type`. */
-export function dataUrl(b: Uint8Array, type: string): string {
-  let binary = "";
-  for (let i = 0; i < b.length; i += 0x8000) binary += String.fromCharCode(...b.subarray(i, i + 0x8000));
-  return `data:${type};base64,${btoa(binary)}`;
-}
-
-/** The bytes of a base64 data: URL whose type matches `types`, of at most `max` bytes; or null. */
-export function dataUrlBytes(url: string, types: RegExp, max: number): Uint8Array | null {
-  const m = /^data:([\w.+-]+\/[\w.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/.exec(url);
-  if (!m || !types.test(m[1]) || m[2].length > Math.ceil(max / 3) * 4) return null;
-  try {
-    return Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
-  } catch {
-    return null;
-  }
 }
 
 /** A sound as a data: URL. */

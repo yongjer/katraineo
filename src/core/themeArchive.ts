@@ -1,17 +1,18 @@
-// A theme as a .zip: its theme file and the pictures and sounds it uses, made for Katraineo or for KaTrain. Read into
-// one theme file with the pictures and sounds in it (as data: URLs), which is what the app keeps. Only the files that can be a theme's are
+// A theme as a .zip: its theme file and the pictures, sounds and font it uses, made for Katraineo or for KaTrain. Read
+// into one theme file with those in it (as data: URLs), which is what the app keeps. Only the files that can be a theme's are
 // unpacked, up to a limit; none is written anywhere, and their folders in the archive do not matter.
 
 import { strFromU8, unzipSync } from "fflate";
 import { isKatrainTheme, translateKatrainTheme } from "./katrainTheme";
 import { MAX_PICTURE_BYTES, pictureProblem, pictureUrl } from "./picture";
 import { THEME_IMAGES } from "./themeFile";
+import { MAX_FONT_BYTES, fontProblem, fontUrl } from "./themeFont";
 import { APP_SOUNDS, APP_SOUND_FILES, MAX_SOUND_BYTES, SOUND_EVENTS, readSounds } from "./themeSound";
 
 /** The most that is unpacked of an archive: its files, each one, and all of them together. */
 const MAX_FILES = 50;
 const MAX_JSON_BYTES = 256 << 10;
-const MAX_BYTES = 24 << 20;
+const MAX_BYTES = 48 << 20;
 
 const baseName = (path: string) => path.split(/[\\/]/).pop() ?? path;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -33,12 +34,14 @@ export function readThemeArchive(bytes: Uint8Array, name: string): { contents: s
       filter(file) {
         const base = baseName(file.name);
         // (a Mac adds files of the same names, starting with "._", for what its file system knows of them)
-        if (!/\.(json|png|jpe?g|webp|wav|mp3|ogg)$/i.test(base) || base.startsWith(".")) return false;
+        if (!/\.(json|png|jpe?g|webp|wav|mp3|ogg|ttf|otf|woff2?)$/i.test(base) || base.startsWith(".")) return false;
         const limit = /\.json$/i.test(base)
           ? MAX_JSON_BYTES
           : /\.(wav|mp3|ogg)$/i.test(base)
             ? MAX_SOUND_BYTES
-            : MAX_PICTURE_BYTES;
+            : /\.(ttf|otf|woff2?)$/i.test(base)
+              ? MAX_FONT_BYTES
+              : MAX_PICTURE_BYTES;
         if (file.originalSize > limit || ++count > MAX_FILES || (total += file.originalSize) > MAX_BYTES) {
           warnings.push(`${base}: too large, or too many files`);
           return false;
@@ -112,6 +115,13 @@ export function readThemeArchive(bytes: Uint8Array, name: string): { contents: s
   const { images: _, sounds: __, ...rest } = json;
   if (Object.keys(images).length) rest.images = images;
   if (Object.keys(sounds).length) rest.sounds = sounds;
+  if (typeof rest.font === "string" && !rest.font.startsWith("data:")) {
+    const data = byName.get(baseName(rest.font).toLowerCase());
+    const problem = data ? fontProblem(data) : "not in the .zip";
+    if (problem) warnings.push(`font: ${rest.font}: ${problem}`);
+    if (data && !problem) rest.font = fontUrl(data);
+    else delete rest.font;
+  }
   if (katrain && Object.keys(rest).length === 1) throw new Error("none of this KaTrain theme can be used here");
   return { contents: JSON.stringify({ ...rest, name: rest.name ?? name }), warnings };
 }

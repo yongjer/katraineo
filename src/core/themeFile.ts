@@ -5,6 +5,7 @@
 
 import { isKatrainTheme, translateKatrainTheme } from "./katrainTheme";
 import { pictureBytes, pictureProblem } from "./picture";
+import { fontBytes, fontProblem } from "./themeFont";
 import { SOUND_EVENTS, readSounds, type ThemeSounds } from "./themeSound";
 
 /** The built-in themes a theme file can start from. */
@@ -70,6 +71,8 @@ export interface ThemeFile {
   stoneSize?: number;
   /** its sounds, as data: URLs or the names of the app's own */
   sounds?: ThemeSounds;
+  /** its font, as a data: URL */
+  font?: string;
 }
 
 export interface ParsedTheme {
@@ -102,6 +105,7 @@ const KNOWN_KEYS = new Set([
   "images",
   "stoneSize",
   "sounds",
+  "font",
   "description",
   "author",
 ]);
@@ -216,6 +220,13 @@ function readTheme(
       }
       if (Object.keys(sounds).length) theme.sounds = sounds;
     }
+  }
+
+  if (json.font !== undefined) {
+    const bytes = typeof json.font === "string" ? fontBytes(json.font) : null;
+    const problem = bytes ? fontProblem(bytes) : "not a font: files come in a .zip with the theme";
+    if (problem) warnings.push(`font: ${problem}`);
+    else theme.font = json.font as string;
   }
 
   for (const key of Object.keys(json)) if (!KNOWN_KEYS.has(key)) warnings.push(`${key}: unknown`);
