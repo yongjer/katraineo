@@ -625,6 +625,14 @@ msgstr ""
 msgid "estimated strength"
 msgstr "Оценка силы"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "Вы выиграли: «Точный кю / дан» теперь играет на {rank} (было {was})."
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "Вы проиграли: «Точный кю / дан» теперь играет на {rank} (было {was})."
+
 msgid "reanalyze max visits"
 msgstr "Количество посещений на ход"
 
@@ -865,6 +873,50 @@ msgstr "Целевой счёт для чёрных:"
 
 msgid "setup position move number"
 msgstr "Генерировать игру до хода:"
+
+#, fuzzy
+msgid "setup:random"
+msgstr "Случайный счёт, чтобы угадать его"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "Оценка KataGo скрыта, пока вы не скажете, на сколько очков ведут чёрные."
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "Наибольший перевес любой стороны:"
+
+#, fuzzy
+msgid "guess:title"
+msgstr "Угадайте счёт"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "Создаётся позиция для угадывания: ход {move} из {until}…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "Перевес чёрных в очках (отрицательный: белых)"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "Проверить"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo: {answer}. Ваш ответ: {guess}, ошибка {off} очк."
+
+#, fuzzy
+msgid "guess:session"
+msgstr "Угадано за сеанс: {count}, в среднем ошибка {average} очк."
+
+#, fuzzy
+msgid "guess:another"
+msgstr "Другая позиция"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "Скрыто, пока вы не угадаете счёт"
 
 msgid "setupposition"
 msgstr "Установить позицию"

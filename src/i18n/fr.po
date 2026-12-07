@@ -461,6 +461,14 @@ msgstr "Style de jeu :"
 msgid "estimated strength"
 msgstr "Niveau estimé"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "Gagné : Par niveau joue maintenant en {rank} (avant {was})."
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "Perdu : Par niveau joue maintenant en {rank} (avant {was})."
+
 msgid "update ai settings"
 msgstr "Mettre à jour"
 
@@ -903,6 +911,50 @@ msgstr " Différence de points (pour Noir) :"
 
 msgid "setup position move number"
 msgstr "Nombre de coups simulés :"
+
+#, fuzzy
+msgid "setup:random"
+msgstr "Score au hasard, à deviner"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "La vue de KataGo reste cachée jusqu'à ce que vous disiez de combien de points Noir mène."
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "Avance maximale, d'un côté ou de l'autre :"
+
+#, fuzzy
+msgid "guess:title"
+msgstr "Devinez le score"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "Création d'une position à deviner : coup {move} sur {until}…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "Avance de Noir en points (négatif : de Blanc)"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "Vérifier"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo : {answer}. Votre estimation : {guess}, à {off} points."
+
+#, fuzzy
+msgid "guess:session"
+msgstr "Devinées dans cette session : {count}, à {average} points en moyenne."
+
+#, fuzzy
+msgid "guess:another"
+msgstr "Une autre position"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "Caché jusqu'à ce que vous deviniez le score"
 
 msgid "setup game status message"
 msgstr "Simulation de partie en cours : Coup {move}/{until_move}."
