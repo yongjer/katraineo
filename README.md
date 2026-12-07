@@ -62,7 +62,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 - teaching mode, the point-loss dots, the performance report and the tsumego frame;
 - nearly all of the keyboard shortcuts.
 
-**What changes**, compared as of KaTrain 1.20.1 and Katraineo 2.8.0:
+**What changes**, compared as of KaTrain 1.20.1 and Katraineo 2.9.0:
 
 | | KaTrain | Katraineo |
 | --- | --- | --- |
@@ -75,6 +75,8 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Many games at once | — | *Analyze games* runs a folder, or the new games of your OGS accounts, in the background, then *Progress* shows accuracy, points lost by phase and rank across all of them |
 | Training on your own mistakes | teaching mode (retry a bad move) | also the *Mistake deck*: your worst positions, and SGF problem collections, on spaced repetition |
 | KataGo's human-like model | AI opponents | also in review: what players of your rank play, whether a mistake is typical or a rare blunder, and the rank each game was played at |
+| Reading the analysis | the best move and its variation as text | also a table of all the candidate moves (points lost, score, win rate, visits, policy), each one's variation on the board when pointed at |
+| Sharing a position | a screenshot | *Save* or *Copy the Board as a Picture*: a PNG of the board as drawn |
 | Getting games in | open, drag and drop, SGF on the clipboard | also OGS game and review links, all the games of OGS accounts, and a watched folder (Fox, Tygem) |
 | SGF markup and setup stones | not drawn, not editable | `TR` `SQ` `CR` `MA` `LB` are drawn; a position editor edits `AB` `AW` `AE` |
 | Unsaved work | lost when the window closes | asks before discarding; recovery snapshot on disk |
