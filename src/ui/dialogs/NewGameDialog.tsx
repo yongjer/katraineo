@@ -19,6 +19,7 @@ export function NewGameDialog() {
   const [infoKomi, setInfoKomi] = useState(info ? String(info.komi) : "");
   const [setupMove, setSetupMove] = useState(String(cfg.setup_move));
   const [setupScore, setSetupScore] = useState(String(cfg.setup_advantage));
+  const [setupRandom, setSetupRandom] = useState(cfg.setup_random);
   const [size, setSize] = useState(String(cfg.size));
   const [komi, setKomi] = useState(String(cfg.komi));
   const [handicap, setHandicap] = useState(String(cfg.handicap));
@@ -94,8 +95,17 @@ export function NewGameDialog() {
           <Field label={t("setup position move number")}>
             <input type="number" min={1} value={setupMove} onChange={(e) => setSetupMove(e.target.value)} />
           </Field>
-          <Field label={t("setup position black score")}>
-            <input type="number" step={0.5} value={setupScore} onChange={(e) => setSetupScore(e.target.value)} />
+          <Field label={t("setup:random")} hint={t("setup:random-hint")}>
+            <input type="checkbox" checked={setupRandom} onChange={(e) => setSetupRandom(e.target.checked)} />
+          </Field>
+          <Field label={t(setupRandom ? "setup:random-range" : "setup position black score")}>
+            <input
+              type="number"
+              step={0.5}
+              min={setupRandom ? 0 : undefined}
+              value={setupScore}
+              onChange={(e) => setSetupScore(e.target.value)}
+            />
           </Field>
         </>
       )}
@@ -111,7 +121,15 @@ export function NewGameDialog() {
             }
             if (clearCache !== cfg.clear_cache) updateConfig((c) => void (c.game.clear_cache = clearCache));
             if (mode === "newgame") requestNewGame(settings());
-            else requestSetupPosition(settings(), parseInt(setupMove, 10), parseFloat(setupScore));
+            else {
+              const score = parseFloat(setupScore);
+              requestSetupPosition(
+                settings(),
+                parseInt(setupMove, 10),
+                setupRandom ? Math.abs(score) : score,
+                setupRandom,
+              );
+            }
           }}
         >
           {t(mode)}
