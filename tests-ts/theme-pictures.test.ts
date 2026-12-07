@@ -192,8 +192,11 @@ describe("a theme as a .zip", () => {
   });
 
   it("is refused when nothing of a KaTrain theme can be used here", () => {
+    // a sound that is no sound
     const sounds = zipSync({ "theme-sounds.json": json({ STONE_SOUNDS: ["a.wav"] }), "a.wav": strToU8("RIFF") });
     expect(() => readThemeArchive(sounds, "x")).toThrow("none of this KaTrain theme can be used here");
+    const other = zipSync({ "theme-other.json": json({ GHOST_ALPHA: 0.6 }) });
+    expect(() => readThemeArchive(other, "x")).toThrow("none of this KaTrain theme can be used here");
   });
 });
 
