@@ -794,6 +794,21 @@ msgstr "Go"
 msgid "menu:copy-sgf"
 msgstr "Copy SGF"
 
+msgid "picture:save"
+msgstr "Save the Board as a Picture…"
+
+msgid "picture:copy"
+msgstr "Copy the Board as a Picture"
+
+msgid "picture:saved"
+msgstr "Saved the board as a picture: {file}"
+
+msgid "picture:copied"
+msgstr "Copied the board as a picture."
+
+msgid "picture:failed"
+msgstr "Could not make the picture of the board: {error}"
+
 msgid "menu:paste-sgf"
 msgstr "Paste SGF / link"
 

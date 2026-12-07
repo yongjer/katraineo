@@ -8,6 +8,7 @@
 // another character, but e.code is still "KeyI".
 
 import { useMemo } from "react";
+import { copyBoardPicture, saveBoardPicture } from "./boardPicture";
 import { stepPvDepth } from "./pvPreview";
 import { MODE_ANALYZE, MODE_PLAY } from "../core/constants";
 import { t } from "../core/i18n";
@@ -89,6 +90,20 @@ export const ACTIONS: ShortcutAction[] = [
   { id: "save", label: "menu:save", group: "file", defaults: ["Mod+S"], run: () => void saveGame(false) },
   { id: "save-as", label: "menu:save-as", group: "file", defaults: ["Mod+D"], run: () => void saveGame(true) },
   { id: "copy-sgf", label: "menu:copy-sgf", group: "file", defaults: ["Mod+C"], run: () => void copySgf() },
+  {
+    id: "save-picture",
+    label: "picture:save",
+    group: "file",
+    defaults: [],
+    run: () => void saveBoardPicture(),
+  },
+  {
+    id: "copy-picture",
+    label: "picture:copy",
+    group: "file",
+    defaults: [],
+    run: () => void copyBoardPicture(),
+  },
   { id: "paste-sgf", label: "menu:paste-sgf", group: "file", defaults: ["Mod+V"], run: () => void pasteSgf() },
   {
     id: "import-url",

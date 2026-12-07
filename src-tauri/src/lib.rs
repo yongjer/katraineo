@@ -84,6 +84,7 @@ pub fn run() {
             engine::engine_stop,
             files::read_game_file,
             files::write_text_file,
+            files::write_binary_file,
             files::load_config,
             files::save_config,
             files::keep_unreadable_config,
