@@ -1460,6 +1460,10 @@ msgid "shortcuts:moved"
 msgstr "다음에서 뺐습니다: {actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "테마 {theme}의 키를 쓰는 동작: {count}개. ↺ 를 누르면 테마의 키로 돌아갑니다."
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "대국과 분석 전환"
 

@@ -1591,6 +1591,10 @@ msgid "shortcuts:moved"
 msgstr "Şunlardan alındı: {actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "{theme} temasından tuş alan eylemler: {count}. ↺ onlara geri döner."
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "Oyna ile Analiz arasında geçiş yap"
 
