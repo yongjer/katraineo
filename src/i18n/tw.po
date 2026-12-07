@@ -870,6 +870,39 @@ msgstr "黑棋目標目數："
 msgid "setup position move number"
 msgstr "產生對局到第幾手："
 
+msgid "setup:random"
+msgstr "隨機目數，用來猜"
+
+msgid "setup:random-hint"
+msgstr "在你說出黑棋領先幾目之前，KataGo 的分析會隱藏。"
+
+msgid "setup:random-range"
+msgstr "任一方最多領先："
+
+msgid "guess:title"
+msgstr "猜目數"
+
+msgid "guess:making"
+msgstr "正在產生要猜的局面：第 {move} 手，共 {until} 手…"
+
+msgid "guess:ask"
+msgstr "黑棋領先幾目（負數：白棋領先）"
+
+msgid "guess:check"
+msgstr "核對"
+
+msgid "guess:result"
+msgstr "KataGo：{answer}。你猜：{guess}，差 {off} 目。"
+
+msgid "guess:session"
+msgstr "本次已猜：{count} 題，平均差 {average} 目。"
+
+msgid "guess:another"
+msgstr "再來一題"
+
+msgid "guess:hidden"
+msgstr "猜完目數前隱藏"
+
 #. Progress message
 msgid "setup game status message"
 msgstr "由AI自我對弈產生對局：{move}/{until_move}手完成。"

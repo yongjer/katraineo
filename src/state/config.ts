@@ -66,6 +66,8 @@ export interface AppConfig {
     clear_cache: boolean;
     setup_move: number;
     setup_advantage: number;
+    /** Set up Position aims at a random score, to be guessed (src/state/scoreGuess.ts) */
+    setup_random: boolean;
   };
   trainer: TrainerSettings & { show_move_numbers: boolean; lock_ai: boolean };
   ai: Record<string, AiSettings>;

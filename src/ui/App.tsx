@@ -21,6 +21,7 @@ import { Announcer } from "./Announcer";
 import { Graph } from "./Graph";
 import { MoveTree } from "./MoveTree";
 import { ContributeBar } from "./ContributeBar";
+import { GuessBar } from "./GuessBar";
 import { QuizBar } from "./QuizBar";
 import { SetupToolbar } from "./SetupToolbar";
 import { TabBar } from "./TabBar";
@@ -85,6 +86,7 @@ export function App() {
         <section className="board-area">
           <ContributeBar />
           <QuizBar />
+          <GuessBar />
           <SetupToolbar />
           <Board />
         </section>
