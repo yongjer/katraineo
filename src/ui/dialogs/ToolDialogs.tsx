@@ -2,10 +2,19 @@
 // from a link.
 
 import { useEffect, useState } from "react";
-import { t } from "../../core/i18n";
+import { t, tf } from "../../core/i18n";
 import { gameRecordLink } from "../../core/onlineGames";
 import { platform } from "../../state/platform";
-import { analyzeExtra, importUrl, openDialog, tsumegoFrame, updateTimerSettings, useStore } from "../../state/store";
+import {
+  analyzeExtra,
+  goToMove,
+  importUrl,
+  nodeAtMove,
+  openDialog,
+  tsumegoFrame,
+  updateTimerSettings,
+  useStore,
+} from "../../state/store";
 import { Field, Modal, NumberInput } from "./common";
 
 export function LogDialog() {
@@ -176,6 +185,44 @@ export function ImportUrlDialog() {
         <div className="modal-actions">
           <button type="submit" className="primary" disabled={!link}>
             {t("import:open")}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Go to move…: a move number of the current line (src/state/moves.ts goToMove). */
+export function GoToMoveDialog() {
+  const node = useStore((s) => s.game?.currentNode);
+  const last = node ? nodeAtMove(node, Infinity).depth : 0;
+  const [text, setText] = useState(String(node?.depth ?? 0));
+  const n = /^\s*\d+\s*$/.test(text) ? parseInt(text, 10) : null;
+  const close = () => openDialog(null);
+  return (
+    <Modal title={t("gotomove:title")} onClose={close}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (n === null) return;
+          close();
+          goToMove(n);
+        }}
+      >
+        <Field label={t("gotomove:number")} hint={tf("gotomove:hint", { last })}>
+          <input
+            type="number"
+            min={0}
+            inputMode="numeric"
+            autoFocus
+            value={text}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </Field>
+        <div className="modal-actions">
+          <button type="submit" className="primary" disabled={n === null}>
+            {t("gotomove:go")}
           </button>
         </div>
       </form>

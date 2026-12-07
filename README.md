@@ -420,6 +420,7 @@ Deep analysis & study actions (*Analysis Options*):
 | <kbd>→</kbd> / <kbd>x</kbd> | Redo move (<kbd>Shift</kbd>: 10 moves, <kbd>Ctrl</kbd>: end of game) |
 | <kbd>↑</kbd> / <kbd>↓</kbd> | Switch branch |
 | <kbd>Home</kbd> / <kbd>End</kbd> | Jump to start / end of game |
+| <kbd>Ctrl</kbd> + <kbd>g</kbd> | Go to a move number of the current line |
 | <kbd>PageUp</kbd> | Promote current branch to main branch |
 | <kbd>Ctrl</kbd> + <kbd>Delete</kbd> | Delete current node |
 | <kbd>c</kbd> | Collapse / expand branch to previous fork |
