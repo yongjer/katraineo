@@ -593,6 +593,14 @@ msgstr ""
 msgid "estimated strength"
 msgstr "推定段級位"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "勝ち：段級位相応は {rank} で打ちます（以前は {was}）。"
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "負け：段級位相応は {rank} で打ちます（以前は {was}）。"
+
 #. button in general settings for downloading models
 msgid "download models button"
 msgstr "追加モデルをダウンロード"
@@ -892,6 +900,50 @@ msgstr "黒の何目リードを目標に："
 #. Description for how many moves
 msgid "setup position move number"
 msgstr "何手目まで生成："
+
+#, fuzzy
+msgid "setup:random"
+msgstr "ランダムな目数で当てる"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "黒が何目リードしているかを答えるまで、KataGo の評価は隠れます。"
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "どちらかの最大リード："
+
+#, fuzzy
+msgid "guess:title"
+msgstr "目数を当てる"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "当てる局面を作成中：{until} 手中 {move} 手目…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "黒のリード目数（マイナス：白のリード）"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "答え合わせ"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo：{answer}。あなたの答え：{guess}、{off} 目の差。"
+
+#, fuzzy
+msgid "guess:session"
+msgstr "今回の回答数：{count}、平均 {average} 目の差。"
+
+#, fuzzy
+msgid "guess:another"
+msgstr "次の局面"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "目数を当てるまで非表示"
 
 #. Progress message
 msgid "setup game status message"

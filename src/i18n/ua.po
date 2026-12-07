@@ -913,6 +913,14 @@ msgstr ""
 msgid "estimated strength"
 msgstr "Приблизна сила"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "Ви виграли: «Калібрований ранг» тепер грає на {rank} (було {was})."
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "Ви програли: «Калібрований ранг» тепер грає на {rank} (було {was})."
+
 #. button in general settings for downloading models
 msgid "download models button"
 msgstr "Завантажити моделі"
@@ -1068,6 +1076,50 @@ msgstr "Цільовий рахунок для чорних:"
 #. Description for how many moves
 msgid "setup position move number"
 msgstr "Генерувати гру до ходу:"
+
+#, fuzzy
+msgid "setup:random"
+msgstr "Випадковий рахунок, щоб вгадати його"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "Оцінка KataGo прихована, доки ви не скажете, на скільки очок ведуть чорні."
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "Найбільша перевага будь-якої сторони:"
+
+#, fuzzy
+msgid "guess:title"
+msgstr "Вгадайте рахунок"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "Створюється позиція для вгадування: хід {move} з {until}…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "Перевага чорних в очках (від'ємна: білих)"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "Перевірити"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo: {answer}. Ваша відповідь: {guess}, похибка {off} очк."
+
+#, fuzzy
+msgid "guess:session"
+msgstr "Вгадано за сеанс: {count}, у середньому похибка {average} очк."
+
+#, fuzzy
+msgid "guess:another"
+msgstr "Інша позиція"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "Приховано, доки ви не вгадаєте рахунок"
 
 #. distance of wall to existing stones
 msgid "tsumego:walldistance"
