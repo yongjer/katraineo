@@ -731,6 +731,22 @@ msgstr "胜率波动"
 msgid "top_move_visits"
 msgstr "计算深度"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "KataGo 的候选点"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "手"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "直觉"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "下 {move}"
+
 #. Dropdown menu option
 msgid "top_move_score"
 msgstr "目差"
@@ -1101,9 +1117,49 @@ msgstr "跳到最后"
 msgid "nav:next-mistake"
 msgstr "下一个失误"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "跳到第几手…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "跳到第几手"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "手数"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0 是开局。这条变化到第 {last} 手为止；更大的数字会跳到那里。"
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "跳转"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "复制 SGF"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "将棋盘存成图片…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "复制棋盘图片"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "已将棋盘存成图片：{file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "已复制棋盘图片。"
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "无法产生棋盘图片：{error}"
 
 msgid "menu:paste-sgf"
 msgstr "粘贴 SGF／链接"

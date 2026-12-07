@@ -1002,6 +1002,22 @@ msgstr "Шанс на перемогу"
 msgid "top_move_visits"
 msgstr "Візити"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "Ходи-кандидати KataGo"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "Хід"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "Політика"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "Зіграти {move}"
+
 #. Dropdown menu option
 msgid "top_move_nothing"
 msgstr "(порожній)"
@@ -1204,9 +1220,49 @@ msgstr "У кінець"
 msgid "nav:next-mistake"
 msgstr "Наступна помилка"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "Перейти до ходу…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "Перейти до ходу"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "Номер ходу"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0 — початок. Ця лінія закінчується на ходу {last}; більше число веде туди."
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "Перейти"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "Копіювати SGF"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "Зберегти дошку як зображення…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "Копіювати дошку як зображення"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "Дошку збережено як зображення: {file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "Дошку скопійовано як зображення."
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "Не вдалося створити зображення дошки: {error}"
 
 msgid "menu:paste-sgf"
 msgstr "Вставити SGF / посилання"
