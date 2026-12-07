@@ -1501,6 +1501,9 @@ msgstr "Press a key… (Esc cancels)"
 msgid "shortcuts:moved"
 msgstr "Taken from: {actions}"
 
+msgid "shortcuts:theme"
+msgstr "Actions with keys from the theme {theme}: {count}. ↺ goes back to them."
+
 msgid "shortcuts:mode"
 msgstr "Switch between Play and Analysis"
 

@@ -1,5 +1,6 @@
-// Keyboard shortcuts: the actions the keyboard can run, their default keys, and the user's own keys from the config
-// (`shortcuts`: action id → key combinations, only for actions whose keys were changed).
+// Keyboard shortcuts: the actions the keyboard can run, their default keys, the keys of the theme file chosen (THEMES.md),
+// which replace the defaults of the actions it names, and the user's own keys from the config (`shortcuts`: action id →
+// key combinations, only for actions whose keys were changed), which win over both.
 //
 // A key combination is written as modifiers then a key, joined by "+": "Mod+Shift+Z", "F2", "ArrowLeft", "`".
 // "Mod" is Ctrl, or Cmd on macOS (either one works everywhere, as before). Letters and digits go by the physical key, as
@@ -47,6 +48,7 @@ import {
   updateConfig,
   useStore,
 } from "../state/store";
+import { customTheme } from "../state/themes";
 import { IS_MAC } from "./theme";
 
 export interface ShortcutAction {
@@ -341,10 +343,46 @@ export function comboLabel(combo: string, mac = IS_MAC): string {
 }
 
 // ---------------------------------------------------------------- bindings
-/** The keys of every action: its own from the config, or its defaults. */
-export function resolveBindings(overrides: Record<string, string[]>): Map<string, string[]> {
+/** A theme file's keys: action id → key combinations. */
+export type ThemeShortcuts = Record<string, string[]>;
+
+const NO_SHORTCUTS: ThemeShortcuts = Object.freeze({});
+
+/** The keys of the theme file chosen in `state`, if it has any (the same object each time, as a store selector). */
+export function themeShortcuts(state: ReturnType<typeof useStore.getState>): ThemeShortcuts {
+  return customTheme(state.config.ui.appearance.theme, state.themes.list)?.shortcuts ?? NO_SHORTCUTS;
+}
+
+/** Every action without the user's keys: the theme's for the actions it names, else the defaults, without those of the
+ * theme's keys. */
+export function defaultBindings(theme: ThemeShortcuts = {}): Map<string, string[]> {
+  const themed = new Map(
+    Object.entries(theme)
+      .filter(([id]) => ACTION_BY_ID.has(id))
+      .map(([id, keys]) => [id, [...new Set(keys.map(normalizeCombo))]]),
+  );
+  const taken = new Set([...themed.values()].flat());
   const bindings = new Map<string, string[]>();
-  for (const a of ACTIONS) bindings.set(a.id, (overrides[a.id] ?? a.defaults).map(normalizeCombo));
+  for (const a of ACTIONS)
+    bindings.set(a.id, themed.get(a.id) ?? a.defaults.map(normalizeCombo).filter((k) => !taken.has(k)));
+  return bindings;
+}
+
+/** The keys of every action: its own from the config, or the theme's or its defaults, without the user's keys. */
+export function resolveBindings(
+  overrides: Record<string, string[]>,
+  theme: ThemeShortcuts = {},
+): Map<string, string[]> {
+  const bindings = defaultBindings(theme);
+  const own = new Set(
+    Object.entries(overrides)
+      .filter(([id]) => ACTION_BY_ID.has(id))
+      .flatMap(([, keys]) => keys.map(normalizeCombo)),
+  );
+  for (const a of ACTIONS) {
+    const keys = overrides[a.id];
+    bindings.set(a.id, keys ? keys.map(normalizeCombo) : bindings.get(a.id)!.filter((k) => !own.has(k)));
+  }
   return bindings;
 }
 
@@ -363,14 +401,16 @@ export function actionForCombo(bindings: Map<string, string[]>, combo: string): 
 
 /**
  * The config's shortcuts after giving `action` the keys `keys`: another action that had one of them loses it, and only
- * actions whose keys differ from their defaults are kept. Returns the new overrides and the actions that lost a key.
+ * actions whose keys differ from their defaults (with the theme's) are kept. Returns the new overrides and the actions
+ * that lost a key.
  */
 export function assignKeys(
   overrides: Record<string, string[]>,
   action: string,
   keys: string[],
+  theme: ThemeShortcuts = {},
 ): { overrides: Record<string, string[]>; changed: string[] } {
-  const bindings = resolveBindings(overrides);
+  const bindings = resolveBindings(overrides, theme);
   const wanted = [...new Set(keys.map(normalizeCombo))];
   bindings.set(action, wanted);
   const changed: string[] = [];
@@ -383,9 +423,10 @@ export function assignKeys(
     }
   }
   const next: Record<string, string[]> = {};
+  const base = defaultBindings(theme);
   for (const a of ACTIONS) {
     const ks = bindings.get(a.id)!;
-    const defaults = a.defaults.map(normalizeCombo);
+    const defaults = base.get(a.id)!;
     if (ks.length !== defaults.length || ks.some((k, i) => k !== defaults[i])) next[a.id] = ks;
   }
   return { overrides: next, changed };
@@ -414,7 +455,7 @@ export function handleKeyDown(e: KeyboardEvent) {
       return;
     }
   }
-  const action = actionForCombo(resolveBindings(s.config.shortcuts), combo);
+  const action = actionForCombo(resolveBindings(s.config.shortcuts, themeShortcuts(s)), combo);
   if (!action) return;
   e.preventDefault();
   action.run();
@@ -423,11 +464,12 @@ export function handleKeyDown(e: KeyboardEvent) {
 /** The keys of the actions as shown in menus and tooltips, following changes to them. */
 export function useShortcutLabels(): (action: string) => string {
   const overrides = useStore((s) => s.config.shortcuts);
+  const theme = useStore(themeShortcuts);
   return useMemo(() => {
-    const bindings = resolveBindings(overrides);
+    const bindings = resolveBindings(overrides, theme);
     return (action: string) => {
       const keys = bindings.get(action) ?? [];
       return keys.length ? comboLabel(keys[0]) : "";
     };
-  }, [overrides]);
+  }, [overrides, theme]);
 }

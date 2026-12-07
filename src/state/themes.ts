@@ -14,6 +14,10 @@ import { platform } from "./platform";
 const THEMES_FILE = "themes.json";
 const STYLES = { board: BOARD_STYLES, stones: STONE_STYLES, territory: TERRITORY_STYLES, stoneMarks: STONE_MARKS };
 
+/** The ids of the actions that have shortcuts, which a theme can give keys (imported when needed: the shortcuts import
+ * the store, which imports this). */
+const shortcutActions = async () => (await import("../ui/shortcuts")).ACTIONS.map((action) => action.id);
+
 /** An imported theme file, as the app keeps it: its id (from its name), file name and text (with its pictures). */
 interface StoredTheme {
   id: string;
@@ -60,9 +64,10 @@ function themeText(file: string, bytes: Uint8Array): { contents: string; warning
  */
 export async function loadThemes(): Promise<void> {
   const list: CustomTheme[] = [];
+  const actions = await shortcutActions();
   const add = (file: string, contents: string, source: CustomTheme["source"], left: string[] = []) => {
     try {
-      const { theme, warnings } = parseThemeFile(contents, fileStem(file), STYLES);
+      const { theme, warnings } = parseThemeFile(contents, fileStem(file), STYLES, actions);
       for (const warning of [...left, ...warnings]) log(`Theme ${file}: ${warning}`, "info");
       const id = themeId(theme.name);
       if (list.some((t) => t.id === id)) log(`Theme ${file}: there is a theme named "${theme.name}" already`, "error");
@@ -114,7 +119,7 @@ export async function importTheme(): Promise<string | null> {
   let warnings: number;
   try {
     text = themeText(file.name, file.bytes);
-    const parsed = parseThemeFile(text.contents, fileStem(file.name), STYLES);
+    const parsed = parseThemeFile(text.contents, fileStem(file.name), STYLES, await shortcutActions());
     name = parsed.theme.name;
     warnings = parsed.warnings.length;
     if (parsed.theme.images) text.contents = await shrinkPictures(text.contents);
