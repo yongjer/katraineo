@@ -82,6 +82,8 @@ export {
   editTree,
   findMistake,
   goTo,
+  goToMove,
+  nodeAtMove,
   playAt,
   redo,
   resign,

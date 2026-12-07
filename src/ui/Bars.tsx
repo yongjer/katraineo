@@ -113,6 +113,7 @@ export function TopBar() {
               shortcut={key("import-url")}
               onClick={() => openDialog("importurl")}
             />
+            <MenuItem label={t("gotomove:menu")} shortcut={key("go-to-move")} onClick={() => openDialog("gotomove")} />
             <MenuItem label={t("menu:katago-log")} onClick={() => openDialog("log")} />
             <hr />
             <MenuItem label={t("batch:title")} shortcut={key("batch")} onClick={() => openDialog("batch")} />
