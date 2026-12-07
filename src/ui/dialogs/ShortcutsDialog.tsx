@@ -1,4 +1,5 @@
-// Keyboard shortcuts: every action with its keys, which can be changed, added, removed and reset. Changes apply at once.
+// Keyboard shortcuts: every action with its keys, which can be changed, added, removed and reset (to the keys of the
+// theme file chosen, when it has some, else to the defaults). Changes apply at once.
 
 import { useEffect, useState } from "react";
 import { t, tf } from "../../core/i18n";
@@ -10,20 +11,25 @@ import {
   assignKeys,
   comboFromEvent,
   comboLabel,
-  normalizeCombo,
+  defaultBindings,
   resolveBindings,
+  themeShortcuts,
 } from "../shortcuts";
+import { customTheme } from "../../state/themes";
 import { Modal } from "./common";
 
 export function ShortcutsDialog() {
   const overrides = useStore((s) => s.config.shortcuts);
-  const bindings = resolveBindings(overrides);
+  const theme = useStore(themeShortcuts);
+  const themeName = useStore((s) => customTheme(s.config.ui.appearance.theme, s.themes.list)?.name ?? "");
+  const bindings = resolveBindings(overrides, theme);
+  const themed = Object.keys(theme).filter((id) => ACTIONS.some((a) => a.id === id)).length;
   const [capturing, setCapturing] = useState<string | null>(null);
   const [note, setNote] = useState<{ action: string; text: string } | null>(null);
   const [filter, setFilter] = useState("");
 
   const setKeys = (action: string, keys: string[]) => {
-    const { overrides: next, changed } = assignKeys(overrides, action, keys);
+    const { overrides: next, changed } = assignKeys(overrides, action, keys, theme);
     updateConfig((c) => void (c.shortcuts = next));
     const names = changed.map((id) => actionLabel(ACTIONS.find((a) => a.id === id)!));
     setNote(names.length ? { action, text: tf("shortcuts:moved", { actions: names.join(", ") }) } : null);
@@ -75,6 +81,7 @@ export function ShortcutsDialog() {
         onChange={(e) => setFilter(e.target.value)}
         aria-label={t("shortcuts:filter")}
       />
+      {themed > 0 && <p className="shortcuts-theme">{tf("shortcuts:theme", { theme: themeName, count: themed })}</p>}
       {SHORTCUT_GROUPS.map((group) => {
         const actions = ACTIONS.filter(
           (a) =>
@@ -123,7 +130,7 @@ export function ShortcutsDialog() {
                         className="shortcut-reset"
                         title={t("shortcuts:reset")}
                         aria-label={t("shortcuts:reset")}
-                        onClick={() => setKeys(a.id, a.defaults.map(normalizeCombo))}
+                        onClick={() => setKeys(a.id, defaultBindings(theme).get(a.id) ?? [])}
                       >
                         ↺
                       </button>
