@@ -2,13 +2,13 @@
 
 A theme file changes the colors of Katraineo: the windows and panels, the board, the graph, and the evaluation of the
 moves (the dots and the top moves). It can also choose a board and a stone style and how the territory is shown, or
-bring its own pictures of the board and the stones, and its own sounds. [`themes/forest.json`](themes/forest.json) is an example to start
+bring its own pictures of the board and the stones, its own sounds and its own font. [`themes/forest.json`](themes/forest.json) is an example to start
 from. [KaTrain's themes](#katrains-themes) work too.
 
 ## Using a theme
 
 * **Import:** *Settings* (<kbd>F8</kbd>) → *Appearance* → *Theme* → *Import…* and pick the `.json` file, or the `.zip`
-  when the theme has pictures or sounds. Katraineo keeps a copy: in its data folder as `themes.json` (on the web version, in the
+  when the theme has pictures, sounds or a font. Katraineo keeps a copy: in its data folder as `themes.json` (on the web version, in the
   browser's local storage), so the original can go. Large pictures are made smaller in the copy. Importing a theme with the name of one imported before replaces it; *Remove* forgets the theme shown.
 * **The themes folder (desktop):** put the file in the `themes` folder of the app's data folder, which the *Theme*
   setting names; Katraineo makes it on its first start. ↻ reads the folder again, without a restart. The data folder
@@ -54,6 +54,7 @@ Every key is optional:
 | `images` | [Pictures](#pictures) of the `board` and of the `black` and `white` stones. |
 | `stoneSize` | How wide the pictures of the stones are, from 0.5 to 1.5; 1 (the default) is the distance between two lines. |
 | `sounds` | Its own [sounds](#sounds), in place of the app's. |
+| `font` | Its own [font](#font), for all the text of the app. |
 | `colors` | Colors by name, from the list below. |
 | `eval` | Six colors for the evaluation of a move, from the worst mistake to the best move (the classes of *point loss threshold* in the teacher settings). They replace the normal colors while the theme is chosen; the colorblind-friendly palette stays as it is. |
 
@@ -127,6 +128,21 @@ A theme with sounds is a `.zip` too, of the theme file and the sounds it names:
 * As the app's, `countdown` and `minimumTime` are played only when *count down sound* is on in the clock settings
   (<kbd>F5</kbd>). Ogg may not play on macOS.
 
+### Font
+
+```json
+{ "name": "Ink", "font": "Brush.otf" }
+```
+
+* `font` is a TrueType, OpenType, WOFF or WOFF2 file of at most 20 MB, in the theme's `.zip` (a theme file outside a
+  `.zip` can only have a `data:font/…;base64,…` URL). A collection of fonts (`.ttc`) cannot be used.
+* It is the font of all the text while the theme is chosen. The app's own fonts stay behind it, for the characters it
+  does not have: a Latin font still shows Chinese, Japanese and Korean.
+* The whole theme file, with its font, is kept in the app's data, and the themes folder reads files of at most 32 MB.
+  A font with all the Chinese, Japanese or Korean characters can be too large; a subset of it, with the characters you
+  need, is not.
+* On the web version the imported themes are kept in the browser, which keeps about 5 MB.
+
 ## KaTrain's themes
 
 Import one of [KaTrain's themes](https://github.com/sanderland/katrain/blob/main/THEMES.md) as it is: the `.zip`, or
@@ -139,9 +155,10 @@ the `theme….json` by itself when only its colors matter. These of KaTrain's va
 | `TERRITORY_DISPLAY`, `STONE_MARKS` | `territory`, `stoneMarks` |
 | `EVAL_COLORS` (`theme:normal`) | `eval` |
 | `STONE_SOUNDS`, `CAPTURING_SOUND`, `MISTAKE_SOUNDS`, `COUNTDOWN_SOUND`, `MINIMUM_TIME_PASSED_SOUND`, or a sound in the `.zip` with the name of one of KaTrain's (`stone1.wav`, `capturing.wav`, …) | `sounds` |
+| `DEFAULT_FONT` (KaTrain's own, `NotoSansCJKsc-Regular.otf`, needs nothing) | `font` |
 | `BACKGROUND_COLOR`, `BOX_BACKGROUND_COLOR`, `LIGHTER_BACKGROUND_COLOR`, `TEXT_COLOR`, `PLAY_ANALYZE_TAB_COLOR`, `PAUSE_ACTIVE_COLOR`, `SCORE_COLOR`, `WINRATE_COLOR`, `POINTLOSS_COLOR`, `APPROX_BOARD_COLOR`, `LINE_COLOR`, `MOVE_TREE_LINE` | `colors` |
 
-The rest, such as its fonts and shortcuts, is left out.
+The rest, such as its shortcuts and font sizes, is left out.
 
 ## When something is wrong
 

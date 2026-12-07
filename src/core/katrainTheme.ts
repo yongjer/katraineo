@@ -85,6 +85,10 @@ export function translateKatrainTheme(theme: Json, name: string): TranslatedThem
       const list = typeof value === "string" ? [value] : value;
       if (!Array.isArray(list) || !list.every((file) => typeof file === "string" && file)) bad();
       else if (JSON.stringify(list) !== JSON.stringify(SOUNDS[key].defaults)) sounds[SOUNDS[key].event] = list;
+    } else if (key === "DEFAULT_FONT") {
+      // KaTrain's own font needs nothing: the app has its own
+      if (typeof value !== "string" || !value) bad();
+      else if (value !== "NotoSansCJKsc-Regular.otf") json.font = value;
     } else if (key === "TERRITORY_DISPLAY") json.territory = value;
     else if (key === "STONE_MARKS") json.stoneMarks = value;
     // KaTrain's is half the width of a stone's picture, in cells

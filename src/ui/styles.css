@@ -33,8 +33,9 @@
   --board-coord: #3a2a12;
   --radius: 6px;
   color-scheme: dark;
+  /* a theme's font comes first (src/ui/theme.ts) */
   font-family:
-    "Noto Sans",
+    var(--theme-font,) "Noto Sans",
     "Noto Sans TC",
     "Noto Sans CJK TC",
     system-ui,

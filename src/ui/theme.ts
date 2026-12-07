@@ -1,6 +1,7 @@
 // Visual constants, ported from katrain/gui/theme.py.
 
 import { useEffect } from "react";
+import { fontBytes } from "../core/themeFont";
 import { evaluationClass } from "../core/utils";
 import {
   BOARD_STYLES,
@@ -11,7 +12,7 @@ import {
   type AppearanceSettings,
 } from "../state/config";
 import { useStore } from "../state/store";
-import type { CustomTheme } from "../state/appState";
+import { log, type CustomTheme } from "../state/appState";
 import { customTheme } from "../state/themes";
 
 export const IS_MAC = typeof navigator !== "undefined" && navigator.platform.startsWith("Mac");
@@ -137,7 +138,37 @@ export function useAppearance() {
     for (const token of themeTokens) root.style.removeProperty(`--${token}`);
     themeTokens = Object.keys(colors);
     for (const [token, color] of Object.entries(colors)) root.style.setProperty(`--${token}`, color);
+    const custom = customTheme(theme, themes);
+    void applyThemeFont(custom?.font, custom?.file ?? "");
   }, [appearance, themes]);
+}
+
+/** The family of a theme file's font, which styles.css puts before its own through --theme-font. */
+export const THEME_FONT = "Katraineo Theme";
+
+/** The font of the theme file chosen, as the web view has it. */
+let themeFont: { url: string; face: FontFace } | null = null;
+
+/** Make `url` (a theme's font, as a data: URL) the font of the app, or none. */
+async function applyThemeFont(url: string | undefined, file: string) {
+  if (themeFont?.url === url) return;
+  const root = document.documentElement;
+  if (themeFont) document.fonts.delete(themeFont.face);
+  themeFont = null;
+  root.style.removeProperty("--theme-font");
+  const bytes = url ? fontBytes(url) : null;
+  if (!url || !bytes || typeof FontFace === "undefined") return;
+  const face = new FontFace(THEME_FONT, bytes.buffer as ArrayBuffer);
+  themeFont = { url, face };
+  try {
+    await face.load();
+    if (themeFont?.face !== face) return; // another theme was chosen meanwhile
+    document.fonts.add(face);
+    root.style.setProperty("--theme-font", `"${THEME_FONT}",`);
+  } catch (e) {
+    if (themeFont?.face === face) themeFont = null;
+    log(`Theme ${file}: font: ${e instanceof Error ? e.message : String(e)}`, "error");
+  }
 }
 
 /**

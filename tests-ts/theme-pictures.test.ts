@@ -153,9 +153,9 @@ describe("a theme as a .zip", () => {
   });
 
   it("is not unpacked beyond its limits", () => {
-    // 60 pictures of 1 MB that pack to almost nothing
+    // 60 pictures of 2 MB that pack to almost nothing: at most 48 MB is unpacked
     const files: Record<string, Uint8Array> = { "a.json": json({ images: { board: "59.png" } }) };
-    for (let i = 10; i < 70; i++) files[`${i}.png`] = png(9, 9, 1 << 20);
+    for (let i = 10; i < 70; i++) files[`${i}.png`] = png(9, 9, 2 << 20);
     const { theme, warnings } = read(files);
     expect(theme.images).toBeUndefined();
     expect(warnings.filter((w) => w.endsWith("too large, or too many files")).length).toBeGreaterThan(30);
