@@ -1157,6 +1157,21 @@ msgstr "跳轉"
 msgid "menu:copy-sgf"
 msgstr "複製 SGF"
 
+msgid "picture:save"
+msgstr "將棋盤存成圖片…"
+
+msgid "picture:copy"
+msgstr "複製棋盤圖片"
+
+msgid "picture:saved"
+msgstr "已將棋盤存成圖片：{file}"
+
+msgid "picture:copied"
+msgstr "已複製棋盤圖片。"
+
+msgid "picture:failed"
+msgstr "無法產生棋盤圖片：{error}"
+
 msgid "menu:paste-sgf"
 msgstr "貼上 SGF／連結"
 
