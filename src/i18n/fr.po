@@ -1248,6 +1248,42 @@ msgstr "Avancer de 10 coups"
 msgid "nav:end"
 msgstr "Aller à la fin"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "Rechercher dans les commentaires…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "Rechercher dans les commentaires"
+
+#, fuzzy
+msgid "find:text"
+msgstr "Texte"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "Les positions dont le commentaire contient ce texte, dans toutes les variantes."
+
+#, fuzzy
+msgid "find:count"
+msgstr "{count} positions"
+
+#, fuzzy
+msgid "find:start"
+msgstr "Le début"
+
+#, fuzzy
+msgid "find:move"
+msgstr "Coup {num} : {move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "Position {num}"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "dans une variante"
+
 msgid "nav:next-mistake"
 msgstr "Erreur suivante"
 
@@ -1643,6 +1679,14 @@ msgstr "Mode concentration suivant"
 #, fuzzy
 msgid "focus:exit"
 msgstr "Quitter le mode concentration"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "Plein écran"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "Impossible de changer le plein écran : {error}"
 
 #, fuzzy
 msgid "menu:shortcuts"
