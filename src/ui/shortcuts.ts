@@ -44,6 +44,7 @@ import {
   toggleCoordinates,
   toggleInsertMode,
   togglePondering,
+  toggleReplay,
   toggleTimerPaused,
   undo,
   updateConfig,
@@ -162,6 +163,13 @@ export const ACTIONS: ShortcutAction[] = [
     group: "navigate",
     defaults: ["Shift+B"],
     run: () => undo("main-branch"),
+  },
+  {
+    id: "replay",
+    label: "replay:toggle",
+    group: "navigate",
+    defaults: ["Shift+Space"],
+    run: toggleReplay,
   },
   {
     id: "go-to-move",

@@ -156,6 +156,14 @@ export function SettingsDialog() {
           onValue={(v) => edit((c) => void (c.general.anim_pv_time = Math.max(0.05, v)))}
         />
       </Field>
+      <Field label={t("replay:seconds")}>
+        <NumberInput
+          min={0.1}
+          step={0.5}
+          value={draft.general.replay_seconds}
+          onValue={(v) => edit((c) => void (c.general.replay_seconds = Math.max(0.1, v)))}
+        />
+      </Field>
       <Field label={t("general:debug_level")} hint={t("debug:hint")}>
         <select
           value={draft.general.debug_level}
