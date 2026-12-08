@@ -1141,6 +1141,34 @@ msgstr "引擎意外退出（退出代码 {code}）"
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "找不到可下的着法：你使用的 KataGo 是否为不提供逐手领地信息的旧版本？"
 
+#, fuzzy
+msgid "human-model:missing"
+msgstr "拟人 AI 需要 KataGo 的拟人模型，但尚未设置。"
+
+#, fuzzy
+msgid "human-model:set-up"
+msgstr "设置拟人模型"
+
+#, fuzzy
+msgid "human-model:downloading"
+msgstr "正在下载 KataGo 的拟人模型…"
+
+#, fuzzy
+msgid "human-model:using"
+msgstr "已设置拟人模型 {file}：KataGo 将用它重新启动。"
+
+#, fuzzy
+msgid "human-model:cancelled"
+msgstr "已取消下载拟人模型。"
+
+#, fuzzy
+msgid "human-model:failed"
+msgstr "无法设置拟人模型：{error}"
+
+#, fuzzy
+msgid "human-model:no-policy"
+msgstr "拟人 AI 无法落子：KataGo 没有给出人类策略，因为它没有拟人模型。请先设置一个（在玩家面板或引擎设置中；若使用 KataGo 服务器，则在服务器上设置拟人模型），再使用“AI支招”。"
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "分析结果中没有 humanPolicy：你是否已下载并设置拟人模型？"
 
@@ -1168,6 +1196,22 @@ msgstr "跳到最后"
 
 msgid "nav:next-mistake"
 msgstr "下一个失误"
+
+#, fuzzy
+msgid "replay:toggle"
+msgstr "自动播放棋谱"
+
+#, fuzzy
+msgid "replay:start"
+msgstr "自动播放棋谱，每 {seconds} 秒一手"
+
+#, fuzzy
+msgid "replay:pause"
+msgstr "暂停自动播放"
+
+#, fuzzy
+msgid "replay:seconds"
+msgstr "自动播放：每手秒数"
 
 #, fuzzy
 msgid "gotomove:menu"
