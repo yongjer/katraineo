@@ -1195,6 +1195,33 @@ msgstr "前進 10 手"
 msgid "nav:end"
 msgstr "跳到最後"
 
+msgid "find:menu"
+msgstr "在註解中搜尋…"
+
+msgid "find:title"
+msgstr "在註解中搜尋"
+
+msgid "find:text"
+msgstr "文字"
+
+msgid "find:hint"
+msgstr "列出註解含有此文字的局面，包含所有分支。"
+
+msgid "find:count"
+msgstr "{count} 個局面"
+
+msgid "find:start"
+msgstr "開局"
+
+msgid "find:move"
+msgstr "第 {num} 手：{move}"
+
+msgid "find:position"
+msgstr "第 {num} 個局面"
+
+msgid "find:branch"
+msgstr "在分支中"
+
 msgid "nav:next-mistake"
 msgstr "下一個失誤"
 
