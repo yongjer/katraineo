@@ -1198,6 +1198,18 @@ msgstr "跳到最後"
 msgid "nav:next-mistake"
 msgstr "下一個失誤"
 
+msgid "replay:toggle"
+msgstr "自動播放棋譜"
+
+msgid "replay:start"
+msgstr "自動播放棋譜，每 {seconds} 秒一手"
+
+msgid "replay:pause"
+msgstr "暫停自動播放"
+
+msgid "replay:seconds"
+msgstr "自動播放：每手秒數"
+
 msgid "gotomove:menu"
 msgstr "跳到第幾手…"
 
