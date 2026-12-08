@@ -4,6 +4,7 @@ import { useState } from "react";
 import { aiRankEstimation, rankLabel } from "../core/ai";
 import {
   AI_STRATEGIES_AVAILABLE,
+  AI_STRATEGIES_HUMAN_MODEL,
   PLAYER_AI,
   PLAYER_HUMAN,
   PLAYING_NORMAL,
@@ -15,6 +16,7 @@ import { t } from "../core/i18n";
 import { formatVisits } from "../core/utils";
 import { analysisHiddenBy, hiddenMessage, openDialog, setInfoTab, setNote, setPlayer, useStore } from "../state/store";
 import { CandidateTable } from "./CandidateTable";
+import { HumanModelNotice } from "./HumanModelNotice";
 import { HumanPanel } from "./HumanPanel";
 import { evalColor } from "./theme";
 
@@ -87,6 +89,9 @@ export function PlayersPanel() {
           </div>
         );
       })}
+      {(["B", "W"] as Player[]).some(
+        (p) => players[p].type === PLAYER_AI && AI_STRATEGIES_HUMAN_MODEL.includes(players[p].strategy),
+      ) && <HumanModelNotice />}
       <button className="link-button" onClick={() => openDialog("ai")}>
         {t("menu:aisettings")}
       </button>

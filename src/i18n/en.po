@@ -747,6 +747,27 @@ msgstr "Engine died unexpectedly (status {code})"
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "No moves found - are you using an older KataGo with no per-move ownership info?"
 
+msgid "human-model:missing"
+msgstr "The human-like AI needs KataGo's human-like model, which is not set up."
+
+msgid "human-model:set-up"
+msgstr "Set up the human-like model"
+
+msgid "human-model:downloading"
+msgstr "Downloading KataGo's human-like model…"
+
+msgid "human-model:using"
+msgstr "The human-like model {file} is set up: KataGo restarts with it."
+
+msgid "human-model:cancelled"
+msgstr "The download of the human-like model was cancelled."
+
+msgid "human-model:failed"
+msgstr "Could not set up the human-like model: {error}"
+
+msgid "human-model:no-policy"
+msgstr "The human-like AI cannot move: KataGo gave no human policy, as it has no human-like model. Set one up (the players panel, or the engine settings; on a KataGo server, its human model), then use Force AI Move."
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 
