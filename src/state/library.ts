@@ -10,13 +10,16 @@ import { t, tf } from "../core/i18n";
 import {
   libraryEntry,
   hashText,
+  isoDay,
   myColor,
   readLibrary,
   writeLibrary,
   type BatchSettings,
   type Library,
   type LibraryEntry,
+  type MyGame,
 } from "../core/library";
+import { progressCsv } from "../core/progressCsv";
 import { findOgsAccount, newOgsGames, OgsClient, ogsGameLink, ogsSgfUrl, type OgsAccount } from "../core/ogs";
 import { gameRanks, requestHumanPolicies } from "../core/rankEstimate";
 import { parseGameFile } from "../core/sgf";
@@ -25,7 +28,7 @@ import { addMistakes } from "./deck";
 import { getEngine, host } from "./engineState";
 import { importUrl, requestOpenGamePath } from "./files";
 import { hasHumanModel } from "./human";
-import { platform, type OpenedFile } from "./platform";
+import { CSV_FILE, platform, type OpenedFile } from "./platform";
 
 const LIBRARY_FILE = "library.json";
 
@@ -284,4 +287,15 @@ export function cancelBatch() {
 /** Clear how the last run went, once it is over. */
 export function clearBatch() {
   if (!get().batch?.running) set({ batch: null });
+}
+
+/** Save the games shown in Progress as a CSV file (src/core/progressCsv.ts), where the user chooses. */
+export async function exportProgressCsv(games: MyGame[]) {
+  try {
+    const name = `katraineo-progress-${isoDay(Date.now())}.csv`;
+    const saved = await platform.saveTextFile(progressCsv(games), name, null, CSV_FILE);
+    if (saved) setStatus(tf("progress:exported", { count: games.length, file: baseName(saved) }), "info");
+  } catch (e) {
+    setStatus(tf("progress:export-failed", { error: String(e) }), "error");
+  }
 }
