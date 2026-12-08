@@ -1281,6 +1281,42 @@ msgstr "10 Züge vor"
 msgid "nav:end"
 msgstr "Zum Ende"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "In Kommentaren suchen…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "In Kommentaren suchen"
+
+#, fuzzy
+msgid "find:text"
+msgstr "Text"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "Die Stellungen, deren Kommentar diesen Text enthält, in allen Varianten."
+
+#, fuzzy
+msgid "find:count"
+msgstr "{count} Stellungen"
+
+#, fuzzy
+msgid "find:start"
+msgstr "Der Anfang"
+
+#, fuzzy
+msgid "find:move"
+msgstr "Zug {num}: {move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "Stellung {num}"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "in einer Variante"
+
 msgid "nav:next-mistake"
 msgstr "Nächster Fehler"
 
@@ -1675,6 +1711,14 @@ msgstr "Nächster Fokusmodus"
 #, fuzzy
 msgid "focus:exit"
 msgstr "Fokusmodus verlassen"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "Vollbild"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "Vollbild konnte nicht umgeschaltet werden: {error}"
 
 #, fuzzy
 msgid "menu:shortcuts"

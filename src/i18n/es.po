@@ -1290,6 +1290,42 @@ msgstr "Avanzar 10 jugadas"
 msgid "nav:end"
 msgstr "Ir al final"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "Buscar en los comentarios…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "Buscar en los comentarios"
+
+#, fuzzy
+msgid "find:text"
+msgstr "Texto"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "Las posiciones cuyo comentario contiene este texto, en todas las ramas."
+
+#, fuzzy
+msgid "find:count"
+msgstr "{count} posiciones"
+
+#, fuzzy
+msgid "find:start"
+msgstr "El inicio"
+
+#, fuzzy
+msgid "find:move"
+msgstr "Jugada {num}: {move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "Posición {num}"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "en una rama"
+
 msgid "nav:next-mistake"
 msgstr "Error siguiente"
 
@@ -1683,6 +1719,14 @@ msgstr "Siguiente modo concentración"
 #, fuzzy
 msgid "focus:exit"
 msgstr "Salir del modo concentración"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "Pantalla completa"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "No se pudo cambiar la pantalla completa: {error}"
 
 #, fuzzy
 msgid "menu:shortcuts"

@@ -1311,6 +1311,42 @@ msgstr "10 hamle ileri"
 msgid "nav:end"
 msgstr "Sona git"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "Yorumlarda bul…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "Yorumlarda bul"
+
+#, fuzzy
+msgid "find:text"
+msgstr "Metin"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "Yorumunda bu metin geçen konumlar, tüm dallarda."
+
+#, fuzzy
+msgid "find:count"
+msgstr "{count} konum"
+
+#, fuzzy
+msgid "find:start"
+msgstr "Başlangıç"
+
+#, fuzzy
+msgid "find:move"
+msgstr "Hamle {num}: {move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "Konum {num}"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "bir dalda"
+
 msgid "nav:next-mistake"
 msgstr "Sonraki hata"
 
@@ -1705,6 +1741,14 @@ msgstr "Sonraki odak modu"
 #, fuzzy
 msgid "focus:exit"
 msgstr "Odak modundan çık"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "Tam ekran"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "Tam ekran değiştirilemedi: {error}"
 
 #, fuzzy
 msgid "menu:shortcuts"

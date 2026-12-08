@@ -1194,6 +1194,42 @@ msgstr "前进 10 手"
 msgid "nav:end"
 msgstr "跳到最后"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "在注释中搜索…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "在注释中搜索"
+
+#, fuzzy
+msgid "find:text"
+msgstr "文字"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "列出注释中含有此文字的局面，包括所有分支。"
+
+#, fuzzy
+msgid "find:count"
+msgstr "{count} 个局面"
+
+#, fuzzy
+msgid "find:start"
+msgstr "开局"
+
+#, fuzzy
+msgid "find:move"
+msgstr "第 {num} 手：{move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "第 {num} 个局面"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "在分支中"
+
 msgid "nav:next-mistake"
 msgstr "下一个失误"
 
@@ -1584,6 +1620,14 @@ msgstr "下一个专注模式"
 #, fuzzy
 msgid "focus:exit"
 msgstr "退出专注模式"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "全屏"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "无法切换全屏：{error}"
 
 #, fuzzy
 msgid "menu:shortcuts"
