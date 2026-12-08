@@ -2868,6 +2868,18 @@ msgstr "Board"
 msgid "progress:color"
 msgstr "Color"
 
+msgid "progress:export"
+msgstr "Export CSV"
+
+msgid "progress:export-hint"
+msgstr "Save the {count} games shown as a CSV file, for a spreadsheet"
+
+msgid "progress:exported"
+msgstr "Saved {count} games to {file}."
+
+msgid "progress:export-failed"
+msgstr "Could not save the CSV file: {error}"
+
 msgid "progress:search"
 msgstr "Filter by opponent or file…"
 
