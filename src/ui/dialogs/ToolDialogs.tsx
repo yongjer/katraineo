@@ -268,11 +268,16 @@ export function FindCommentsDialog() {
       >
         <Field label={t("find:text")}>
           <input
-            type="search"
+            type="text"
+            role="searchbox"
             autoFocus
             value={query}
             onFocus={(e) => e.target.select()}
             onChange={(e) => setQuery(e.target.value)}
+            // Escape in a text field does not close dialogs (App); from the search field, it does, as in a find bar
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && !e.nativeEvent.isComposing) close();
+            }}
           />
         </Field>
         <p className="muted find-count" role="status" aria-live="polite">
