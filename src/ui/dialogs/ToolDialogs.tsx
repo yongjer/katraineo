@@ -1,12 +1,14 @@
 // Smaller dialogs: the engine log, the clock settings, the tsumego frame, reanalyzing the game and importing a game
 // from a link.
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { findInComments, type CommentMatch } from "../../core/findComments";
 import { t, tf } from "../../core/i18n";
 import { gameRecordLink } from "../../core/onlineGames";
 import { platform } from "../../state/platform";
 import {
   analyzeExtra,
+  goTo,
   goToMove,
   importUrl,
   nodeAtMove,
@@ -225,6 +227,78 @@ export function GoToMoveDialog() {
             {t("gotomove:go")}
           </button>
         </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** The text searched for last, offered again (a second Mod+F goes on with the same search). */
+let lastQuery = "";
+
+function matchPlace(m: CommentMatch): string {
+  const { node } = m;
+  if (!node.parent) return t("find:start");
+  const move = node.move;
+  const where = move
+    ? tf("find:move", { num: node.depth, move: `${t(`short color ${move.player}`)} ${move.gtp()}` })
+    : tf("find:position", { num: node.depth });
+  return m.mainLine ? where : `${where} · ${t("find:branch")}`;
+}
+
+/** Find text in the comments of the game: the positions whose comment has it, and going to one. */
+export function FindCommentsDialog() {
+  const game = useStore((s) => s.game);
+  const tick = useStore((s) => s.tick);
+  const [query, setQuery] = useState(lastQuery);
+  // oxlint-disable-next-line react/exhaustive-deps -- tick: the comments are edited in place
+  const matches = useMemo(() => (game ? findInComments(game.root, query) : []), [game, query, tick]);
+  const close = () => openDialog(null);
+  const go = (m: CommentMatch) => {
+    lastQuery = query;
+    close();
+    goTo(m.node);
+  };
+  return (
+    <Modal title={t("find:title")} onClose={close}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (matches[0]) go(matches[0]);
+        }}
+      >
+        <Field label={t("find:text")}>
+          <input
+            type="text"
+            role="searchbox"
+            autoFocus
+            value={query}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setQuery(e.target.value)}
+            // Escape in a text field does not close dialogs (App); from the search field, it does, as in a find bar
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && !e.nativeEvent.isComposing) close();
+            }}
+          />
+        </Field>
+        <p className="muted find-count" role="status" aria-live="polite">
+          {query.trim() ? tf("find:count", { count: matches.length }) : t("find:hint")}
+        </p>
+        {matches.length > 0 && (
+          <ul className="find-results">
+            {matches.map((m) => (
+              <li key={m.node.id}>
+                <button type="button" className="find-result" onClick={() => go(m)}>
+                  <span className="find-where">{matchPlace(m)}</span>
+                  <span className="find-snippet">
+                    {m.before}
+                    <mark>{m.match}</mark>
+                    {m.after}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </form>
     </Modal>
   );

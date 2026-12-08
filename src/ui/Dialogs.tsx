@@ -24,6 +24,7 @@ const DIALOGS: Record<Exclude<DialogKind, null>, ComponentType> = {
   log: later(tools, "LogDialog"),
   importurl: later(tools, "ImportUrlDialog"),
   gotomove: later(tools, "GoToMoveDialog"),
+  find: later(tools, "FindCommentsDialog"),
   report: later(() => import("./dialogs/ReportDialog"), "ReportDialog"),
   newgame: later(() => import("./dialogs/NewGameDialog"), "NewGameDialog"),
   settings: later(() => import("./dialogs/SettingsDialog"), "SettingsDialog"),

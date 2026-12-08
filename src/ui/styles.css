@@ -2957,3 +2957,39 @@ button.primary.small {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Find in Comments */
+.find-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.find-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.find-result:hover,
+.find-result:focus-visible {
+  background: var(--box-light);
+}
+
+.find-where {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.find-snippet mark {
+  background: var(--accent);
+  color: #000;
+  border-radius: 2px;
+}

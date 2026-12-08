@@ -181,6 +181,13 @@ export const ACTIONS: ShortcutAction[] = [
     run: () => openDialog("gotomove"),
   },
   {
+    id: "find",
+    label: "find:menu",
+    group: "navigate",
+    defaults: ["Mod+F"],
+    run: () => openDialog("find"),
+  },
+  {
     id: "next-mistake",
     label: "nav:next-mistake",
     group: "navigate",

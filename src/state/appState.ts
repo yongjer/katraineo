@@ -38,6 +38,7 @@ export type DialogKind =
   | "shortcuts"
   | "importurl"
   | "gotomove"
+  | "find"
   | "batch"
   | "progress"
   | "deck"

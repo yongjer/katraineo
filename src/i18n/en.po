@@ -793,6 +793,33 @@ msgstr "10 moves forward"
 msgid "nav:end"
 msgstr "Go to the end"
 
+msgid "find:menu"
+msgstr "Find in Comments…"
+
+msgid "find:title"
+msgstr "Find in Comments"
+
+msgid "find:text"
+msgstr "Text"
+
+msgid "find:hint"
+msgstr "The positions whose comment has this text, in every branch."
+
+msgid "find:count"
+msgstr "{count} positions"
+
+msgid "find:start"
+msgstr "The start"
+
+msgid "find:move"
+msgstr "Move {num}: {move}"
+
+msgid "find:position"
+msgstr "Position {num}"
+
+msgid "find:branch"
+msgstr "in a branch"
+
 msgid "nav:next-mistake"
 msgstr "Next mistake"
 
