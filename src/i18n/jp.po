@@ -1192,6 +1192,34 @@ msgstr "予期せずエンジンが止まりました（ステータス {code}�
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "候補手が見つかりません。一手ごとの地の情報を出力しない古い KataGo を使っていませんか？"
 
+#, fuzzy
+msgid "human-model:missing"
+msgstr "人間らしいAIにはKataGoの人間らしいモデルが必要ですが、設定されていません。"
+
+#, fuzzy
+msgid "human-model:set-up"
+msgstr "人間らしいモデルを設定"
+
+#, fuzzy
+msgid "human-model:downloading"
+msgstr "KataGoの人間らしいモデルをダウンロード中…"
+
+#, fuzzy
+msgid "human-model:using"
+msgstr "人間らしいモデル {file} を設定しました。KataGoはこのモデルで再起動します。"
+
+#, fuzzy
+msgid "human-model:cancelled"
+msgstr "人間らしいモデルのダウンロードを取り消しました。"
+
+#, fuzzy
+msgid "human-model:failed"
+msgstr "人間らしいモデルを設定できませんでした：{error}"
+
+#, fuzzy
+msgid "human-model:no-policy"
+msgstr "人間らしいAIは着手できません。KataGoに人間らしいモデルがないため、人間の方策が返されませんでした。モデルを設定してから（プレイヤー欄かエンジン設定で。KataGoサーバーならサーバー側のモデルを）、「AIの推奨手を打つ」を使ってください。"
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "分析結果に humanPolicy がありません。人間らしいモデルをダウンロードして設定しましたか？"
 
@@ -1219,6 +1247,22 @@ msgstr "最後へ"
 
 msgid "nav:next-mistake"
 msgstr "次の悪手"
+
+#, fuzzy
+msgid "replay:toggle"
+msgstr "棋譜を自動再生"
+
+#, fuzzy
+msgid "replay:start"
+msgstr "棋譜を自動再生（{seconds} 秒ごとに1手）"
+
+#, fuzzy
+msgid "replay:pause"
+msgstr "自動再生を一時停止"
+
+#, fuzzy
+msgid "replay:seconds"
+msgstr "自動再生：1手の秒数"
 
 #, fuzzy
 msgid "gotomove:menu"

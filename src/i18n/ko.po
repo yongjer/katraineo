@@ -1129,6 +1129,34 @@ msgstr "엔진이 예상치 않게 종료되었습니다 (상태 {code})"
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "둘 수를 찾지 못했습니다. 수마다 집 정보를 제공하지 않는 오래된 KataGo를 사용하고 있지 않습니까?"
 
+#, fuzzy
+msgid "human-model:missing"
+msgstr "사람 흉내 AI에는 KataGo의 사람 흉내 모델이 필요하지만 설정되어 있지 않습니다."
+
+#, fuzzy
+msgid "human-model:set-up"
+msgstr "사람 흉내 모델 설정"
+
+#, fuzzy
+msgid "human-model:downloading"
+msgstr "KataGo의 사람 흉내 모델을 내려받는 중…"
+
+#, fuzzy
+msgid "human-model:using"
+msgstr "사람 흉내 모델 {file}을(를) 설정했습니다. KataGo가 이 모델로 다시 시작합니다."
+
+#, fuzzy
+msgid "human-model:cancelled"
+msgstr "사람 흉내 모델 내려받기를 취소했습니다."
+
+#, fuzzy
+msgid "human-model:failed"
+msgstr "사람 흉내 모델을 설정하지 못했습니다: {error}"
+
+#, fuzzy
+msgid "human-model:no-policy"
+msgstr "사람 흉내 AI가 둘 수 없습니다. KataGo에 사람 흉내 모델이 없어 사람 정책을 주지 않았습니다. 모델을 설정한 뒤(플레이어 패널이나 엔진 설정에서, KataGo 서버라면 서버의 모델을) '인공지능이 다음 수 두게 하기'를 사용하세요."
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "분석 결과에 humanPolicy가 없습니다. 사람 흉내 모델을 내려받아 설정하셨습니까?"
 
@@ -1156,6 +1184,22 @@ msgstr "끝으로"
 
 msgid "nav:next-mistake"
 msgstr "다음 실수"
+
+#, fuzzy
+msgid "replay:toggle"
+msgstr "기보 자동 재생"
+
+#, fuzzy
+msgid "replay:start"
+msgstr "기보 자동 재생 ({seconds}초마다 한 수)"
+
+#, fuzzy
+msgid "replay:pause"
+msgstr "자동 재생 일시 정지"
+
+#, fuzzy
+msgid "replay:seconds"
+msgstr "자동 재생: 한 수당 초"
 
 #, fuzzy
 msgid "gotomove:menu"

@@ -1228,6 +1228,34 @@ msgstr "Engine ist unerwartet abgestürzt (Status {code})"
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "Keine Züge gefunden – verwendest du eine ältere KataGo-Version ohne Gebietsinformationen pro Zug?"
 
+#, fuzzy
+msgid "human-model:missing"
+msgstr "Die menschenähnliche KI braucht KataGos menschenähnliches Modell, das nicht eingerichtet ist."
+
+#, fuzzy
+msgid "human-model:set-up"
+msgstr "Menschenähnliches Modell einrichten"
+
+#, fuzzy
+msgid "human-model:downloading"
+msgstr "KataGos menschenähnliches Modell wird heruntergeladen…"
+
+#, fuzzy
+msgid "human-model:using"
+msgstr "Das menschenähnliche Modell {file} ist eingerichtet: KataGo startet damit neu."
+
+#, fuzzy
+msgid "human-model:cancelled"
+msgstr "Der Download des menschenähnlichen Modells wurde abgebrochen."
+
+#, fuzzy
+msgid "human-model:failed"
+msgstr "Das menschenähnliche Modell konnte nicht eingerichtet werden: {error}"
+
+#, fuzzy
+msgid "human-model:no-policy"
+msgstr "Die menschenähnliche KI kann nicht ziehen: KataGo lieferte keine menschliche Policy, da es kein menschenähnliches Modell hat. Richte eines ein (im Spielerbereich oder in den Engine-Einstellungen; bei einem KataGo-Server dessen Human-Modell) und nutze dann „AI-Zug erzwingen“."
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "humanPolicy fehlt in der Analyse – hast du das menschenähnliche Modell schon heruntergeladen und eingerichtet?"
 
@@ -1255,6 +1283,22 @@ msgstr "Zum Ende"
 
 msgid "nav:next-mistake"
 msgstr "Nächster Fehler"
+
+#, fuzzy
+msgid "replay:toggle"
+msgstr "Züge automatisch abspielen"
+
+#, fuzzy
+msgid "replay:start"
+msgstr "Züge abspielen, einer alle {seconds} s"
+
+#, fuzzy
+msgid "replay:pause"
+msgstr "Abspielen anhalten"
+
+#, fuzzy
+msgid "replay:seconds"
+msgstr "Abspielen: Sekunden pro Zug"
 
 #, fuzzy
 msgid "gotomove:menu"
