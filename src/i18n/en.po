@@ -1615,6 +1615,12 @@ msgstr "Next focus mode"
 msgid "focus:exit"
 msgstr "Leave focus mode"
 
+msgid "fullscreen:menu"
+msgstr "Full Screen"
+
+msgid "fullscreen:failed"
+msgstr "Could not change full screen: {error}"
+
 msgid "menu:shortcuts"
 msgstr "Keyboard Shortcuts"
 

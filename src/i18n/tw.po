@@ -1546,6 +1546,12 @@ msgstr "下一個專注模式"
 msgid "focus:exit"
 msgstr "離開專注模式"
 
+msgid "fullscreen:menu"
+msgstr "全螢幕"
+
+msgid "fullscreen:failed"
+msgstr "無法切換全螢幕：{error}"
+
 msgid "menu:shortcuts"
 msgstr "鍵盤快捷鍵"
 
