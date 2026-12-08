@@ -5,6 +5,7 @@ import { aiRankEstimation, rankLabel } from "../../core/ai";
 import { AI_STRATEGIES_AVAILABLE, AI_STRATEGIES_HUMAN_MODEL } from "../../core/constants";
 import { t } from "../../core/i18n";
 import { openDialog, updateConfig, useStore } from "../../state/store";
+import { HumanModelNotice } from "../HumanModelNotice";
 import { Field, Modal, NumberInput } from "./common";
 
 export function AiSettingsDialog() {
@@ -28,11 +29,7 @@ export function AiSettingsDialog() {
         </select>
       </Field>
       <p className="ai-help">{t(`aihelp:${strategy.replace(/^ai:/, "")}`).replace(/\[\/?[a-z]+[^\]]*\]/g, "")}</p>
-      {AI_STRATEGIES_HUMAN_MODEL.includes(strategy) && !config.engine.humanlike_model && (
-        <p className="warning">
-          {t("engine:humanlike_model")}: — {t("menu:settings")} → {t("download models button")}
-        </p>
-      )}
+      {AI_STRATEGIES_HUMAN_MODEL.includes(strategy) && <HumanModelNotice />}
       {Object.keys(settings).length === 0 && <p className="muted">—</p>}
       {Object.entries(settings).map(([key, value]) => (
         <Field key={key} label={key.replace(/_/g, " ")}>

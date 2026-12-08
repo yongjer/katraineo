@@ -185,6 +185,8 @@ export interface State {
   themes: { list: CustomTheme[]; folder: string | null };
   /** Contributing to KataGo's distributed training, while it runs. */
   contribute: ContributeStatus | null;
+  /** Setting up KataGo's human-like model from the players panel (src/state/humanModel.ts), while it runs. */
+  humanModelSetup: { received: number; total: number | null } | null;
 }
 
 export const useStore = create<State>(() => ({
@@ -213,6 +215,7 @@ export const useStore = create<State>(() => ({
   tabs: [],
   activeTab: 0,
   batch: null,
+  humanModelSetup: null,
   library: null,
   deck: null,
   themes: { list: [], folder: null },

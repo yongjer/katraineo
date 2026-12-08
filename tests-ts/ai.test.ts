@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiRankEstimation, generateAiMove } from "../src/core/ai";
+import { aiRankEstimation, generateAiMove, HumanPolicyUnavailableError } from "../src/core/ai";
 import { AI_ANTIMIRROR, AI_HUMAN, AI_JIGO, AI_PRO, AI_SIMPLE_OWNERSHIP } from "../src/core/constants";
 import type { AnalysisRequest, KataGoEngine } from "../src/core/engine";
 import { Game } from "../src/core/game";
@@ -10,7 +10,7 @@ import defaults from "../src/state/defaults.json";
 import { host } from "./helpers";
 
 /** Engine stand-in: records requests and answers them with `respond`. */
-function fakeEngine(respond: (node: GameNode, req: AnalysisRequest) => KataGoResponse | null) {
+function fakeEngine(respond: (node: GameNode, req: AnalysisRequest) => KataGoResponse | "error" | null) {
   const requests: { node: GameNode; req: AnalysisRequest }[] = [];
   const engine = {
     queryGeneration: 0,
@@ -18,7 +18,8 @@ function fakeEngine(respond: (node: GameNode, req: AnalysisRequest) => KataGoRes
     requestAnalysis(node: GameNode, req: AnalysisRequest) {
       requests.push({ node, req });
       const r = respond(node, req);
-      if (r) setTimeout(() => req.callback(r, false), 0);
+      if (r === "error") setTimeout(() => req.errorCallback?.({ error: "failed" } as never), 0);
+      else if (r) setTimeout(() => req.callback(r, false), 0);
     },
   };
   /** requests the AI made itself (the game also asks for normal analysis of new nodes) */
@@ -154,8 +155,16 @@ describe("Human-like and Historical Pro", () => {
     }));
     const g = analyzedGame(engine, [info("E5", 0, 0)]);
     await expect(generateAiMove(g, AI_HUMAN, { human_kyu_rank: 8, modern_style: false })).rejects.toThrow(
-      /human model/,
+      HumanPolicyUnavailableError,
     );
+    expect(g.currentNode).toBe(g.root);
+  });
+
+  it("does not play KataGo's policy move instead when the query fails", async () => {
+    const { engine } = fakeEngine((_, req) => (req.extraSettings ? "error" : null));
+    const g = analyzedGame(engine, [info("E5", 0, 0)]);
+    await expect(generateAiMove(g, AI_PRO, { pro_year: 1914 })).rejects.toThrow(HumanPolicyUnavailableError);
+    expect(g.currentNode).toBe(g.root);
   });
 
   it("estimates human-like strength from the rank setting", () => {

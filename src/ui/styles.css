@@ -748,8 +748,27 @@ kbd {
   gap: 6px;
 }
 
-.players .link-button {
+.players .link-button,
+.players .human-model-notice {
   grid-column: span 2;
+}
+
+.human-model-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 12px;
+}
+
+.human-model-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.human-model-progress progress {
+  width: 90px;
 }
 
 .link-button {
