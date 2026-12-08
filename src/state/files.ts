@@ -7,6 +7,7 @@ import {
   MODE_PLAY,
   PLAYER_AI,
   PLAYER_HUMAN,
+  PRIORITY_GAME_ANALYSIS,
   SGF_INTERNAL_COMMENTS_MARKER,
   type Player,
   type UiMode,
@@ -14,9 +15,10 @@ import {
 import { Game, type NewGameSettings } from "../core/game";
 import type { GameNode } from "../core/gameNode";
 import { t, tf } from "../core/i18n";
+import { mergeGame, MergeError } from "../core/merge";
 import { gameRecordLink, type GameRecordLink } from "../core/onlineGames";
 import { parseGameFile, parseSgf, writeSgf } from "../core/sgf";
-import { get, log, set, setStatus } from "./appState";
+import { get, log, refresh, set, setStatus } from "./appState";
 import { recordRecentFile, rememberPlayerTypes, restorePlayerTypes, updateConfig } from "./configState";
 import { getEngine, host } from "./engineState";
 import { platform } from "./platform";
@@ -280,6 +282,30 @@ export async function loadGame() {
   } catch (e) {
     setStatus(tf("Failed to load SGF", { error: String(e) }), "error");
   }
+}
+
+/**
+ * Merge another record of the game (a file the user picks) into the game on screen: its other moves become branches,
+ * with their comments and saved analysis; the new positions are analyzed as a loaded game's are.
+ */
+export async function mergeGameFile() {
+  const game = get().game;
+  if (!game || quizOf(game)) return;
+  try {
+    const file = await platform.openGameFile();
+    if (!file || get().game !== game) return;
+    const { added, notes } = mergeGame(game.root, parseGameFile(file.contents, file.name));
+    const analyzeFast = get().config.general.load_fast_analysis;
+    for (const node of added)
+      if (!node.analysisFromSgf || !node.loadAnalysis())
+        game.analyze(node, { priority: PRIORITY_GAME_ANALYSIS, analyzeFast });
+    if (added.length || notes) markDirty();
+    setStatus(tf("merge:done", { file: file.name, positions: added.length, comments: notes }), "info");
+  } catch (e) {
+    const reason = !(e instanceof MergeError) ? String(e) : e.reason === "size" ? t("merge:size") : t("merge:setup");
+    setStatus(tf("merge:failed", { error: reason }), "error");
+  }
+  refresh();
 }
 
 // ---------------------------------------------------------------- saving
