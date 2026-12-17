@@ -194,6 +194,7 @@ A theme with sounds is a `.zip` too, of the theme file and the sounds it names:
 | `main-branch-point` | Back to the main branch | `Shift+B` |
 | `replay` | Replay the moves | `Shift+Space` |
 | `go-to-move` | Go to move… | `Mod+G` |
+| `find` | Find in Comments… | `Mod+F` |
 | `next-mistake` | Next mistake | `N` |
 | `previous-mistake` | Previous mistake | `Shift+N` |
 | `ponder` | Toggle continuous analysis | `Space` |
