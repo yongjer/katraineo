@@ -1523,6 +1523,10 @@ msgid "shortcuts:moved"
 msgstr "次から外しました：{actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "テーマ {theme} のキーを使う操作：{count} 個。↺ でテーマのキーに戻ります。"
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "対局と分析を切り替え"
 

@@ -1470,6 +1470,10 @@ msgid "shortcuts:moved"
 msgstr "已从此处移除：{actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "按键来自主题 {theme} 的动作：{count} 个。↺ 会回到主题的按键。"
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "切换下棋与分析"
 

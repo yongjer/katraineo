@@ -1577,6 +1577,10 @@ msgid "shortcuts:moved"
 msgstr "Знято з: {actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "Дії з клавішами з теми {theme}: {count}. ↺ повертає їх."
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "Перемкнути гру й аналіз"
 

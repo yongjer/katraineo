@@ -1490,6 +1490,10 @@ msgid "shortcuts:moved"
 msgstr "Снята с: {actions}"
 
 #, fuzzy
+msgid "shortcuts:theme"
+msgstr "Действия с клавишами из темы {theme}: {count}. ↺ возвращает их."
+
+#, fuzzy
 msgid "shortcuts:mode"
 msgstr "Переключить игру и анализ"
 
