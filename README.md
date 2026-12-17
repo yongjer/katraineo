@@ -335,7 +335,9 @@ Calibrated opponents sit at the top of *AI Settings* (<kbd>F7</kbd>) with an est
 
 * **Recommended for training**:
   * **KataGo** — Full-strength analysis engine.
-  * **Calibrated Rank** — Balanced strength scaling from DDK to dan without artificial endgame collapses.
+  * **Calibrated Rank** — Balanced strength scaling from DDK to dan without artificial endgame collapses. With
+    *adjust rank* on, it plays a rank stronger after each game you win against it, and a rank weaker after each you
+    lose (by resignation, or KataGo's score after two passes).
   * **Simple Style** — Prefers moves that settle territory cleanly.
   * **Human-like** & **Historical Pro** — Powered by KataGo's human-trained network to imitate a target rank or pro era
     (download the *Human-like model* in *Download Models*).
