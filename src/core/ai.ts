@@ -39,6 +39,9 @@ export type AiSettings = Record<string, number | boolean>;
 
 export class AnalysisDiscardedError extends Error {}
 
+/** A human-like AI cannot move: KataGo gave no human policy, as it has no human-like model (or the query failed). */
+export class HumanPolicyUnavailableError extends Error {}
+
 function interpIx(lst: number[], x: number): [number, number] {
   let i = 0;
   while (i + 1 < lst.length - 1 && lst[i + 1] < x) i++;
@@ -616,14 +619,9 @@ class HumanStyleStrategy extends AIStrategy {
       await sleep(20);
     }
     const result = analysis as KataGoResponse | null;
-    if (error || !result) {
-      const ranking = this.cn.policyRanking;
-      if (ranking) return [ranking[0][1], "Falling back to policy move due to error in human analysis."];
-      return [Move.pass(this.cn.nextPlayer), "No valid moves found."];
-    }
-    const human = result.humanPolicy;
-    if (!human)
-      throw new Error(t("humanPolicy not found in analysis—have you downloaded and configured your human model yet?"));
+    // no falling back to KataGo's own policy: that is not the AI that was chosen (as upstream KaTrain now does)
+    const human = error ? null : result?.humanPolicy;
+    if (!human?.length) throw new HumanPolicyUnavailableError(t("human-model:no-policy"));
     const [sx, sy] = this.game.boardSize;
     const moves: [Move, number][] = [];
     for (let x = 0; x < sx; x++) {

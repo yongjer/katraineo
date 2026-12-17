@@ -1,7 +1,7 @@
 // The logic that runs after every change (refresh): the mistake sound, teaching undos, AI moves, pondering, and the
 // rank of an adaptive Calibrated Rank AI when a game ends.
 
-import { generateAiMove } from "../core/ai";
+import { generateAiMove, HumanPolicyUnavailableError } from "../core/ai";
 import { MODE_PLAY, PLAYER_AI, PLAYER_HUMAN, PLAYING_TEACHING } from "../core/constants";
 import type { GameNode } from "../core/gameNode";
 import { tf } from "../core/i18n";
@@ -15,6 +15,13 @@ import { guessHidesAnalysis } from "./scoreGuess";
 import { aiPlayedIn, updateAdaptiveRank } from "./adaptiveRank";
 
 const mistakeSoundPlayed = new WeakSet<GameNode>();
+/** Positions where the AI could not move: it does not try again on its own there (Force AI Move does). */
+let aiFailedAt = new WeakSet<GameNode>();
+
+/** Let the AI try again where it could not move, as something it lacked (the human-like model) was set up. */
+export function retryAiMoves() {
+  aiFailedAt = new WeakSet();
+}
 
 function updateState() {
   const { game, mode, config, aiThinking, pondering } = get();
@@ -56,6 +63,7 @@ function updateState() {
     cn.analysisComplete &&
     players[cn.nextPlayer].type === PLAYER_AI &&
     !cn.children.length &&
+    !aiFailedAt.has(cn) &&
     !game.endResult &&
     !(teaching && cn.autoUndo === null) &&
     // a position whose score is to be guessed stays as it was made until the guess
@@ -87,8 +95,10 @@ async function aiMove(node: GameNode) {
       markDirty();
     }
   } catch (e) {
+    aiFailedAt.add(node);
     log(`AI move failed: ${e}`, "error");
-    setStatus(tf("AI move failed", { error: String(e) }), "error");
+    if (e instanceof HumanPolicyUnavailableError) setStatus(e.message, "error");
+    else setStatus(tf("AI move failed", { error: String(e) }), "error");
   } finally {
     set({ aiThinking: false });
     refresh();
@@ -98,5 +108,6 @@ async function aiMove(node: GameNode) {
 export function aiMoveNow() {
   const game = get().game;
   if (!game || get().aiThinking) return;
+  aiFailedAt.delete(game.currentNode);
   void aiMove(game.currentNode);
 }

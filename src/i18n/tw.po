@@ -1149,6 +1149,27 @@ msgstr "引擎意外終止（結束代碼 {code}）"
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "找不到可下的棋步：你用的 KataGo 是否為不提供逐手領地資訊的舊版本？"
 
+msgid "human-model:missing"
+msgstr "擬人 AI 需要 KataGo 的擬人模型，但尚未設定。"
+
+msgid "human-model:set-up"
+msgstr "設定擬人模型"
+
+msgid "human-model:downloading"
+msgstr "正在下載 KataGo 的擬人模型…"
+
+msgid "human-model:using"
+msgstr "已設定擬人模型 {file}：KataGo 會以它重新啟動。"
+
+msgid "human-model:cancelled"
+msgstr "已取消下載擬人模型。"
+
+msgid "human-model:failed"
+msgstr "無法設定擬人模型：{error}"
+
+msgid "human-model:no-policy"
+msgstr "擬人 AI 無法落子：KataGo 沒有提供人類策略，因為它沒有擬人模型。請先設定一個（在玩家面板或引擎設定中；若使用 KataGo 伺服器，則在伺服器上設定擬人模型），再使用「要求AI產生下一手」。"
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "分析結果中沒有 humanPolicy：你是否已下載並設定擬人模型？"
 

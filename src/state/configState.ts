@@ -41,8 +41,12 @@ function persistConfig() {
 /**
  * Change the settings; the engine restarts when its settings change, or with `restartDeadEngine` (applying the
  * settings dialog) also when it has stopped, so that applying the same settings again retries a failed engine.
+ * Returns the restart, when there is one.
  */
-export function updateConfig(mutator: (c: AppConfig) => void, opts: { restartDeadEngine?: boolean } = {}) {
+export function updateConfig(
+  mutator: (c: AppConfig) => void,
+  opts: { restartDeadEngine?: boolean } = {},
+): Promise<void> | undefined {
   const config = structuredClone(get().config);
   const before = JSON.stringify(config.engine);
   const lang = config.general.lang;
@@ -52,9 +56,12 @@ export function updateConfig(mutator: (c: AppConfig) => void, opts: { restartDea
   if (config.general.lang !== lang)
     void setLanguage(config.general.lang).then(() => set({ lang: config.general.lang }));
   const engine = getEngine();
-  if (JSON.stringify(config.engine) !== before || (opts.restartDeadEngine && engine && !engine.isAlive))
-    void restartEngine();
+  const restarted =
+    JSON.stringify(config.engine) !== before || (opts.restartDeadEngine && engine && !engine.isAlive)
+      ? restartEngine()
+      : undefined;
   refresh();
+  return restarted;
 }
 
 export function toggleControl(key: keyof AnalysisToggles) {
