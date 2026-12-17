@@ -62,7 +62,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 - teaching mode, the point-loss dots, the performance report and the tsumego frame;
 - nearly all of the keyboard shortcuts.
 
-**What changes**, compared as of KaTrain 1.20.1 and Katraineo 2.12.0:
+**What changes**, compared as of KaTrain 1.20.1 and Katraineo 2.13.0:
 
 | | KaTrain | Katraineo |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | Training on your own mistakes | teaching mode (retry a bad move) | also the *Mistake deck*: your worst positions, and SGF problem collections, on spaced repetition |
 | Practice positions and opponents | *Set up Position* aims at the score you type; the AI's rank is set by hand | also a random score to guess, with KataGo's view hidden until you answer; *Calibrated Rank* can follow your results, a rank up or down after each game |
 | KataGo's human-like model | AI opponents; the model is downloaded in the settings | also in review: what players of your rank play, whether a mistake is typical or a rare blunder, and the rank each game was played at; set up in one click where a human-like AI is chosen |
-| Going through a game | a move at a time | also *Replay*: the moves play on their own, one every few seconds, with their sounds |
+| Going through a game | a move at a time | also *Replay*: the moves play on their own, one every few seconds, with their sounds; *Find in Comments* lists the positions whose comment has a word, in every branch |
 | Reading the analysis | the best move and its variation as text | also a table of all the candidate moves (points lost, score, win rate, visits, policy), each one's variation on the board when pointed at |
 | Sharing a position | a screenshot | *Save* or *Copy the Board as a Picture*: a PNG of the board as drawn |
 | Getting games in | open, drag and drop, SGF on the clipboard | also OGS game and review links, all the games of OGS accounts, and a watched folder (Fox, Tygem); another record of the same game merges into it as branches |
