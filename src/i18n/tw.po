@@ -1138,6 +1138,21 @@ msgstr "跳到最後"
 msgid "nav:next-mistake"
 msgstr "下一個失誤"
 
+msgid "gotomove:menu"
+msgstr "跳到第幾手…"
+
+msgid "gotomove:title"
+msgstr "跳到第幾手"
+
+msgid "gotomove:number"
+msgstr "手數"
+
+msgid "gotomove:hint"
+msgstr "0 是開局。這條變化到第 {last} 手為止；更大的數字會跳到那裡。"
+
+msgid "gotomove:go"
+msgstr "跳轉"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "複製 SGF"

@@ -23,6 +23,7 @@ const DIALOGS: Record<Exclude<DialogKind, null>, ComponentType> = {
   tsumego: later(tools, "TsumegoDialog"),
   log: later(tools, "LogDialog"),
   importurl: later(tools, "ImportUrlDialog"),
+  gotomove: later(tools, "GoToMoveDialog"),
   report: later(() => import("./dialogs/ReportDialog"), "ReportDialog"),
   newgame: later(() => import("./dialogs/NewGameDialog"), "NewGameDialog"),
   settings: later(() => import("./dialogs/SettingsDialog"), "SettingsDialog"),

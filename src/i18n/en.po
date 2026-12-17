@@ -775,6 +775,21 @@ msgstr "Go to the end"
 msgid "nav:next-mistake"
 msgstr "Next mistake"
 
+msgid "gotomove:menu"
+msgstr "Go to move…"
+
+msgid "gotomove:title"
+msgstr "Go to move"
+
+msgid "gotomove:number"
+msgstr "Move number"
+
+msgid "gotomove:hint"
+msgstr "0 is the start. This line ends at move {last}; a larger number goes there."
+
+msgid "gotomove:go"
+msgstr "Go"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "Copy SGF"

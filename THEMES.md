@@ -189,6 +189,7 @@ A theme with sounds is a `.zip` too, of the theme file and the sounds it names:
 | `branch-down` | Branch below | `ArrowDown` |
 | `branch-point` | Back to the branching point | `B` |
 | `main-branch-point` | Back to the main branch | `Shift+B` |
+| `go-to-move` | Go to move… | `Mod+G` |
 | `next-mistake` | Next mistake | `N` |
 | `previous-mistake` | Previous mistake | `Shift+N` |
 | `ponder` | Toggle continuous analysis | `Space` |

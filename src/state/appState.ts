@@ -37,6 +37,7 @@ export type DialogKind =
   | "engine"
   | "shortcuts"
   | "importurl"
+  | "gotomove"
   | "batch"
   | "progress"
   | "deck"

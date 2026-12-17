@@ -149,6 +149,13 @@ export const ACTIONS: ShortcutAction[] = [
     run: () => undo("main-branch"),
   },
   {
+    id: "go-to-move",
+    label: "gotomove:menu",
+    group: "navigate",
+    defaults: ["Mod+G"],
+    run: () => openDialog("gotomove"),
+  },
+  {
     id: "next-mistake",
     label: "nav:next-mistake",
     group: "navigate",

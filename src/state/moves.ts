@@ -70,6 +70,25 @@ export function goTo(node: GameNode) {
   refresh();
 }
 
+/**
+ * The node of move `n` (0: the start) on the line through `node`: one on its path, or one further along the branch
+ * shown below it (the first of the children each time); past the end of the line, its last move.
+ */
+export function nodeAtMove(node: GameNode, n: number): GameNode {
+  let at = node;
+  while (at.depth > n && at.parent) at = at.parent;
+  while (at.depth < n && at.children.length) at = at.orderedChildren[0];
+  return at;
+}
+
+/** Go to move `n` of the current line (Go to move…). */
+export function goToMove(n: number) {
+  const game = get().game;
+  if (!game || !Number.isFinite(n)) return;
+  game.setCurrentNode(nodeAtMove(game.currentNode, Math.max(0, Math.floor(n))));
+  refresh();
+}
+
 export function switchBranch(direction: 1 | -1) {
   get().game?.switchBranch(direction);
   refresh();
