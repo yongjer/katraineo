@@ -1156,6 +1156,11 @@ kbd {
   font-size: 13px;
 }
 
+.nav-button.active {
+  background: var(--box-light);
+  color: var(--accent-text);
+}
+
 .actions {
   display: flex;
   gap: 6px;

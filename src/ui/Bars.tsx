@@ -36,6 +36,7 @@ import {
   setStatus,
   toggleControl,
   togglePondering,
+  toggleReplay,
   undo,
   useStore,
 } from "../state/store";
@@ -292,6 +293,8 @@ export function ControlsBar() {
   const key = useShortcutLabels();
   const status = useStore((s) => s.status);
   const pondering = useStore((s) => s.pondering);
+  const replaying = useStore((s) => s.replaying);
+  const replaySeconds = useStore((s) => s.config.general.replay_seconds);
   useStore((s) => s.tick);
   // the analysis engine is stopped on purpose while KataGo contributes to its training
   const contributing = useStore((s) => !!s.contribute);
@@ -332,6 +335,12 @@ export function ControlsBar() {
         <NavButton label="▶" title={`${t("nav:next")}${keyHint(key("redo"))}`} onClick={() => redo(1)} />
         <NavButton label="⏩" title={`${t("nav:forward-10")}${keyHint(key("redo-10"))}`} onClick={() => redo(10)} />
         <NavButton label="⏭" title={`${t("nav:end")}${keyHint(key("end"))}`} onClick={() => redo(9999)} />
+        <NavButton
+          label={replaying ? "⏸" : "▷"}
+          title={`${replaying ? t("replay:pause") : tf("replay:start", { seconds: replaySeconds })}${keyHint(key("replay"))}`}
+          onClick={toggleReplay}
+          pressed={replaying}
+        />
         <NavButton
           label="✗⇥"
           title={`${t("nav:next-mistake")}${keyHint(key("next-mistake"))}`}
@@ -376,14 +385,23 @@ function NavButton({
   title,
   onClick,
   mistake = false,
+  pressed,
 }: {
   label: string;
   title: string;
   onClick: () => void;
   mistake?: boolean;
+  /** a toggle: whether it is on */
+  pressed?: boolean;
 }) {
   return (
-    <button className={`nav-button ${mistake ? "mistake" : ""}`} title={title} aria-label={title} onClick={onClick}>
+    <button
+      className={`nav-button ${mistake ? "mistake" : ""} ${pressed ? "active" : ""}`}
+      title={title}
+      aria-label={title}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
       {label}
     </button>
   );

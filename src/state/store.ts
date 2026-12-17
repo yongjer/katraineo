@@ -104,6 +104,7 @@ export {
   tsumegoFrame,
 } from "./analysis";
 export { aiMoveNow } from "./trainer";
+export { startReplay, stopReplay, toggleReplay } from "./replay";
 export { resetTimer, tickTimer, toggleTimerPaused, updateTimerSettings } from "./timer";
 export { checkForUpdates, installUpdate } from "./updates";
 export { dismissWatchedFile, openWatchedFile } from "./watch";

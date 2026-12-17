@@ -78,6 +78,8 @@ export interface AppConfig {
     load_fast_analysis: boolean;
     load_sgf_rewind: boolean;
     anim_pv_time: number;
+    /** seconds between two moves when replaying a game (src/state/replay.ts) */
+    replay_seconds: number;
     anim_pv_moves: number;
     debug_level: number;
     check_for_updates: boolean;

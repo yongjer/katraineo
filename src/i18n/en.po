@@ -796,6 +796,18 @@ msgstr "Go to the end"
 msgid "nav:next-mistake"
 msgstr "Next mistake"
 
+msgid "replay:toggle"
+msgstr "Replay the moves"
+
+msgid "replay:start"
+msgstr "Replay the moves, one every {seconds} s"
+
+msgid "replay:pause"
+msgstr "Pause the replay"
+
+msgid "replay:seconds"
+msgstr "Replay: seconds per move"
+
 msgid "gotomove:menu"
 msgstr "Go to move…"
 

@@ -185,6 +185,8 @@ export interface State {
   themes: { list: CustomTheme[]; folder: string | null };
   /** Contributing to KataGo's distributed training, while it runs. */
   contribute: ContributeStatus | null;
+  /** The moves are being replayed on their own (src/state/replay.ts). */
+  replaying: boolean;
   /** Setting up KataGo's human-like model from the players panel (src/state/humanModel.ts), while it runs. */
   humanModelSetup: { received: number; total: number | null } | null;
 }
@@ -216,6 +218,7 @@ export const useStore = create<State>(() => ({
   activeTab: 0,
   batch: null,
   humanModelSetup: null,
+  replaying: false,
   library: null,
   deck: null,
   themes: { list: [], folder: null },
