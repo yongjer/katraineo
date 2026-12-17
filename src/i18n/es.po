@@ -1237,6 +1237,34 @@ msgstr "El motor se cerró inesperadamente (estado {code})"
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "No se encontraron jugadas: ¿usas una versión antigua de KataGo sin información de territorio por jugada?"
 
+#, fuzzy
+msgid "human-model:missing"
+msgstr "La IA de estilo humano necesita el modelo de estilo humano de KataGo, que no está configurado."
+
+#, fuzzy
+msgid "human-model:set-up"
+msgstr "Configurar el modelo de estilo humano"
+
+#, fuzzy
+msgid "human-model:downloading"
+msgstr "Descargando el modelo de estilo humano de KataGo…"
+
+#, fuzzy
+msgid "human-model:using"
+msgstr "El modelo de estilo humano {file} está configurado: KataGo se reinicia con él."
+
+#, fuzzy
+msgid "human-model:cancelled"
+msgstr "Se canceló la descarga del modelo de estilo humano."
+
+#, fuzzy
+msgid "human-model:failed"
+msgstr "No se pudo configurar el modelo de estilo humano: {error}"
+
+#, fuzzy
+msgid "human-model:no-policy"
+msgstr "La IA de estilo humano no puede jugar: KataGo no dio una política humana, porque no tiene modelo de estilo humano. Configura uno (en el panel de jugadores o en los ajustes del motor; en un servidor de KataGo, su modelo de estilo humano) y luego usa «Forzar jugada IA»."
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "No se encontró humanPolicy en el análisis: ¿ya descargaste y configuraste el modelo de estilo humano?"
 
@@ -1264,6 +1292,22 @@ msgstr "Ir al final"
 
 msgid "nav:next-mistake"
 msgstr "Error siguiente"
+
+#, fuzzy
+msgid "replay:toggle"
+msgstr "Reproducir las jugadas"
+
+#, fuzzy
+msgid "replay:start"
+msgstr "Reproducir las jugadas, una cada {seconds} s"
+
+#, fuzzy
+msgid "replay:pause"
+msgstr "Pausar la reproducción"
+
+#, fuzzy
+msgid "replay:seconds"
+msgstr "Reproducción: segundos por jugada"
 
 #, fuzzy
 msgid "gotomove:menu"

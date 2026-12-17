@@ -1195,6 +1195,34 @@ msgstr "Le moteur de jeu s'est arrêté de façon inattendue (code {code})"
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "Aucun coup trouvé – utilisez-vous une ancienne version de KataGo, sans prévisions territoriales pour chaque coup ?"
 
+#, fuzzy
+msgid "human-model:missing"
+msgstr "L'IA de style humain a besoin du modèle imitant le jeu humain de KataGo, qui n'est pas configuré."
+
+#, fuzzy
+msgid "human-model:set-up"
+msgstr "Configurer le modèle imitant le jeu humain"
+
+#, fuzzy
+msgid "human-model:downloading"
+msgstr "Téléchargement du modèle imitant le jeu humain de KataGo…"
+
+#, fuzzy
+msgid "human-model:using"
+msgstr "Le modèle imitant le jeu humain {file} est configuré : KataGo redémarre avec lui."
+
+#, fuzzy
+msgid "human-model:cancelled"
+msgstr "Le téléchargement du modèle imitant le jeu humain a été annulé."
+
+#, fuzzy
+msgid "human-model:failed"
+msgstr "Impossible de configurer le modèle imitant le jeu humain : {error}"
+
+#, fuzzy
+msgid "human-model:no-policy"
+msgstr "L'IA de style humain ne peut pas jouer : KataGo n'a donné aucune politique humaine, car il n'a pas de modèle imitant le jeu humain. Configurez-en un (dans le panneau des joueurs ou les réglages du moteur ; sur un serveur KataGo, son modèle imitant le jeu humain), puis utilisez « Jouer le coup du joueur artificiel »."
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "humanPolicy absent de l'analyse – avez-vous téléchargé et configuré le modèle imitant le jeu humain ?"
 
@@ -1222,6 +1250,22 @@ msgstr "Aller à la fin"
 
 msgid "nav:next-mistake"
 msgstr "Erreur suivante"
+
+#, fuzzy
+msgid "replay:toggle"
+msgstr "Rejouer les coups"
+
+#, fuzzy
+msgid "replay:start"
+msgstr "Rejouer les coups, un toutes les {seconds} s"
+
+#, fuzzy
+msgid "replay:pause"
+msgstr "Mettre la relecture en pause"
+
+#, fuzzy
+msgid "replay:seconds"
+msgstr "Relecture : secondes par coup"
 
 #, fuzzy
 msgid "gotomove:menu"

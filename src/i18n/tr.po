@@ -1258,6 +1258,34 @@ msgstr "Motor beklenmedik bir şekilde sonlandı (durum {code})"
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "Hamle bulunamadı - hamle başına bölge bilgisi vermeyen eski bir KataGo sürümü mü kullanıyorsunuz?"
 
+#, fuzzy
+msgid "human-model:missing"
+msgstr "İnsansı yapay zekâ, KataGo'nun insan benzeri modeline ihtiyaç duyar; bu model ayarlanmamış."
+
+#, fuzzy
+msgid "human-model:set-up"
+msgstr "İnsan benzeri modeli ayarla"
+
+#, fuzzy
+msgid "human-model:downloading"
+msgstr "KataGo'nun insan benzeri modeli indiriliyor…"
+
+#, fuzzy
+msgid "human-model:using"
+msgstr "İnsan benzeri model {file} ayarlandı: KataGo onunla yeniden başlıyor."
+
+#, fuzzy
+msgid "human-model:cancelled"
+msgstr "İnsan benzeri modelin indirilmesi iptal edildi."
+
+#, fuzzy
+msgid "human-model:failed"
+msgstr "İnsan benzeri model ayarlanamadı: {error}"
+
+#, fuzzy
+msgid "human-model:no-policy"
+msgstr "İnsansı yapay zekâ hamle yapamıyor: KataGo insan politikası vermedi, çünkü insan benzeri modeli yok. Bir model ayarlayın (oyuncu panelinde veya motor ayarlarında; KataGo sunucusunda sunucunun modelini), sonra «AI Hamlesi Yap»yı kullanın."
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "Analizde humanPolicy bulunamadı - insan benzeri modeli indirip ayarladınız mı?"
 
@@ -1285,6 +1313,22 @@ msgstr "Sona git"
 
 msgid "nav:next-mistake"
 msgstr "Sonraki hata"
+
+#, fuzzy
+msgid "replay:toggle"
+msgstr "Hamleleri oynat"
+
+#, fuzzy
+msgid "replay:start"
+msgstr "Hamleleri oynat, her {seconds} sn'de bir"
+
+#, fuzzy
+msgid "replay:pause"
+msgstr "Oynatmayı duraklat"
+
+#, fuzzy
+msgid "replay:seconds"
+msgstr "Oynatma: hamle başına saniye"
 
 #, fuzzy
 msgid "gotomove:menu"

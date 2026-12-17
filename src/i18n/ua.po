@@ -1244,6 +1244,34 @@ msgstr "Рушій несподівано припинив роботу (код 
 msgid "No moves found - are you using an older KataGo with no per-move ownership info?"
 msgstr "Ходів не знайдено — можливо, ви використовуєте стару версію KataGo без даних про територію для кожного ходу?"
 
+#, fuzzy
+msgid "human-model:missing"
+msgstr "Людиноподібному ШІ потрібна людиноподібна модель KataGo, але її не налаштовано."
+
+#, fuzzy
+msgid "human-model:set-up"
+msgstr "Налаштувати людиноподібну модель"
+
+#, fuzzy
+msgid "human-model:downloading"
+msgstr "Завантаження людиноподібної моделі KataGo…"
+
+#, fuzzy
+msgid "human-model:using"
+msgstr "Людиноподібну модель {file} налаштовано: KataGo перезапускається з нею."
+
+#, fuzzy
+msgid "human-model:cancelled"
+msgstr "Завантаження людиноподібної моделі скасовано."
+
+#, fuzzy
+msgid "human-model:failed"
+msgstr "Не вдалося налаштувати людиноподібну модель: {error}"
+
+#, fuzzy
+msgid "human-model:no-policy"
+msgstr "Людиноподібний ШІ не може зробити хід: KataGo не надав людської політики, бо не має людиноподібної моделі. Налаштуйте її (на панелі гравців або в налаштуваннях рушія; для сервера KataGo — його модель), потім скористайтеся «Дати AI зробити хід»."
+
 msgid "humanPolicy not found in analysis—have you downloaded and configured your human model yet?"
 msgstr "В аналізі немає humanPolicy — ви завантажили й налаштували «людиноподібну» модель?"
 
@@ -1271,6 +1299,22 @@ msgstr "У кінець"
 
 msgid "nav:next-mistake"
 msgstr "Наступна помилка"
+
+#, fuzzy
+msgid "replay:toggle"
+msgstr "Відтворити ходи"
+
+#, fuzzy
+msgid "replay:start"
+msgstr "Відтворити ходи, по одному кожні {seconds} с"
+
+#, fuzzy
+msgid "replay:pause"
+msgstr "Призупинити відтворення"
+
+#, fuzzy
+msgid "replay:seconds"
+msgstr "Відтворення: секунд на хід"
 
 #, fuzzy
 msgid "gotomove:menu"
