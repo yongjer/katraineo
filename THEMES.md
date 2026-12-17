@@ -173,6 +173,8 @@ A theme with sounds is a `.zip` too, of the theme file and the sounds it names:
 | `save` | Save Game | `Mod+S` |
 | `save-as` | Save Game As... | `Mod+D` |
 | `copy-sgf` | Copy SGF | `Mod+C` |
+| `save-picture` | Save the Board as a Picture… | — |
+| `copy-picture` | Copy the Board as a Picture | — |
 | `paste-sgf` | Paste SGF / link | `Mod+V` |
 | `import-url` | Open Game from Link… | `Mod+Shift+V` |
 | `settings` | General & Engine Settings | `F8` |

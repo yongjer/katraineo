@@ -145,6 +145,10 @@ export interface Platform {
   onFileDrop(cb: (file: OpenedFile) => void): Promise<() => void>;
   /** Save to `path`, or ask where to save when path is null. Returns the path written, or null if cancelled. */
   saveTextFile(contents: string, suggestedName: string, path: string | null): Promise<string | null>;
+  /** Save a picture (a PNG) where the user chooses: the name it got, or null when cancelled (not on phones). */
+  savePicture?(png: Uint8Array, suggestedName: string): Promise<string | null>;
+  /** Put a picture on the clipboard: its PNG, and its pixels (not on phones). */
+  copyPicture?(png: Uint8Array, pixels: ImageData): Promise<void>;
   /** Give a file to another app, where that is something else than saving it (the Android app). */
   shareTextFile?(contents: string, name: string): Promise<void>;
   loadConfig(): Promise<string | null>;
@@ -487,6 +491,20 @@ const tauriPlatform: Platform = {
     await invoke("write_text_file", { path: target, contents });
     return target;
   },
+  async savePicture(png, suggestedName) {
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const { invoke } = await import("@tauri-apps/api/core");
+    const target = await save({ defaultPath: suggestedName, filters: [{ name: "PNG", extensions: ["png"] }] });
+    if (!target) return null;
+    // the bytes as they are, and the path (which can have any character) in a header
+    await invoke("write_binary_file", png, { headers: { "x-path": encodeURIComponent(target) } });
+    return target;
+  },
+  async copyPicture(_png, pixels) {
+    const { writeImage } = await import("@tauri-apps/plugin-clipboard-manager");
+    const { Image } = await import("@tauri-apps/api/image");
+    await writeImage(await Image.new(new Uint8Array(pixels.data.buffer), pixels.width, pixels.height));
+  },
   async loadConfig() {
     const { invoke } = await import("@tauri-apps/api/core");
     return invoke<string | null>("load_config");
@@ -651,6 +669,16 @@ class WebSocketTransport implements EngineTransport {
   }
 }
 
+/** Download a file (a browser's way to save one). */
+function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 const browserPlatform: Platform = {
   isDesktop: false,
   isMobile: false,
@@ -789,13 +817,17 @@ const browserPlatform: Platform = {
     };
   },
   async saveTextFile(contents, suggestedName) {
-    const url = URL.createObjectURL(new Blob([contents], { type: "application/x-go-sgf" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = suggestedName;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    download(new Blob([contents], { type: "application/x-go-sgf" }), suggestedName);
     return suggestedName;
+  },
+  async savePicture(png, suggestedName) {
+    download(new Blob([png.slice()], { type: "image/png" }), suggestedName);
+    return suggestedName;
+  },
+  async copyPicture(png) {
+    await navigator.clipboard.write([
+      new ClipboardItem({ "image/png": new Blob([png.slice()], { type: "image/png" }) }),
+    ]);
   },
   linkedEngine() {
     const url = new URLSearchParams(window.location.search).get("engine")?.trim() ?? "";
@@ -898,6 +930,9 @@ const isGameRecord = (name: string) => /\.(sgf|gib|ngf)$/i.test(name);
 
 const mobilePlatform: Platform = {
   ...tauriPlatform,
+  // (the save dialog of a phone gives no path to write to, and its clipboard takes text)
+  savePicture: undefined,
+  copyPicture: undefined,
   isDesktop: false,
   isMobile: true,
   remoteEngineOnly: () => true,

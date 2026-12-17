@@ -636,13 +636,22 @@ export function Board() {
           texture={style.boardPicture ?? (style.board === "wood" ? woodTexture() : null)}
         />
         {layers}
-        {pv && <PvStones pv={pv} at={at} look={look} />}
-        {ghostAt && ghostPlayer && (
-          <Stone x={ghostAt[0]} y={ghostAt[1]} player={ghostPlayer} opacity={THEME.ghostAlpha} look={look} />
+        {/* (data-transient: what follows the mouse or the keyboard, left out of a picture of the board) */}
+        {pv && (
+          <g data-transient="">
+            <PvStones pv={pv} at={at} look={look} />
+          </g>
         )}
-        {tappedAt && <circle cx={tappedAt[0]} cy={tappedAt[1]} r={STONE_R + 0.05} className="touch-pending" />}
+        {ghostAt && ghostPlayer && (
+          <g data-transient="">
+            <Stone x={ghostAt[0]} y={ghostAt[1]} player={ghostPlayer} opacity={THEME.ghostAlpha} look={look} />
+          </g>
+        )}
+        {tappedAt && (
+          <circle cx={tappedAt[0]} cy={tappedAt[1]} r={STONE_R + 0.05} className="touch-pending" data-transient="" />
+        )}
         {cursorAt && (
-          <g className="board-cursor">
+          <g className="board-cursor" data-transient="">
             {/* a dark edge around the bright one, to stand out on a light board and on stones of both colors */}
             {["board-cursor-edge", "board-cursor-line"].map((c) => (
               <rect
@@ -658,7 +667,14 @@ export function Board() {
           </g>
         )}
         {boxAt && (
-          <rect x={boxAt.x - 0.5} y={boxAt.y - 0.5} width={boxAt.w} height={boxAt.h} className="roi selecting" />
+          <rect
+            x={boxAt.x - 0.5}
+            y={boxAt.y - 0.5}
+            width={boxAt.w}
+            height={boxAt.h}
+            className="roi selecting"
+            data-transient=""
+          />
         )}
         {(cn.isPass || endResult) && (
           <g className="pass-circle">

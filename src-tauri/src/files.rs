@@ -233,6 +233,18 @@ pub fn write_text_file(path: String, contents: String) -> Result<(), String> {
     write_atomic(p, contents.as_bytes()).map_err(|e| format!("Could not write {path}: {e}"))
 }
 
+/// Write bytes the app made (a picture of the board) to a file the user chose in the save dialog: the bytes are the
+/// request's body, and the path, percent-encoded (encodeURIComponent), its `x-path` header.
+#[tauri::command]
+pub fn write_binary_file(request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the file's contents must be bytes".into());
+    };
+    let header = request.headers().get("x-path").and_then(|v| v.to_str().ok()).ok_or("no path to write to")?;
+    let path = percent_decode(header);
+    write_atomic(Path::new(&path), bytes).map_err(|e| format!("Could not write {path}: {e}"))
+}
+
 /// Write a file so that it is never left half written, e.g. when the app is killed or the disk fills up meanwhile:
 /// the contents go to a temporary file next to it, which then replaces the file in one rename. A symbolic link is
 /// followed, the file keeps its permissions, and a read-only file is not replaced (as writing it in place would fail).

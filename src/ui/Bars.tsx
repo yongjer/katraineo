@@ -40,6 +40,7 @@ import {
   useStore,
 } from "../state/store";
 import { platform } from "../state/platform";
+import { copyBoardPicture, saveBoardPicture } from "./boardPicture";
 import { useShortcutLabels } from "./shortcuts";
 import { THEME } from "./theme";
 
@@ -107,6 +108,20 @@ export function TopBar() {
             />
             <hr />
             <MenuItem label={t("menu:copy-sgf")} shortcut={key("copy-sgf")} onClick={() => void copySgf()} />
+            {platform.savePicture && (
+              <MenuItem
+                label={t("picture:save")}
+                shortcut={key("save-picture")}
+                onClick={() => void saveBoardPicture()}
+              />
+            )}
+            {platform.copyPicture && (
+              <MenuItem
+                label={t("picture:copy")}
+                shortcut={key("copy-picture")}
+                onClick={() => void copyBoardPicture()}
+              />
+            )}
             <MenuItem label={t("menu:paste-sgf")} shortcut={key("paste-sgf")} onClick={() => void pasteSgf()} />
             <MenuItem
               label={t("menu:import-url")}
