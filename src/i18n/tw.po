@@ -2799,6 +2799,18 @@ msgstr "棋盤"
 msgid "progress:color"
 msgstr "執色"
 
+msgid "progress:export"
+msgstr "匯出 CSV"
+
+msgid "progress:export-hint"
+msgstr "將目前顯示的 {count} 盤對局存成 CSV 檔，以便用試算表開啟"
+
+msgid "progress:exported"
+msgstr "已將 {count} 盤對局存到 {file}。"
+
+msgid "progress:export-failed"
+msgstr "無法儲存 CSV 檔：{error}"
+
 msgid "progress:search"
 msgstr "依對手或檔名篩選…"
 

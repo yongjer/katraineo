@@ -7,6 +7,16 @@ import { t } from "../core/i18n";
 import type { AvailableBuild } from "../core/katagoBuilds";
 import { VERSION } from "../core/constants";
 
+/** A kind of file to save: its name and extensions in the save dialog, and its MIME type. */
+export interface FileKind {
+  name: string;
+  extensions: string[];
+  mime: string;
+}
+
+export const SGF_FILE: FileKind = { name: "SGF", extensions: ["sgf"], mime: "application/x-go-sgf" };
+export const CSV_FILE: FileKind = { name: "CSV", extensions: ["csv"], mime: "text/csv" };
+
 export interface OpenedFile {
   name: string;
   path: string | null;
@@ -143,8 +153,11 @@ export interface Platform {
   onOpenGameFile(cb: (path: string) => void): Promise<() => void>;
   /** Files dropped onto the window. Resolves to an unsubscribe function. */
   onFileDrop(cb: (file: OpenedFile) => void): Promise<() => void>;
-  /** Save to `path`, or ask where to save when path is null. Returns the path written, or null if cancelled. */
-  saveTextFile(contents: string, suggestedName: string, path: string | null): Promise<string | null>;
+  /**
+   * Save to `path`, or ask where to save when path is null (a game record, unless `kind` says otherwise). Returns the
+   * path written, or null if cancelled.
+   */
+  saveTextFile(contents: string, suggestedName: string, path: string | null, kind?: FileKind): Promise<string | null>;
   /** Save a picture (a PNG) where the user chooses: the name it got, or null when cancelled (not on phones). */
   savePicture?(png: Uint8Array, suggestedName: string): Promise<string | null>;
   /** Put a picture on the clipboard: its PNG, and its pixels (not on phones). */
@@ -480,12 +493,12 @@ const tauriPlatform: Platform = {
       cb({ name, path, contents: await invoke<string>("read_game_file", { path }) });
     });
   },
-  async saveTextFile(contents, suggestedName, path) {
+  async saveTextFile(contents, suggestedName, path, kind = SGF_FILE) {
     const { invoke } = await import("@tauri-apps/api/core");
     let target = path;
     if (!target) {
       const { save } = await import("@tauri-apps/plugin-dialog");
-      target = await save({ defaultPath: suggestedName, filters: [{ name: "SGF", extensions: ["sgf"] }] });
+      target = await save({ defaultPath: suggestedName, filters: [{ name: kind.name, extensions: kind.extensions }] });
       if (!target) return null;
     }
     await invoke("write_text_file", { path: target, contents });
@@ -816,8 +829,8 @@ const browserPlatform: Platform = {
       window.removeEventListener("drop", drop);
     };
   },
-  async saveTextFile(contents, suggestedName) {
-    download(new Blob([contents], { type: "application/x-go-sgf" }), suggestedName);
+  async saveTextFile(contents, suggestedName, _path, kind = SGF_FILE) {
+    download(new Blob([contents], { type: kind.mime }), suggestedName);
     return suggestedName;
   },
   async savePicture(png, suggestedName) {
@@ -990,8 +1003,8 @@ const mobilePlatform: Platform = {
    * The share sheet where there is one (iOS: AirDrop, messages, Save to Files), otherwise the system's save dialog
    * (Android: a folder on the device, Google Drive, …).
    */
-  async saveTextFile(contents, suggestedName) {
-    const file = new File([contents], suggestedName, { type: "application/x-go-sgf" });
+  async saveTextFile(contents, suggestedName, _path, kind = SGF_FILE) {
+    const file = new File([contents], suggestedName, { type: kind.mime });
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file] });
@@ -1006,7 +1019,7 @@ const mobilePlatform: Platform = {
     // a MIME type, which Android's save dialog takes (it knows no extension .sgf)
     const uri = await save({
       defaultPath: suggestedName,
-      filters: [{ name: "SGF", extensions: ["application/x-go-sgf"] }],
+      filters: [{ name: kind.name, extensions: [kind.mime] }],
     });
     if (!uri) return null;
     await invoke("write_document", { uri, contents });

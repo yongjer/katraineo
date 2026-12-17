@@ -17,7 +17,15 @@ import {
   type Phase,
 } from "../../core/library";
 import { platform } from "../../state/platform";
-import { forgetLibraryGame, loadLibrary, openDialog, openLibraryGame, setMyNames, useStore } from "../../state/store";
+import {
+  exportProgressCsv,
+  forgetLibraryGame,
+  loadLibrary,
+  openDialog,
+  openLibraryGame,
+  setMyNames,
+  useStore,
+} from "../../state/store";
 import { barPath, Delta, fmt, rankTicks, Tile, ticks, useWidth } from "../charts";
 import { rankText } from "../HumanPanel";
 import { Modal } from "./common";
@@ -116,6 +124,14 @@ function GamesView() {
                 </button>
               ))}
             </div>
+            <button
+              className="text-button small"
+              disabled={!shown.length}
+              title={tf("progress:export-hint", { count: shown.length })}
+              onClick={() => void exportProgressCsv(shown)}
+            >
+              {t("progress:export")}
+            </button>
             <button className="text-button small" onClick={() => openDialog("batch")}>
               {t("batch:title")}
             </button>

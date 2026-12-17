@@ -113,6 +113,7 @@ export { hasHumanModel, humanPolicy, setHumanRank, setInfoTab } from "./human";
 export {
   cancelBatch,
   clearBatch,
+  exportProgressCsv,
   forgetLibraryGame,
   loadLibrary,
   openLibraryGame,
