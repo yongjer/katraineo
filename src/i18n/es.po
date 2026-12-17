@@ -617,6 +617,14 @@ msgstr ""
 msgid "estimated strength"
 msgstr "Fuerza Estimada"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "Has ganado: Fuerza Calibrada juega ahora a {rank} (antes {was})."
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "Has perdido: Fuerza Calibrada juega ahora a {rank} (antes {was})."
+
 msgid "reanalyze max visits"
 msgstr "Número de visitas por jugada"
 
@@ -928,6 +936,50 @@ msgstr "Target score for Black (Can be negative):"
 #. TODO - Description for how many moves
 msgid "setup position move number"
 msgstr "Generate game until move:"
+
+#, fuzzy
+msgid "setup:random"
+msgstr "Puntuación al azar, para adivinarla"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "La vista de KataGo queda oculta hasta que digas por cuántos puntos gana Negro."
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "Ventaja máxima, para cualquier color:"
+
+#, fuzzy
+msgid "guess:title"
+msgstr "Adivina la puntuación"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "Creando una posición para adivinar: jugada {move} de {until}…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "Ventaja de Negro en puntos (negativo: de Blanco)"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "Comprobar"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo: {answer}. Tu respuesta: {guess}, a {off} puntos."
+
+#, fuzzy
+msgid "guess:session"
+msgstr "Adivinadas en esta sesión: {count}, a {average} puntos de media."
+
+#, fuzzy
+msgid "guess:another"
+msgstr "Otra posición"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "Oculto hasta que adivines la puntuación"
 
 #. TODO - Progress message
 msgid "setup game status message"

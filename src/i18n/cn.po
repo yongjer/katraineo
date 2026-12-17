@@ -585,6 +585,14 @@ msgstr ""
 msgid "estimated strength"
 msgstr "预计棋力"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "你赢了：参考段位现在以 {rank} 下棋（原本 {was}）。"
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "你输了：参考段位现在以 {rank} 下棋（原本 {was}）。"
+
 msgid "reanalyze max visits"
 msgstr "每步棋计算深度"
 
@@ -848,6 +856,50 @@ msgstr "黑棋目标目数："
 #. Description for how many moves
 msgid "setup position move number"
 msgstr "产生对局到第几手："
+
+#, fuzzy
+msgid "setup:random"
+msgstr "随机目数，用来猜"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "在你说出黑棋领先几目之前，KataGo 的分析会隐藏。"
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "任一方最多领先："
+
+#, fuzzy
+msgid "guess:title"
+msgstr "猜目数"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "正在生成要猜的局面：第 {move} 手，共 {until} 手…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "黑棋领先几目（负数：白棋领先）"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "核对"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo：{answer}。你猜：{guess}，差 {off} 目。"
+
+#, fuzzy
+msgid "guess:session"
+msgstr "本次已猜：{count} 题，平均差 {average} 目。"
+
+#, fuzzy
+msgid "guess:another"
+msgstr "再来一题"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "猜完目数前隐藏"
 
 #. Progress message
 msgid "setup game status message"

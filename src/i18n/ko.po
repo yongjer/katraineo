@@ -595,6 +595,14 @@ msgstr ""
 msgid "estimated strength"
 msgstr "추정 기력"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "승리: 기력 지정이 이제 {rank}로 둡니다 (이전 {was})."
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "패배: 기력 지정이 이제 {rank}로 둡니다 (이전 {was})."
+
 msgid "reanalyze max visits"
 msgstr "한 수당 visit 수"
 
@@ -848,6 +856,50 @@ msgstr "목표로 하는 집 차이(흑 시점):"
 
 msgid "setup position move number"
 msgstr "생성할 대국 수수:"
+
+#, fuzzy
+msgid "setup:random"
+msgstr "무작위 집 차이, 맞혀 보기"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "흑이 몇 집 앞서는지 답할 때까지 KataGo의 분석이 숨겨집니다."
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "어느 쪽이든 최대 차이:"
+
+#, fuzzy
+msgid "guess:title"
+msgstr "집 차이 맞히기"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "맞힐 국면을 만드는 중: {until}수 중 {move}수…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "흑이 앞선 집 수 (음수: 백이 앞섬)"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "확인"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo: {answer}. 내 답: {guess}, {off}집 차이."
+
+#, fuzzy
+msgid "guess:session"
+msgstr "이번에 맞혀 본 수: {count}, 평균 {average}집 차이."
+
+#, fuzzy
+msgid "guess:another"
+msgstr "다른 국면"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "집 차이를 맞힐 때까지 숨김"
 
 msgid "setup game status message"
 msgstr "AI 자가대국으로 대국 생성중: {move}/{until_move}수 완료됨."

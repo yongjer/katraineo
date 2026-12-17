@@ -898,6 +898,14 @@ msgstr ""
 msgid "estimated strength"
 msgstr "Tahmini Seviye"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "Kazandın: Ayarlı Seviye artık {rank} oynuyor (önce {was})."
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "Kaybettin: Ayarlı Seviye artık {rank} oynuyor (önce {was})."
+
 #. button in general settings for downloading models
 msgid "download models button"
 msgstr "Modelleri İndir"
@@ -1051,6 +1059,50 @@ msgstr "Siyah için hedef puan:"
 #. Description for how many moves
 msgid "setup position move number"
 msgstr "Şu hamleye kadar oyun üret:"
+
+#, fuzzy
+msgid "setup:random"
+msgstr "Rastgele skor, tahmin etmek için"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "Siyahın kaç puan önde olduğunu söyleyene kadar KataGo'nun görüşü gizli kalır."
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "En büyük fark, iki taraf için:"
+
+#, fuzzy
+msgid "guess:title"
+msgstr "Skoru tahmin et"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "Tahmin edilecek konum oluşturuluyor: {until} hamlenin {move}. hamlesi…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "Siyahın puan farkı (negatif: Beyazın)"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "Kontrol et"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo: {answer}. Tahminin: {guess}, {off} puan farkla."
+
+#, fuzzy
+msgid "guess:session"
+msgstr "Bu oturumda tahmin edilen: {count}, ortalama {average} puan fark."
+
+#, fuzzy
+msgid "guess:another"
+msgstr "Başka bir konum"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "Skoru tahmin edene kadar gizli"
 
 #. on move tree editing, deletes all other branches splitting off from the
 #. path UP TO this node

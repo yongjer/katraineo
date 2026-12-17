@@ -620,6 +620,14 @@ msgstr ""
 msgid "estimated strength"
 msgstr "Geschätzte Spielstärke"
 
+#, fuzzy
+msgid "ai:adjust-won"
+msgstr "Gewonnen: Kalibrierter Rang spielt jetzt auf {rank} (vorher {was})."
+
+#, fuzzy
+msgid "ai:adjust-lost"
+msgstr "Verloren: Kalibrierter Rang spielt jetzt auf {rank} (vorher {was})."
+
 msgid "reanalyze max visits"
 msgstr "Anzahl der Visits pro Zug"
 
@@ -917,6 +925,50 @@ msgstr "Zielergebnis für Schwarz:"
 #. Description for how many moves
 msgid "setup position move number"
 msgstr "Spiel generieren bis zum Zug:"
+
+#, fuzzy
+msgid "setup:random"
+msgstr "Zufälliger Punktestand zum Raten"
+
+#, fuzzy
+msgid "setup:random-hint"
+msgstr "KataGos Sicht bleibt verborgen, bis du sagst, mit wie vielen Punkten Schwarz führt."
+
+#, fuzzy
+msgid "setup:random-range"
+msgstr "Größter Vorsprung, beide Seiten:"
+
+#, fuzzy
+msgid "guess:title"
+msgstr "Punktestand raten"
+
+#, fuzzy
+msgid "guess:making"
+msgstr "Stellung zum Raten wird erzeugt: Zug {move} von {until}…"
+
+#, fuzzy
+msgid "guess:ask"
+msgstr "Vorsprung von Schwarz in Punkten (negativ: Weiß)"
+
+#, fuzzy
+msgid "guess:check"
+msgstr "Prüfen"
+
+#, fuzzy
+msgid "guess:result"
+msgstr "KataGo: {answer}. Dein Tipp: {guess}, {off} Punkte daneben."
+
+#, fuzzy
+msgid "guess:session"
+msgstr "In dieser Sitzung geraten: {count}, im Schnitt {average} Punkte daneben."
+
+#, fuzzy
+msgid "guess:another"
+msgstr "Nächste Stellung"
+
+#, fuzzy
+msgid "guess:hidden"
+msgstr "Verborgen, bis du den Punktestand rätst"
 
 #. Progress message
 msgid "setup game status message"
