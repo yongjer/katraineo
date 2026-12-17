@@ -20,6 +20,7 @@ import { formatVisits, varToGrid } from "../core/utils";
 import { addPvToTree, analysisHiddenBy, editAt, finishRegionSelect, playAt, useStore } from "../state/store";
 import { announce, pointText } from "./Announcer";
 import { boardView, cellsBetween, type BoardView } from "./boardView";
+import { useRowPreview } from "./CandidateTable";
 import { ContextMenu } from "./ContextMenu";
 import { previewPv, shownMoves, usePvPreview, wheelPvDepth } from "./pvPreview";
 
@@ -433,7 +434,10 @@ export function Board() {
   const pvKey = (c: Coords) => `${cn?.id}:${c[0]},${c[1]}`;
   // (while the menu of a move is open, its variation stays shown)
   const pointer = hover ?? (keyboard ? cursor : null);
-  const hoverTarget = setupTool ? null : targetAt(boardMenu ? boardMenu.coords : pointer);
+  // a row of the candidate moves' table (the Details tab) the mouse or the focus is on, while the board has neither
+  const row = useRowPreview((s) => s.preview);
+  const rowTarget = row && cn && row.node === cn.id && !pointer && !boardMenu && !hideAnalysis ? row : null;
+  const hoverTarget = setupTool ? null : (targetAt(boardMenu ? boardMenu.coords : pointer) ?? rowTarget);
   const previewKey = hoverTarget ? pvKey(hoverTarget.coords) : null;
   const previewLength = hoverTarget?.pv.length ?? 0;
   const { anim_pv_time: animSeconds, anim_pv_moves: animMoves } = config.general;

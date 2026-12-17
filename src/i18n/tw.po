@@ -759,6 +759,18 @@ msgstr "勝率"
 msgid "top_move_visits"
 msgstr "計算深度"
 
+msgid "candidates:title"
+msgstr "KataGo 的候選手"
+
+msgid "candidates:move"
+msgstr "手"
+
+msgid "candidates:prior"
+msgstr "直覺"
+
+msgid "candidates:play"
+msgstr "下 {move}"
+
 #. Dropdown menu option
 msgid "top_move_nothing"
 msgstr "(無)"

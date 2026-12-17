@@ -13,7 +13,8 @@ import {
 } from "../core/constants";
 import { t } from "../core/i18n";
 import { formatVisits } from "../core/utils";
-import { aiLocked, openDialog, setInfoTab, setNote, setPlayer, useStore } from "../state/store";
+import { aiLocked, analysisHiddenBy, openDialog, setInfoTab, setNote, setPlayer, useStore } from "../state/store";
+import { CandidateTable } from "./CandidateTable";
 import { HumanPanel } from "./HumanPanel";
 import { evalColor } from "./theme";
 
@@ -147,6 +148,7 @@ export function InfoPanel() {
   const tab = useStore((s) => s.infoTab);
   // Lock AI: the move, without KataGo's evaluation of it
   const locked = useStore(aiLocked);
+  const hidden = useStore(analysisHiddenBy);
   const node = game?.currentNode;
   const [note, setNoteText] = useState(node?.note ?? "");
   const [noteNode, setNoteNode] = useState(node);
@@ -179,10 +181,13 @@ export function InfoPanel() {
           }}
         />
       ) : (
-        <pre className="info-text">
-          {text}
-          {node.note ? `\n${node.note}` : ""}
-        </pre>
+        <div className="info-scroll">
+          <pre className="info-text">
+            {text}
+            {node.note ? `\n${node.note}` : ""}
+          </pre>
+          {tab === "details" && !hidden && <CandidateTable node={node} />}
+        </div>
       )}
     </div>
   );

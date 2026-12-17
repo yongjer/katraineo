@@ -1042,14 +1042,65 @@ kbd {
   color: var(--text);
 }
 
-.info-text {
+/* the text of the Info and Details tabs, and the table of candidate moves under it */
+.info-scroll {
   flex: 1;
-  margin: 0;
+  min-height: 0;
   overflow: auto;
+}
+
+.info-text {
+  margin: 0;
   white-space: pre-wrap;
   font-family: inherit;
   font-size: 13px;
   line-height: 1.45;
+}
+
+.candidates {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.candidates caption {
+  padding-bottom: 4px;
+  text-align: left;
+  color: var(--muted);
+}
+
+.candidates th,
+.candidates td {
+  padding: 2px 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.candidates thead th {
+  font-weight: normal;
+  color: var(--muted);
+  border-bottom: 1px solid var(--box-light);
+}
+
+.candidates tbody th {
+  text-align: left;
+}
+
+.candidates tbody tr:hover {
+  background: var(--box-light);
+}
+
+.candidate-move {
+  padding: 0 4px;
+  font: inherit;
+  font-weight: bold;
+  color: var(--text);
+  background: none;
+  border: none;
+  border-left: 4px solid transparent;
+  cursor: pointer;
 }
 
 .notes {
