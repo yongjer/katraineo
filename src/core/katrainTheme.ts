@@ -20,6 +20,15 @@ const COLORS: Record<string, string[]> = {
   MOVE_TREE_LINE: ["tree-line"],
 };
 
+/** KaTrain's sounds, the events they are here, and KaTrain's defaults for them. */
+const SOUNDS: Record<string, { event: string; defaults: string[] }> = {
+  STONE_SOUNDS: { event: "stone", defaults: [1, 2, 3, 4, 5].map((i) => `stone${i}.wav`) },
+  CAPTURING_SOUND: { event: "capture", defaults: ["capturing.wav"] },
+  COUNTDOWN_SOUND: { event: "countdown", defaults: ["countdownbeep.wav"] },
+  MINIMUM_TIME_PASSED_SOUND: { event: "minimumTime", defaults: ["boing.wav"] },
+  MISTAKE_SOUNDS: { event: "mistake", defaults: [] },
+};
+
 /** A theme file of KaTrain's: its variables are all in capitals. */
 export function isKatrainTheme(json: Json): boolean {
   const keys = Object.keys(json);
@@ -50,6 +59,7 @@ export interface TranslatedTheme {
 /** Translate a theme file of KaTrain's; `name` is its file's, without the ending. */
 export function translateKatrainTheme(theme: Json, name: string): TranslatedTheme {
   const colors: Json = {};
+  const sounds: Json = {};
   const json: Json = { name: name.replace(/^theme-(?=.)/, "") };
   const images: Json = { board: "board.png", black: "B_stone.png", white: "W_stone.png" };
   const named: string[] = [];
@@ -70,6 +80,11 @@ export function translateKatrainTheme(theme: Json, name: string): TranslatedThem
       const list = Array.isArray(normal) ? normal.map(color) : [];
       if (list.length && list.every((c) => c !== null)) json.eval = list;
       else bad();
+    } else if (key in SOUNDS) {
+      // a file name, or a list of them; the same as KaTrain's own is no change
+      const list = typeof value === "string" ? [value] : value;
+      if (!Array.isArray(list) || !list.every((file) => typeof file === "string" && file)) bad();
+      else if (JSON.stringify(list) !== JSON.stringify(SOUNDS[key].defaults)) sounds[SOUNDS[key].event] = list;
     } else if (key === "TERRITORY_DISPLAY") json.territory = value;
     else if (key === "STONE_MARKS") json.stoneMarks = value;
     // KaTrain's is half the width of a stone's picture, in cells
@@ -84,6 +99,7 @@ export function translateKatrainTheme(theme: Json, name: string): TranslatedThem
     else warnings.push(`${key}: KaTrain's, with no counterpart here`);
   }
   if (Object.keys(colors).length) json.colors = colors;
+  if (Object.keys(sounds).length) json.sounds = sounds;
   json.images = images;
   return { json, named, warnings };
 }

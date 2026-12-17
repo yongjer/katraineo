@@ -1,11 +1,12 @@
-// A theme as a .zip: its theme file and the pictures it uses, made for Katraineo or for KaTrain. Read into one theme
-// file with the pictures in it (as data: URLs), which is what the app keeps. Only the files that can be a theme's are
+// A theme as a .zip: its theme file and the pictures and sounds it uses, made for Katraineo or for KaTrain. Read into
+// one theme file with the pictures and sounds in it (as data: URLs), which is what the app keeps. Only the files that can be a theme's are
 // unpacked, up to a limit; none is written anywhere, and their folders in the archive do not matter.
 
 import { strFromU8, unzipSync } from "fflate";
 import { isKatrainTheme, translateKatrainTheme } from "./katrainTheme";
 import { MAX_PICTURE_BYTES, pictureProblem, pictureUrl } from "./picture";
 import { THEME_IMAGES } from "./themeFile";
+import { APP_SOUNDS, APP_SOUND_FILES, MAX_SOUND_BYTES, SOUND_EVENTS, readSounds } from "./themeSound";
 
 /** The most that is unpacked of an archive: its files, each one, and all of them together. */
 const MAX_FILES = 50;
@@ -32,8 +33,12 @@ export function readThemeArchive(bytes: Uint8Array, name: string): { contents: s
       filter(file) {
         const base = baseName(file.name);
         // (a Mac adds files of the same names, starting with "._", for what its file system knows of them)
-        if (!/\.(json|png|jpe?g|webp)$/i.test(base) || base.startsWith(".")) return false;
-        const limit = /\.json$/i.test(base) ? MAX_JSON_BYTES : MAX_PICTURE_BYTES;
+        if (!/\.(json|png|jpe?g|webp|wav|mp3|ogg)$/i.test(base) || base.startsWith(".")) return false;
+        const limit = /\.json$/i.test(base)
+          ? MAX_JSON_BYTES
+          : /\.(wav|mp3|ogg)$/i.test(base)
+            ? MAX_SOUND_BYTES
+            : MAX_PICTURE_BYTES;
         if (file.originalSize > limit || ++count > MAX_FILES || (total += file.originalSize) > MAX_BYTES) {
           warnings.push(`${base}: too large, or too many files`);
           return false;
@@ -58,8 +63,8 @@ export function readThemeArchive(bytes: Uint8Array, name: string): { contents: s
   if (!themes.length) throw new Error("no theme file (.json) in it");
   if (themes.length > 1) warnings.push(`only the theme ${themes[0].name} was read, and not the others in it`);
 
-  // the pictures, by the names the theme has for them
-  const pictures = new Map(Object.entries(files).map(([path, data]) => [baseName(path).toLowerCase(), data]));
+  // the pictures and sounds, by the names the theme has for them
+  const byName = new Map(Object.entries(files).map(([path, data]) => [baseName(path).toLowerCase(), data]));
   let [{ json }] = themes;
   let optional: string[] = [];
   const katrain = isKatrainTheme(json);
@@ -76,13 +81,37 @@ export function readThemeArchive(bytes: Uint8Array, name: string): { contents: s
         images[image] = file;
         continue;
       }
-      const data = pictures.get(baseName(file).toLowerCase());
+      const data = byName.get(baseName(file).toLowerCase());
       const problem = data ? pictureProblem(data) : "not in the .zip";
       if (data && !problem) images[image] = pictureUrl(data);
       else if (data || !optional.includes(image)) warnings.push(`images.${image}: ${file}: ${problem}`);
     }
-  const { images: _, ...rest } = json;
+
+  // a sound of KaTrain's theme is the app's own, unless the .zip has a file of its name (as KaTrain looks for its sounds
+  // in ~/.katrain first)
+  const given = isObject(json.sounds) ? json.sounds : {};
+  const implicit = katrain ? SOUND_EVENTS.filter((event) => !(event in given)) : [];
+  const sounds: Record<string, unknown> = {};
+  for (const [event, value] of Object.entries({
+    ...given,
+    ...Object.fromEntries(implicit.map((event) => [event, [...APP_SOUNDS[event]]])),
+  })) {
+    const read = readSounds(value, (name) => byName.get(baseName(name).toLowerCase()) ?? "not in the .zip");
+    if (!read) {
+      sounds[event] = value; // (reading the theme file says what is wrong with it)
+      continue;
+    }
+    if ((implicit as string[]).includes(event)) {
+      if (read.sounds.some((sound) => !APP_SOUND_FILES.has(sound))) sounds[event] = read.sounds;
+      continue;
+    }
+    for (const problem of read.problems) warnings.push(`sounds.${event}: ${problem}`);
+    if (read.sounds.length || (Array.isArray(value) && !value.length)) sounds[event] = read.sounds;
+  }
+
+  const { images: _, sounds: __, ...rest } = json;
   if (Object.keys(images).length) rest.images = images;
+  if (Object.keys(sounds).length) rest.sounds = sounds;
   if (katrain && Object.keys(rest).length === 1) throw new Error("none of this KaTrain theme can be used here");
   return { contents: JSON.stringify({ ...rest, name: rest.name ?? name }), warnings };
 }

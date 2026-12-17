@@ -5,6 +5,7 @@
 
 import { isKatrainTheme, translateKatrainTheme } from "./katrainTheme";
 import { pictureBytes, pictureProblem } from "./picture";
+import { SOUND_EVENTS, readSounds, type ThemeSounds } from "./themeSound";
 
 /** The built-in themes a theme file can start from. */
 export const THEME_BASES = ["dark", "light"] as const;
@@ -67,6 +68,8 @@ export interface ThemeFile {
   images?: ThemeImages;
   /** how wide the pictures of the stones are, in cells */
   stoneSize?: number;
+  /** its sounds, as data: URLs or the names of the app's own */
+  sounds?: ThemeSounds;
 }
 
 export interface ParsedTheme {
@@ -98,6 +101,7 @@ const KNOWN_KEYS = new Set([
   "eval",
   "images",
   "stoneSize",
+  "sounds",
   "description",
   "author",
 ]);
@@ -193,6 +197,25 @@ function readTheme(
     const size = json.stoneSize;
     if (typeof size === "number" && size >= STONE_SIZES[0] && size <= STONE_SIZES[1]) theme.stoneSize = size;
     else warnings.push(`stoneSize: ${JSON.stringify(size)} is not a number from ${STONE_SIZES.join(" to ")}`);
+  }
+
+  if (json.sounds !== undefined) {
+    if (!isObject(json.sounds)) warnings.push("sounds: not an object");
+    else {
+      const sounds: ThemeSounds = {};
+      for (const [event, value] of Object.entries(json.sounds)) {
+        const read = readSounds(value, null);
+        if (!(SOUND_EVENTS as readonly string[]).includes(event)) warnings.push(`sounds.${event}: unknown`);
+        else if (!read) warnings.push(`sounds.${event}: not a sound or a list of them`);
+        else {
+          for (const problem of read.problems) warnings.push(`sounds.${event}: ${problem}`);
+          // an empty list is silence, but one of which nothing could be used is not
+          if (read.sounds.length || (Array.isArray(value) && !value.length))
+            sounds[event as keyof ThemeSounds] = read.sounds;
+        }
+      }
+      if (Object.keys(sounds).length) theme.sounds = sounds;
+    }
   }
 
   for (const key of Object.keys(json)) if (!KNOWN_KEYS.has(key)) warnings.push(`${key}: unknown`);

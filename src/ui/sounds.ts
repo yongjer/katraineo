@@ -6,8 +6,31 @@ import stone5 from "../assets/sounds/stone5.wav";
 import capturing from "../assets/sounds/capturing.wav";
 import boing from "../assets/sounds/boing.wav";
 import countdown from "../assets/sounds/countdownbeep.wav";
+import { APP_SOUNDS, type SoundEvent } from "../core/themeSound";
+import { get } from "../state/appState";
+import { customTheme } from "../state/themes";
 
-const STONES = [stone1, stone2, stone3, stone4, stone5];
+/** The app's own sounds by their names, which a theme can use as well. */
+const APP_FILES: Record<string, string> = {
+  "stone1.wav": stone1,
+  "stone2.wav": stone2,
+  "stone3.wav": stone3,
+  "stone4.wav": stone4,
+  "stone5.wav": stone5,
+  "capturing.wav": capturing,
+  "boing.wav": boing,
+  "countdownbeep.wav": countdown,
+};
+
+/** A sound for `event`: one of those of the theme chosen, when it has its own, else of the app's; null for silence. */
+export function soundFor(event: SoundEvent): string | null {
+  const s = get();
+  const list = customTheme(s.config.ui.appearance.theme, s.themes.list)?.sounds?.[event] ?? APP_SOUNDS[event];
+  if (!list.length) return null;
+  const sound = list[Math.floor(Math.random() * list.length)];
+  return APP_FILES[sound] ?? sound;
+}
+
 const cache = new Map<string, HTMLAudioElement>();
 
 // On Linux, WebKitGTK's <audio> fails with a format error on the app's own URLs. Web Audio can play them.
@@ -56,7 +79,8 @@ async function playWebAudio(src: string, volume: number) {
   }
 }
 
-function play(src: string, volume = 1) {
+function play(src: string | null, volume = 1) {
+  if (!src) return;
   if (mediaElementsFail) {
     playWebAudio(src, volume).catch(() => {});
     return;
@@ -80,15 +104,21 @@ function play(src: string, volume = 1) {
   }
 }
 
+/** The countdown playing, to stop. */
+let countdownPlaying: string | null = null;
+
 export const sounds = {
-  stone: () => play(STONES[Math.floor(Math.random() * STONES.length)]),
-  capture: () => play(capturing),
-  mistake: () => play(boing),
-  minimalTimePassed: () => play(boing, 0.1),
-  countdown: (volume: number) => play(countdown, volume),
+  stone: () => play(soundFor("stone")),
+  capture: () => play(soundFor("capture")),
+  mistake: () => play(soundFor("mistake")),
+  minimalTimePassed: () => play(soundFor("minimumTime"), 0.1),
+  countdown: (volume: number) => {
+    countdownPlaying = soundFor("countdown");
+    play(countdownPlaying, volume);
+  },
   stopCountdown: () => {
-    const a = cache.get(countdown);
-    if (a) a.pause();
-    stopWebAudio(countdown);
+    if (!countdownPlaying) return;
+    cache.get(countdownPlaying)?.pause();
+    stopWebAudio(countdownPlaying);
   },
 };
