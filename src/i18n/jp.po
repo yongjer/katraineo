@@ -712,6 +712,22 @@ msgstr "勝率の損失"
 msgid "top_move_visits"
 msgstr "探索手数"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "KataGo の候補手"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "手"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "第一感"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "{move} に打つ"
+
 #. Dropdown menu option
 msgid "top_move_score"
 msgstr "目差"
@@ -1152,9 +1168,49 @@ msgstr "最後へ"
 msgid "nav:next-mistake"
 msgstr "次の悪手"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "手数へ移動…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "手数へ移動"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "手数"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0 は開始局面。この変化は {last} 手目まで。それより大きい数はそこへ移動します。"
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "移動"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "SGF をコピー"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "盤面を画像として保存…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "盤面を画像としてコピー"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "盤面を画像として保存しました：{file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "盤面を画像としてコピーしました。"
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "盤面の画像を作成できませんでした：{error}"
 
 msgid "menu:paste-sgf"
 msgstr "SGF／リンクを貼り付け"

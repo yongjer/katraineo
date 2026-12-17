@@ -683,6 +683,22 @@ msgstr "승률 변동"
 msgid "top_move_visits"
 msgstr "Visit수"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "KataGo의 후보수"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "수"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "정책망"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "{move}에 두기"
+
 #. Dropdown menu option
 msgid "top_move_score"
 msgstr "집 차이"
@@ -1089,9 +1105,49 @@ msgstr "끝으로"
 msgid "nav:next-mistake"
 msgstr "다음 실수"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "수 번호로 이동…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "수 번호로 이동"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "수 번호"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0은 시작입니다. 이 수순은 {last}수에서 끝나며, 더 큰 수는 그곳으로 갑니다."
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "이동"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "SGF 복사"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "바둑판을 그림으로 저장…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "바둑판을 그림으로 복사"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "바둑판을 그림으로 저장했습니다: {file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "바둑판을 그림으로 복사했습니다."
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "바둑판 그림을 만들 수 없습니다: {error}"
 
 msgid "menu:paste-sgf"
 msgstr "SGF / 링크 붙여넣기"

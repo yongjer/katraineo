@@ -982,6 +982,22 @@ msgstr "Kazanma oranı"
 msgid "top_move_visits"
 msgstr "Ziyaret"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "KataGo'nun aday hamleleri"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "Hamle"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "İlke"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "{move} oyna"
+
 #. Dropdown menu option
 msgid "top_move_nothing"
 msgstr "(yok)"
@@ -1218,9 +1234,49 @@ msgstr "Sona git"
 msgid "nav:next-mistake"
 msgstr "Sonraki hata"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "Hamleye git…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "Hamleye git"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "Hamle numarası"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0 başlangıçtır. Bu çizgi {last}. hamlede biter; daha büyük bir sayı oraya gider."
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "Git"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "SGF'yi kopyala"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "Tahtayı resim olarak kaydet…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "Tahtayı resim olarak kopyala"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "Tahta resim olarak kaydedildi: {file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "Tahta resim olarak kopyalandı."
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "Tahtanın resmi oluşturulamadı: {error}"
 
 msgid "menu:paste-sgf"
 msgstr "SGF / bağlantı yapıştır"

@@ -720,6 +720,22 @@ msgstr "Change in win rate"
 msgid "top_move_visits"
 msgstr "Visits"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "Jugadas candidatas de KataGo"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "Jugada"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "Intuición"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "Jugar {move}"
+
 #. TODO - Dropdown menu option
 msgid "top_move_score"
 msgstr "Score"
@@ -1197,9 +1213,49 @@ msgstr "Ir al final"
 msgid "nav:next-mistake"
 msgstr "Error siguiente"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "Ir a la jugada…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "Ir a la jugada"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "Número de jugada"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0 es el inicio. Esta línea termina en la jugada {last}; un número mayor lleva allí."
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "Ir"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "Copiar SGF"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "Guardar el tablero como imagen…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "Copiar el tablero como imagen"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "Tablero guardado como imagen: {file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "Tablero copiado como imagen."
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "No se pudo crear la imagen del tablero: {error}"
 
 msgid "menu:paste-sgf"
 msgstr "Pegar SGF / enlace"

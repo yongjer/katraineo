@@ -713,6 +713,22 @@ msgstr "Изменение процента"
 msgid "top_move_visits"
 msgstr "Посещения"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "Ходы-кандидаты KataGo"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "Ход"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "Политика"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "Сыграть {move}"
+
 msgid "top_move_score"
 msgstr "Счёт"
 
@@ -1120,9 +1136,49 @@ msgstr "В конец"
 msgid "nav:next-mistake"
 msgstr "Следующая ошибка"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "Перейти к ходу…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "Перейти к ходу"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "Номер хода"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0 — начало. Эта линия заканчивается на ходу {last}; большее число ведёт туда."
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "Перейти"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "Копировать SGF"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "Сохранить доску как картинку…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "Копировать доску как картинку"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "Доска сохранена как картинка: {file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "Доска скопирована как картинка."
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "Не удалось создать картинку доски: {error}"
 
 msgid "menu:paste-sgf"
 msgstr "Вставить SGF / ссылку"

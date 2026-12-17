@@ -724,6 +724,22 @@ msgstr "Gewinnrate Änderung"
 msgid "top_move_visits"
 msgstr "Visits"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "KataGos Kandidatenzüge"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "Zug"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "Policy"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "{move} spielen"
+
 #.  Dropdown menu option
 msgid "top_move_score"
 msgstr "Ergebnis"
@@ -1188,9 +1204,49 @@ msgstr "Zum Ende"
 msgid "nav:next-mistake"
 msgstr "Nächster Fehler"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "Zu Zug springen…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "Zu Zug springen"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "Zugnummer"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0 ist der Anfang. Diese Linie endet bei Zug {last}; eine größere Zahl springt dorthin."
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "Springen"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "SGF kopieren"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "Brett als Bild speichern…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "Brett als Bild kopieren"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "Brett als Bild gespeichert: {file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "Brett als Bild kopiert."
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "Das Bild des Bretts konnte nicht erstellt werden: {error}"
 
 msgid "menu:paste-sgf"
 msgstr "SGF / Link einfügen"

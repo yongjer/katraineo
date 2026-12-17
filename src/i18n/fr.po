@@ -746,6 +746,22 @@ msgstr "Variation pronostiq."
 msgid "top_move_visits"
 msgstr "Nombre de visites"
 
+#, fuzzy
+msgid "candidates:title"
+msgstr "Coups candidats de KataGo"
+
+#, fuzzy
+msgid "candidates:move"
+msgstr "Coup"
+
+#, fuzzy
+msgid "candidates:prior"
+msgstr "Intuition"
+
+#, fuzzy
+msgid "candidates:play"
+msgstr "Jouer {move}"
+
 msgid "top_move_score"
 msgstr "Score"
 
@@ -1155,9 +1171,49 @@ msgstr "Aller à la fin"
 msgid "nav:next-mistake"
 msgstr "Erreur suivante"
 
+#, fuzzy
+msgid "gotomove:menu"
+msgstr "Aller au coup…"
+
+#, fuzzy
+msgid "gotomove:title"
+msgstr "Aller au coup"
+
+#, fuzzy
+msgid "gotomove:number"
+msgstr "Numéro du coup"
+
+#, fuzzy
+msgid "gotomove:hint"
+msgstr "0 est le début. Cette ligne s'arrête au coup {last} ; un nombre plus grand y mène."
+
+#, fuzzy
+msgid "gotomove:go"
+msgstr "Aller"
+
 #. main menu
 msgid "menu:copy-sgf"
 msgstr "Copier le SGF"
+
+#, fuzzy
+msgid "picture:save"
+msgstr "Enregistrer le goban en image…"
+
+#, fuzzy
+msgid "picture:copy"
+msgstr "Copier le goban en image"
+
+#, fuzzy
+msgid "picture:saved"
+msgstr "Goban enregistré en image : {file}"
+
+#, fuzzy
+msgid "picture:copied"
+msgstr "Goban copié en image."
+
+#, fuzzy
+msgid "picture:failed"
+msgstr "Impossible de créer l'image du goban : {error}"
 
 msgid "menu:paste-sgf"
 msgstr "Coller un SGF / un lien"
