@@ -2,7 +2,8 @@
 
 A theme file changes the colors of Katraineo: the windows and panels, the board, the graph, and the evaluation of the
 moves (the dots and the top moves). It can also choose a board and a stone style and how the territory is shown, or
-bring its own pictures of the board and the stones, its own sounds and its own font. [`themes/forest.json`](themes/forest.json) is an example to start
+bring its own pictures of the board and the stones, its own sounds and font, and keyboard shortcuts.
+[`themes/forest.json`](themes/forest.json) is an example to start
 from. [KaTrain's themes](#katrains-themes) work too.
 
 ## Using a theme
@@ -55,6 +56,7 @@ Every key is optional:
 | `stoneSize` | How wide the pictures of the stones are, from 0.5 to 1.5; 1 (the default) is the distance between two lines. |
 | `sounds` | Its own [sounds](#sounds), in place of the app's. |
 | `font` | Its own [font](#font), for all the text of the app. |
+| `shortcuts` | [Keys](#keyboard-shortcuts) for the actions it names, in place of their defaults. |
 | `colors` | Colors by name, from the list below. |
 | `eval` | Six colors for the evaluation of a move, from the worst mistake to the best move (the classes of *point loss threshold* in the teacher settings). They replace the normal colors while the theme is chosen; the colorblind-friendly palette stays as it is. |
 
@@ -143,6 +145,86 @@ A theme with sounds is a `.zip` too, of the theme file and the sounds it names:
   need, is not.
 * On the web version the imported themes are kept in the browser, which keeps about 5 MB.
 
+### Keyboard shortcuts
+
+```json
+{ "name": "Left hand", "shortcuts": { "undo": ["ArrowLeft", "A"], "redo": "D", "extra": "Mod+E" } }
+```
+
+* `shortcuts` gives actions, by their ids below, a key or a list of keys, written as in *Keyboard Shortcuts* (in the ☰
+  menu): modifiers, then the key, joined by `+`. `Mod` is Ctrl, or ⌘ on macOS; the others are `Alt` and `Shift`.
+  Letters and digits are written as on the key (`A`, `7`), and other keys by their names: `ArrowLeft`, `Enter`,
+  `Escape`, `Space`, `F2`, `PageUp`, `` ` ``. An empty list leaves an action without keys.
+* While the theme is chosen, its keys replace the defaults of those actions, and an action that had one of them by
+  default loses it. Keys you change in *Keyboard Shortcuts* win over the theme's, and ↺ there goes back to the theme's.
+
+| Id | Action | Default keys |
+| --- | --- | --- |
+| `new-game` | New Game/Change Rules | `Mod+N` |
+| `new-tab` | New tab | `Mod+T` |
+| `close-tab` | Close tab | `Mod+W` |
+| `batch` | Analyze games | — |
+| `progress` | Progress | — |
+| `deck` | Mistake deck | — |
+| `review` | Review the mistake deck | — |
+| `next-tab` | Next tab | `Mod+Tab`, `Mod+PageDown` |
+| `previous-tab` | Previous tab | `Mod+Shift+Tab`, `Mod+PageUp` |
+| `load` | Load Game | `Mod+L` |
+| `save` | Save Game | `Mod+S` |
+| `save-as` | Save Game As... | `Mod+D` |
+| `copy-sgf` | Copy SGF | `Mod+C` |
+| `paste-sgf` | Paste SGF / link | `Mod+V` |
+| `import-url` | Open Game from Link… | `Mod+Shift+V` |
+| `settings` | General & Engine Settings | `F8` |
+| `ai-settings` | AI Settings | `F7` |
+| `timer-settings` | Timer Settings | `F5` |
+| `shortcuts` | Keyboard Shortcuts | `Mod+/` |
+| `undo` | Previous move | `ArrowLeft`, `Z` |
+| `redo` | Next move | `ArrowRight`, `X` |
+| `undo-10` | 10 moves back | `Shift+ArrowLeft`, `Shift+Z` |
+| `redo-10` | 10 moves forward | `Shift+ArrowRight`, `Shift+X` |
+| `start` | Go to the start | `Home`, `Mod+ArrowLeft` |
+| `end` | Go to the end | `End`, `Mod+ArrowRight` |
+| `branch-up` | Branch above | `ArrowUp` |
+| `branch-down` | Branch below | `ArrowDown` |
+| `branch-point` | Back to the branching point | `B` |
+| `main-branch-point` | Back to the main branch | `Shift+B` |
+| `next-mistake` | Next mistake | `N` |
+| `previous-mistake` | Previous mistake | `Shift+N` |
+| `ponder` | Toggle continuous analysis | `Space` |
+| `stop-analysis` | Stop analysis | `Escape` |
+| `extra` | Deeper analysis | `A` |
+| `equalize` | Equalize visits of potential moves | `S` |
+| `sweep` | Fast analysis of all moves | `D` |
+| `alternatives` | Find alternative moves | `F` |
+| `reset-analysis` | Reset analysis | `H` |
+| `region` | Set region of interest | `G` |
+| `reanalyze` | Deeper full game analysis | `F2` |
+| `report` | Performance Report | `F3` |
+| `ai-move` | Force AI Move | `Enter` |
+| `play-to-end` | Fast playout to game end | `L` |
+| `pv-shorter` | Show fewer moves of the variation | `,` |
+| `pv-longer` | Show more moves of the variation | `.` |
+| `tsumego-frame` | Tsumego Frame | `F10` |
+| `mode` | Switch between Play and Analysis | `O` |
+| `show-children` | Next Moves | `Q` |
+| `eval` | Show Dots | `W` |
+| `hints` | Top Moves | `E` |
+| `policy` | Policy Moves | `R` |
+| `ownership` | Expected Territory | `T` |
+| `human` | Human Moves | `Y` |
+| `move-numbers` | Show move numbers on the board | `M` |
+| `coordinates` | Show coordinates | `K` |
+| `rotate` | Rotate Board | `V` |
+| `focus` | Focus mode | `` ` ``, `F12` |
+| `pause-timer` | Pause the clock | `Pause` |
+| `pass` | Pass | `P` |
+| `delete-node` | Delete Node | `Mod+Delete`, `Mod+Backspace` |
+| `main-branch` | Make Main Branch | `PageUp` |
+| `collapse` | Expand/Collapse | `C` |
+| `insert` | Insert moves | `I` |
+| `setup` | Edit Position | `U` |
+
 ## KaTrain's themes
 
 Import one of [KaTrain's themes](https://github.com/sanderland/katrain/blob/main/THEMES.md) as it is: the `.zip`, or
@@ -156,9 +238,11 @@ the `theme….json` by itself when only its colors matter. These of KaTrain's va
 | `EVAL_COLORS` (`theme:normal`) | `eval` |
 | `STONE_SOUNDS`, `CAPTURING_SOUND`, `MISTAKE_SOUNDS`, `COUNTDOWN_SOUND`, `MINIMUM_TIME_PASSED_SOUND`, or a sound in the `.zip` with the name of one of KaTrain's (`stone1.wav`, `capturing.wav`, …) | `sounds` |
 | `DEFAULT_FONT` (KaTrain's own, `NotoSansCJKsc-Regular.otf`, needs nothing) | `font` |
+| The `KEY_` variables, with KaTrain's Ctrl for opening, saving, copying, pasting, deleting a move and resetting the analysis, and Shift and Ctrl with its navigation keys (10 moves; the start or the end). Those equal to KaTrain's defaults change nothing, so Katraineo's own (such as <kbd>O</kbd> for Play and Analysis) stay. | `shortcuts` |
 | `BACKGROUND_COLOR`, `BOX_BACKGROUND_COLOR`, `LIGHTER_BACKGROUND_COLOR`, `TEXT_COLOR`, `PLAY_ANALYZE_TAB_COLOR`, `PAUSE_ACTIVE_COLOR`, `SCORE_COLOR`, `WINRATE_COLOR`, `POINTLOSS_COLOR`, `APPROX_BOARD_COLOR`, `LINE_COLOR`, `MOVE_TREE_LINE` | `colors` |
 
-The rest, such as its shortcuts and font sizes, is left out.
+The rest, such as its font sizes and `KEY_TEACHER_POPUP`, `KEY_CONTRIBUTE_POPUP`, `KEY_SUBMIT_POPUP`,
+`KEY_PAUSE_CONTRIBUTE` and `KEY_STOP_CONTRIBUTING`, is left out.
 
 ## When something is wrong
 

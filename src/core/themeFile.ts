@@ -73,6 +73,8 @@ export interface ThemeFile {
   sounds?: ThemeSounds;
   /** its font, as a data: URL */
   font?: string;
+  /** action id (src/ui/shortcuts.ts) → key combinations, in place of the action's defaults */
+  shortcuts?: Record<string, string[]>;
 }
 
 export interface ParsedTheme {
@@ -106,6 +108,7 @@ const KNOWN_KEYS = new Set([
   "stoneSize",
   "sounds",
   "font",
+  "shortcuts",
   "description",
   "author",
 ]);
@@ -113,9 +116,15 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 
 /**
  * Read a theme file. `fallbackName` names a theme without a name (its file name); `styles` are the styles there
- * are. Throws when the text is no theme at all: not JSON, or not a JSON object.
+ * are, and `actions` the ids of the actions that have shortcuts (when they are not given, any is taken). Throws when the
+ * text is no theme at all: not JSON, or not a JSON object.
  */
-export function parseThemeFile(text: string, fallbackName: string, styles: ThemeStyles): ParsedTheme {
+export function parseThemeFile(
+  text: string,
+  fallbackName: string,
+  styles: ThemeStyles,
+  actions?: readonly string[],
+): ParsedTheme {
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -133,14 +142,18 @@ export function parseThemeFile(text: string, fallbackName: string, styles: Theme
     if (Object.keys(rest).length === 1) throw new Error("none of this KaTrain theme can be used here");
     json = rest;
   }
-  return readTheme(json as Record<string, unknown>, fallbackName, styles, warnings);
+  return readTheme(json as Record<string, unknown>, fallbackName, styles, warnings, actions);
 }
+
+/** Whether a theme's value can be a key combination: what it names is not checked, only its form. */
+const isCombo = (value: unknown) => typeof value === "string" && !!value.trim() && value.length <= 40;
 
 function readTheme(
   json: Record<string, unknown>,
   fallbackName: string,
   styles: ThemeStyles,
   warnings: string[],
+  actions?: readonly string[],
 ): ParsedTheme {
   const named = typeof json.name === "string" && !!json.name.trim();
   if (json.name !== undefined && !named) warnings.push("name: not a text");
@@ -227,6 +240,21 @@ function readTheme(
     const problem = bytes ? fontProblem(bytes) : "not a font: files come in a .zip with the theme";
     if (problem) warnings.push(`font: ${problem}`);
     else theme.font = json.font as string;
+  }
+
+  if (json.shortcuts !== undefined) {
+    if (!isObject(json.shortcuts)) warnings.push("shortcuts: not an object");
+    else {
+      const shortcuts: Record<string, string[]> = {};
+      for (const [action, value] of Object.entries(json.shortcuts)) {
+        const keys = typeof value === "string" ? [value] : value;
+        if (actions && !actions.includes(action)) warnings.push(`shortcuts.${action}: no such action`);
+        else if (!Array.isArray(keys) || !keys.every(isCombo))
+          warnings.push(`shortcuts.${action}: not a key or a list of them`);
+        else shortcuts[action] = (keys as string[]).map((key) => key.trim());
+      }
+      if (Object.keys(shortcuts).length) theme.shortcuts = shortcuts;
+    }
   }
 
   for (const key of Object.keys(json)) if (!KNOWN_KEYS.has(key)) warnings.push(`${key}: unknown`);

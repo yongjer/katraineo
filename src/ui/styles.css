@@ -1968,6 +1968,12 @@ button.primary:disabled {
   width: 100%;
 }
 
+.shortcuts-theme {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* ---------------------------------------------------------------- game records found in the watched folder */
 .watch-notices {
   position: fixed;

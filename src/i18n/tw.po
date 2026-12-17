@@ -1432,6 +1432,9 @@ msgstr "請按下按鍵…（Esc 取消）"
 msgid "shortcuts:moved"
 msgstr "已從此處移除：{actions}"
 
+msgid "shortcuts:theme"
+msgstr "按鍵來自主題 {theme} 的動作：{count} 個。↺ 會回到主題的按鍵。"
+
 msgid "shortcuts:mode"
 msgstr "切換對弈與分析"
 

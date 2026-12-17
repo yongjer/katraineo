@@ -2,6 +2,8 @@
 // next to the pictures they name, or that replace its own by having their names. Translated to a theme file of
 // Katraineo (src/core/themeFile.ts), as far as there is a counterpart.
 
+import { isKatrainKey, translateKatrainKeys } from "./katrainKeys";
+
 type Json = Record<string, unknown>;
 
 /** KaTrain's colors (red, green, blue and maybe alpha, from 0 to 1), and the color tokens they are here. */
@@ -85,6 +87,8 @@ export function translateKatrainTheme(theme: Json, name: string): TranslatedThem
       const list = typeof value === "string" ? [value] : value;
       if (!Array.isArray(list) || !list.every((file) => typeof file === "string" && file)) bad();
       else if (JSON.stringify(list) !== JSON.stringify(SOUNDS[key].defaults)) sounds[SOUNDS[key].event] = list;
+    } else if (isKatrainKey(key)) {
+      continue; // below
     } else if (key === "DEFAULT_FONT") {
       // KaTrain's own font needs nothing: the app has its own
       if (typeof value !== "string" || !value) bad();
@@ -104,6 +108,9 @@ export function translateKatrainTheme(theme: Json, name: string): TranslatedThem
   }
   if (Object.keys(colors).length) json.colors = colors;
   if (Object.keys(sounds).length) json.sounds = sounds;
+  const keys = translateKatrainKeys(theme);
+  warnings.push(...keys.warnings);
+  if (Object.keys(keys.shortcuts).length) json.shortcuts = keys.shortcuts;
   json.images = images;
   return { json, named, warnings };
 }
