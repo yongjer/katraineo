@@ -1,6 +1,6 @@
 [package]
 name = "katraineo"
-version = "2.7.0"
+version = "2.8.0"
 description = "Go/Baduk/Weiqi playing and teaching app with KataGo"
 authors = ["Sander Land", "KaTrain contributors"]
 license = "MIT"

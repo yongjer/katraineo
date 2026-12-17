@@ -62,7 +62,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 - teaching mode, the point-loss dots, the performance report and the tsumego frame;
 - nearly all of the keyboard shortcuts.
 
-**What changes**, compared as of KaTrain 1.20.1 and Katraineo 2.7.0:
+**What changes**, compared as of KaTrain 1.20.1 and Katraineo 2.8.0:
 
 | | KaTrain | Katraineo |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 | SGF markup and setup stones | not drawn, not editable | `TR` `SQ` `CR` `MA` `LB` are drawn; a position editor edits `AB` `AW` `AE` |
 | Unsaved work | lost when the window closes | asks before discarding; recovery snapshot on disk |
 | Contributing to KataGo's training | the password is kept as plain text in the settings, and the app is locked to the games until it restarts | the password is kept in the system's keychain; the games play in a tab of their own, and the other tabs stay open |
-| Keyboard shortcuts | changed by editing a theme file | rebound in the app (*Keyboard Shortcuts*) |
+| Keyboard shortcuts | changed by editing a theme file | rebound in the app (*Keyboard Shortcuts*), or by a theme file: KaTrain's carry over |
 | Without a mouse | shortcuts only: playing a move needs a click | every control and the board are reached with <kbd>Tab</kbd>; moves are played from the keyboard, and a screen reader hears the moves, KataGo's evaluation and the mistake deck's verdicts |
 | Tablets and phones | — | a web version (PWA) and an Android app (an APK with every release; iOS for the simulator only), that analyze with a desktop's KataGo over the network, or any KataGo server; tap twice to play |
 | Checks for contributors | pytest, ruff | `tsc`, oxlint, Prettier, ~400 unit tests in seconds, `cargo test` and clippy, and end-to-end tests of the Windows and Linux installers and the Android app on every PR |
@@ -89,8 +89,6 @@ Set up https://github.com/yongjer/katraineo for development on this machine, and
 * **Older Macs:** Intel Macs and macOS 14 or earlier are not supported. v2.1.0 was the last Intel build.
 * **KataGo builds:** the settings download KataGo's own builds on Windows and Linux, but NVIDIA's CUDA, cuDNN and
   TensorRT, and AMD's ROCm on Linux, are yours to install. On Linux with Docker, CUDA and cuDNN come with the download.
-* **Custom themes:** KaTrain's themes carry over ([THEMES.md](THEMES.md)) with their colors and their pictures of the
-  board and stones, but not their sounds and fonts.
 * **Translations:** in the nine languages other than English and Traditional Chinese, the text of the features added
   since the port is a machine-assisted draft, until native speakers review it (`npm run i18n:missing` lists what is
   left; see *Translations* in [DEVELOPMENT.md](DEVELOPMENT.md)).
@@ -447,6 +445,7 @@ Every keyboard shortcut can be changed under *Keyboard Shortcuts* in the main me
 give an action more keys, remove them, or reset them. A key given to one action is taken from any other that had it.
 The UI theme (KaTrain's dark blue, light, or the system's), the board (classic, wood grain, light wood, gray) and the
 stones (classic, slate and shell, flat), or the pictures of a theme, are under *Appearance* in *General & Engine Settings* (<kbd>F8</kbd>).
+A theme file ([THEMES.md](THEMES.md)), KaTrain's included, can also bring its own sounds, font and keyboard shortcuts.
 
 ### Without a mouse
 
