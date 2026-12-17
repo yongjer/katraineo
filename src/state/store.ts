@@ -56,6 +56,7 @@ export {
   importUrl,
   loadGame,
   loadGameFromString,
+  mergeGameFile,
   newGame,
   openGamePath,
   pasteSgf,

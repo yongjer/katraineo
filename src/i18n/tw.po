@@ -1407,6 +1407,21 @@ msgstr "有新版本"
 msgid "check for updates"
 msgstr "啟動時檢查更新"
 
+msgid "merge:menu"
+msgstr "將另一份棋譜合併進來…"
+
+msgid "merge:done"
+msgstr "已合併 {file}：新增 {positions} 個局面，並在原有局面加入 {comments} 則註解。"
+
+msgid "merge:failed"
+msgstr "無法合併棋譜：{error}"
+
+msgid "merge:size"
+msgstr "棋盤大小不同。"
+
+msgid "merge:setup"
+msgstr "起始局面不同（讓子或擺放的棋子不同）。"
+
 #. recent files submenu
 msgid "menu:recent"
 msgstr "最近開啟"

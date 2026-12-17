@@ -170,6 +170,7 @@ A theme with sounds is a `.zip` too, of the theme file and the sounds it names:
 | `next-tab` | Next tab | `Mod+Tab`, `Mod+PageDown` |
 | `previous-tab` | Previous tab | `Mod+Shift+Tab`, `Mod+PageUp` |
 | `load` | Load Game | `Mod+L` |
+| `merge` | Merge a Game into This One… | — |
 | `save` | Save Game | `Mod+S` |
 | `save-as` | Save Game As... | `Mod+D` |
 | `copy-sgf` | Copy SGF | `Mod+C` |

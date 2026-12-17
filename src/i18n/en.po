@@ -1476,6 +1476,21 @@ msgstr "Update available"
 msgid "check for updates"
 msgstr "Check for updates at startup"
 
+msgid "merge:menu"
+msgstr "Merge a Game into This One…"
+
+msgid "merge:done"
+msgstr "Merged {file}: {positions} new positions, {comments} comments added to positions already here."
+
+msgid "merge:failed"
+msgstr "Could not merge the game: {error}"
+
+msgid "merge:size"
+msgstr "it is on another board size."
+
+msgid "merge:setup"
+msgstr "it starts from another position (other handicap or setup stones)."
+
 #. recent files submenu
 msgid "menu:recent"
 msgstr "Recent Files"
