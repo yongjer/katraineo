@@ -223,6 +223,7 @@ A theme with sounds is a `.zip` too, of the theme file and the sounds it names:
 | `coordinates` | Show coordinates | `K` |
 | `rotate` | Rotate Board | `V` |
 | `focus` | Focus mode | `` ` ``, `F12` |
+| `fullscreen` | Full Screen | `F11` |
 | `pause-timer` | Pause the clock | `Pause` |
 | `pass` | Pass | `P` |
 | `delete-node` | Delete Node | `Mod+Delete`, `Mod+Backspace` |

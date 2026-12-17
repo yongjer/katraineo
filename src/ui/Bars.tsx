@@ -13,6 +13,7 @@ import {
   clearRecentFiles,
   copySgf,
   cycleFocusMode,
+  toggleFullscreen,
   pasteSgf,
   analysisHiddenBy,
   hiddenMessage,
@@ -141,6 +142,13 @@ export function TopBar() {
             {canContribute() && <MenuItem label={t("menu:distributed")} onClick={() => openDialog("contribute")} />}
             <hr />
             <MenuItem label={t("shortcuts:focus")} shortcut={key("focus")} onClick={cycleFocusMode} />
+            {platform.fullscreen && (
+              <MenuItem
+                label={t("fullscreen:menu")}
+                shortcut={key("fullscreen")}
+                onClick={() => void toggleFullscreen()}
+              />
+            )}
             <MenuItem label={t("menu:shortcuts")} shortcut={key("shortcuts")} onClick={() => openDialog("shortcuts")} />
             <hr />
             <MenuItem label={t("menu:manual")} onClick={() => openLink(MANUAL_URL)} />

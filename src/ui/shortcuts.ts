@@ -20,6 +20,7 @@ import {
   copySgf,
   cycleFocusMode,
   cycleTab,
+  toggleFullscreen,
   editTree,
   finishSetup,
   setSetupTool,
@@ -272,6 +273,13 @@ export const ACTIONS: ShortcutAction[] = [
   { id: "coordinates", label: "shortcuts:coordinates", group: "view", defaults: ["K"], run: toggleCoordinates },
   { id: "rotate", label: "analysis:rotate", group: "view", defaults: ["V"], run: rotateBoard },
   { id: "focus", label: "shortcuts:focus", group: "view", defaults: ["`", "F12"], run: cycleFocusMode },
+  {
+    id: "fullscreen",
+    label: "fullscreen:menu",
+    group: "view",
+    defaults: ["F11"],
+    run: () => void toggleFullscreen(),
+  },
   { id: "pause-timer", label: "shortcuts:pause-timer", group: "view", defaults: ["Pause"], run: toggleTimerPaused },
   // edit
   { id: "pass", label: "pass-button-text", group: "edit", defaults: ["P"], run: () => playAt(null) },

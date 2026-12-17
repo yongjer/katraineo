@@ -187,6 +187,8 @@ export interface Platform {
   clearAutosave(): Promise<void>;
   /** Update the native window title (or document.title in browser). */
   setWindowTitle(title: string): Promise<void>;
+  /** The window (the page, in a browser) filling the screen: not on phones and tablets, which always do. */
+  fullscreen?: { isOn(): Promise<boolean>; set(on: boolean): Promise<void> };
   /** Intercept window close: return true from `cb` to cancel immediate close. */
   onCloseRequested(cb: () => boolean): Promise<() => void>;
   /** Force-close the app window after confirmation. */
@@ -550,6 +552,16 @@ const tauriPlatform: Platform = {
     const { getCurrentWindow } = await import("@tauri-apps/api/window");
     await getCurrentWindow().setTitle(title);
   },
+  fullscreen: {
+    async isOn() {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      return getCurrentWindow().isFullscreen();
+    },
+    async set(on) {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      await getCurrentWindow().setFullscreen(on);
+    },
+  },
   async onCloseRequested(cb) {
     const { getCurrentWindow } = await import("@tauri-apps/api/window");
     return getCurrentWindow().onCloseRequested((e) => {
@@ -893,6 +905,16 @@ const browserPlatform: Platform = {
   async setWindowTitle(title) {
     if (typeof document !== "undefined") document.title = title;
   },
+  fullscreen:
+    typeof document !== "undefined" && document.fullscreenEnabled
+      ? {
+          isOn: async () => !!document.fullscreenElement,
+          async set(on) {
+            if (on) await document.documentElement.requestFullscreen();
+            else if (document.fullscreenElement) await document.exitFullscreen();
+          },
+        }
+      : undefined,
   async onCloseRequested(cb) {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (cb()) e.preventDefault();
@@ -946,6 +968,7 @@ const mobilePlatform: Platform = {
   // (the save dialog of a phone gives no path to write to, and its clipboard takes text)
   savePicture: undefined,
   copyPicture: undefined,
+  fullscreen: undefined,
   isDesktop: false,
   isMobile: true,
   remoteEngineOnly: () => true,

@@ -37,6 +37,7 @@ export { clearStatus, getEngine, restartEngine } from "./engineState";
 export { clearRecentFiles, setPlayer, toggleControl, updateConfig } from "./configState";
 export {
   cycleFocusMode,
+  toggleFullscreen,
   finishRegionSelect,
   openDialog,
   requestCloseDialog,

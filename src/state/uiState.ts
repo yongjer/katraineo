@@ -1,9 +1,10 @@
 // UI state that is not part of the game or the config: dialogs, the mode tab, coordinates, selecting a region.
 
 import type { UiMode } from "../core/constants";
-import { t } from "../core/i18n";
+import { t, tf } from "../core/i18n";
 import { get, refresh, set, setStatus, type DialogKind, type FocusMode, type Rotation } from "./appState";
 import { clearStatus } from "./engineState";
+import { platform } from "./platform";
 
 /** A dialog can stop closing (Escape, the close button, a click outside) to ask about unsaved changes first. */
 let dialogCloseGuard: (() => boolean) | null = null;
@@ -63,4 +64,15 @@ export function finishRegionSelect(region: [number, number, number, number] | nu
   if (game && region) game.setRegionOfInterest(region);
   clearStatus();
   refresh();
+}
+
+/** Fill the screen with the window (the page, in a browser), or stop; not on phones and tablets. */
+export async function toggleFullscreen() {
+  const fullscreen = platform.fullscreen;
+  if (!fullscreen) return;
+  try {
+    await fullscreen.set(!(await fullscreen.isOn()));
+  } catch (e) {
+    setStatus(tf("fullscreen:failed", { error: String(e) }), "error");
+  }
 }
