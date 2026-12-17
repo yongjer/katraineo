@@ -1182,6 +1182,42 @@ msgstr "10수 앞으로"
 msgid "nav:end"
 msgstr "끝으로"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "주석에서 찾기…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "주석에서 찾기"
+
+#, fuzzy
+msgid "find:text"
+msgstr "텍스트"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "주석에 이 텍스트가 있는 국면을 모든 갈래에서 보여 줍니다."
+
+#, fuzzy
+msgid "find:count"
+msgstr "국면 {count}개"
+
+#, fuzzy
+msgid "find:start"
+msgstr "시작"
+
+#, fuzzy
+msgid "find:move"
+msgstr "{num}수: {move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "{num}번째 국면"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "갈래 안"
+
 msgid "nav:next-mistake"
 msgstr "다음 실수"
 
@@ -1574,6 +1610,14 @@ msgstr "다음 집중 모드"
 #, fuzzy
 msgid "focus:exit"
 msgstr "집중 모드 끝내기"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "전체 화면"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "전체 화면을 바꾸지 못했습니다: {error}"
 
 #, fuzzy
 msgid "menu:shortcuts"

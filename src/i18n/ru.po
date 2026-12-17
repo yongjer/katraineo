@@ -1213,6 +1213,42 @@ msgstr "На 10 ходов вперёд"
 msgid "nav:end"
 msgstr "В конец"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "Найти в комментариях…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "Найти в комментариях"
+
+#, fuzzy
+msgid "find:text"
+msgstr "Текст"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "Позиции, в комментарии к которым есть этот текст, во всех вариантах."
+
+#, fuzzy
+msgid "find:count"
+msgstr "Позиций: {count}"
+
+#, fuzzy
+msgid "find:start"
+msgstr "Начало"
+
+#, fuzzy
+msgid "find:move"
+msgstr "Ход {num}: {move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "Позиция {num}"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "в варианте"
+
 msgid "nav:next-mistake"
 msgstr "Следующая ошибка"
 
@@ -1604,6 +1640,14 @@ msgstr "Следующий режим фокуса"
 #, fuzzy
 msgid "focus:exit"
 msgstr "Выйти из режима фокуса"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "Полноэкранный режим"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "Не удалось переключить полноэкранный режим: {error}"
 
 #, fuzzy
 msgid "menu:shortcuts"

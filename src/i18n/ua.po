@@ -1297,6 +1297,42 @@ msgstr "На 10 ходів уперед"
 msgid "nav:end"
 msgstr "У кінець"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "Знайти в коментарях…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "Знайти в коментарях"
+
+#, fuzzy
+msgid "find:text"
+msgstr "Текст"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "Позиції, у коментарі до яких є цей текст, у всіх варіантах."
+
+#, fuzzy
+msgid "find:count"
+msgstr "Позицій: {count}"
+
+#, fuzzy
+msgid "find:start"
+msgstr "Початок"
+
+#, fuzzy
+msgid "find:move"
+msgstr "Хід {num}: {move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "Позиція {num}"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "у варіанті"
+
 msgid "nav:next-mistake"
 msgstr "Наступна помилка"
 
@@ -1691,6 +1727,14 @@ msgstr "Наступний режим фокусу"
 #, fuzzy
 msgid "focus:exit"
 msgstr "Вийти з режиму фокусу"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "Повноекранний режим"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "Не вдалося перемкнути повноекранний режим: {error}"
 
 #, fuzzy
 msgid "menu:shortcuts"

@@ -1245,6 +1245,42 @@ msgstr "10 手進む"
 msgid "nav:end"
 msgstr "最後へ"
 
+#, fuzzy
+msgid "find:menu"
+msgstr "コメントを検索…"
+
+#, fuzzy
+msgid "find:title"
+msgstr "コメントを検索"
+
+#, fuzzy
+msgid "find:text"
+msgstr "文字"
+
+#, fuzzy
+msgid "find:hint"
+msgstr "コメントにこの文字を含む局面を、すべての分岐から表示します。"
+
+#, fuzzy
+msgid "find:count"
+msgstr "{count} 局面"
+
+#, fuzzy
+msgid "find:start"
+msgstr "初期局面"
+
+#, fuzzy
+msgid "find:move"
+msgstr "{num} 手目：{move}"
+
+#, fuzzy
+msgid "find:position"
+msgstr "{num} 番目の局面"
+
+#, fuzzy
+msgid "find:branch"
+msgstr "分岐内"
+
 msgid "nav:next-mistake"
 msgstr "次の悪手"
 
@@ -1637,6 +1673,14 @@ msgstr "次の集中モード"
 #, fuzzy
 msgid "focus:exit"
 msgstr "集中モードを終了"
+
+#, fuzzy
+msgid "fullscreen:menu"
+msgstr "全画面表示"
+
+#, fuzzy
+msgid "fullscreen:failed"
+msgstr "全画面表示を切り替えられませんでした：{error}"
 
 #, fuzzy
 msgid "menu:shortcuts"
