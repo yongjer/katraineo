@@ -1366,6 +1366,26 @@ msgstr "有新版本"
 msgid "check for updates"
 msgstr "启动时检查更新"
 
+#, fuzzy
+msgid "merge:menu"
+msgstr "将另一份棋谱合并进来…"
+
+#, fuzzy
+msgid "merge:done"
+msgstr "已合并 {file}：新增 {positions} 个局面，并在已有局面中加入 {comments} 条注释。"
+
+#, fuzzy
+msgid "merge:failed"
+msgstr "无法合并棋谱：{error}"
+
+#, fuzzy
+msgid "merge:size"
+msgstr "棋盘大小不同。"
+
+#, fuzzy
+msgid "merge:setup"
+msgstr "起始局面不同（让子或摆放的棋子不同）。"
+
 # Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
 # `node scripts/i18n-missing.mjs --list cn` lists them. Remove the fuzzy line of each that reads well.
 
@@ -3186,6 +3206,22 @@ msgstr "棋盘"
 #, fuzzy
 msgid "progress:color"
 msgstr "执色"
+
+#, fuzzy
+msgid "progress:export"
+msgstr "导出 CSV"
+
+#, fuzzy
+msgid "progress:export-hint"
+msgstr "将当前显示的 {count} 盘对局存为 CSV 文件，以便用电子表格打开"
+
+#, fuzzy
+msgid "progress:exported"
+msgstr "已将 {count} 盘对局存到 {file}。"
+
+#, fuzzy
+msgid "progress:export-failed"
+msgstr "无法保存 CSV 文件：{error}"
 
 #, fuzzy
 msgid "progress:search"

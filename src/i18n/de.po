@@ -1457,6 +1457,26 @@ msgstr "Update verfügbar"
 msgid "check for updates"
 msgstr "Beim Start nach Updates suchen"
 
+#, fuzzy
+msgid "merge:menu"
+msgstr "Eine andere Partie hier einfügen…"
+
+#, fuzzy
+msgid "merge:done"
+msgstr "{file} zusammengeführt: {positions} neue Stellungen, {comments} Kommentare zu vorhandenen Stellungen hinzugefügt."
+
+#, fuzzy
+msgid "merge:failed"
+msgstr "Die Partie konnte nicht zusammengeführt werden: {error}"
+
+#, fuzzy
+msgid "merge:size"
+msgstr "sie ist auf einer anderen Brettgröße."
+
+#, fuzzy
+msgid "merge:setup"
+msgstr "sie beginnt mit einer anderen Stellung (andere Vorgabe- oder Aufbausteine)."
+
 # Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
 # `node scripts/i18n-missing.mjs --list de` lists them. Remove the fuzzy line of each that reads well.
 
@@ -3277,6 +3297,22 @@ msgstr "Brett"
 #, fuzzy
 msgid "progress:color"
 msgstr "Farbe"
+
+#, fuzzy
+msgid "progress:export"
+msgstr "CSV exportieren"
+
+#, fuzzy
+msgid "progress:export-hint"
+msgstr "Die {count} angezeigten Partien als CSV-Datei für eine Tabellenkalkulation speichern"
+
+#, fuzzy
+msgid "progress:exported"
+msgstr "{count} Partien in {file} gespeichert."
+
+#, fuzzy
+msgid "progress:export-failed"
+msgstr "Die CSV-Datei konnte nicht gespeichert werden: {error}"
 
 #, fuzzy
 msgid "progress:search"

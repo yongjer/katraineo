@@ -1356,6 +1356,26 @@ msgstr "업데이트 있음"
 msgid "check for updates"
 msgstr "시작할 때 업데이트 확인"
 
+#, fuzzy
+msgid "merge:menu"
+msgstr "다른 기보를 이 대국에 합치기…"
+
+#, fuzzy
+msgid "merge:done"
+msgstr "{file}을(를) 합쳤습니다: 새 국면 {positions}개, 기존 국면에 주석 {comments}개를 더했습니다."
+
+#, fuzzy
+msgid "merge:failed"
+msgstr "기보를 합치지 못했습니다: {error}"
+
+#, fuzzy
+msgid "merge:size"
+msgstr "바둑판 크기가 다릅니다."
+
+#, fuzzy
+msgid "merge:setup"
+msgstr "시작 국면이 다릅니다(치석이나 배치한 돌이 다릅니다)."
+
 # Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
 # `node scripts/i18n-missing.mjs --list ko` lists them. Remove the fuzzy line of each that reads well.
 
@@ -3176,6 +3196,22 @@ msgstr "바둑판"
 #, fuzzy
 msgid "progress:color"
 msgstr "돌 색"
+
+#, fuzzy
+msgid "progress:export"
+msgstr "CSV 내보내기"
+
+#, fuzzy
+msgid "progress:export-hint"
+msgstr "표시된 {count}판을 스프레드시트용 CSV 파일로 저장"
+
+#, fuzzy
+msgid "progress:exported"
+msgstr "{count}판을 {file}에 저장했습니다."
+
+#, fuzzy
+msgid "progress:export-failed"
+msgstr "CSV 파일을 저장하지 못했습니다: {error}"
 
 #, fuzzy
 msgid "progress:search"

@@ -1386,6 +1386,26 @@ msgstr "Есть обновление"
 msgid "check for updates"
 msgstr "Проверять обновления при запуске"
 
+#, fuzzy
+msgid "merge:menu"
+msgstr "Объединить с этой партией другую…"
+
+#, fuzzy
+msgid "merge:done"
+msgstr "{file} объединён: {positions} новых позиций, {comments} комментариев добавлено к уже имевшимся позициям."
+
+#, fuzzy
+msgid "merge:failed"
+msgstr "Не удалось объединить партию: {error}"
+
+#, fuzzy
+msgid "merge:size"
+msgstr "у неё другой размер доски."
+
+#, fuzzy
+msgid "merge:setup"
+msgstr "она начинается с другой позиции (другая фора или расставленные камни)."
+
 # Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
 # `node scripts/i18n-missing.mjs --list ru` lists them. Remove the fuzzy line of each that reads well.
 
@@ -3206,6 +3226,22 @@ msgstr "Доска"
 #, fuzzy
 msgid "progress:color"
 msgstr "Цвет"
+
+#, fuzzy
+msgid "progress:export"
+msgstr "Экспорт в CSV"
+
+#, fuzzy
+msgid "progress:export-hint"
+msgstr "Сохранить {count} показанных партий в CSV-файл для электронной таблицы"
+
+#, fuzzy
+msgid "progress:exported"
+msgstr "{count} партий сохранено в {file}."
+
+#, fuzzy
+msgid "progress:export-failed"
+msgstr "Не удалось сохранить CSV-файл: {error}"
 
 #, fuzzy
 msgid "progress:search"

@@ -1419,6 +1419,26 @@ msgstr "アップデートあり"
 msgid "check for updates"
 msgstr "起動時にアップデートを確認"
 
+#, fuzzy
+msgid "merge:menu"
+msgstr "別の棋譜をこの対局に統合…"
+
+#, fuzzy
+msgid "merge:done"
+msgstr "{file} を統合しました：新しい局面 {positions} 個、既存の局面へのコメント {comments} 件。"
+
+#, fuzzy
+msgid "merge:failed"
+msgstr "棋譜を統合できませんでした：{error}"
+
+#, fuzzy
+msgid "merge:size"
+msgstr "盤の大きさが違います。"
+
+#, fuzzy
+msgid "merge:setup"
+msgstr "開始局面が違います（置き石や配置した石が異なります）。"
+
 # Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
 # `node scripts/i18n-missing.mjs --list jp` lists them. Remove the fuzzy line of each that reads well.
 
@@ -3239,6 +3259,22 @@ msgstr "盤面"
 #, fuzzy
 msgid "progress:color"
 msgstr "手番"
+
+#, fuzzy
+msgid "progress:export"
+msgstr "CSV に書き出す"
+
+#, fuzzy
+msgid "progress:export-hint"
+msgstr "表示中の {count} 局を表計算ソフト用の CSV ファイルとして保存"
+
+#, fuzzy
+msgid "progress:exported"
+msgstr "{count} 局を {file} に保存しました。"
+
+#, fuzzy
+msgid "progress:export-failed"
+msgstr "CSV ファイルを保存できませんでした：{error}"
 
 #, fuzzy
 msgid "progress:search"

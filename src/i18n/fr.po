@@ -1425,6 +1425,26 @@ msgstr "Mise à jour disponible"
 msgid "check for updates"
 msgstr "Rechercher des mises à jour au démarrage"
 
+#, fuzzy
+msgid "merge:menu"
+msgstr "Fusionner une autre partie dans celle-ci…"
+
+#, fuzzy
+msgid "merge:done"
+msgstr "{file} fusionné : {positions} nouvelles positions, {comments} commentaires ajoutés à des positions déjà présentes."
+
+#, fuzzy
+msgid "merge:failed"
+msgstr "Impossible de fusionner la partie : {error}"
+
+#, fuzzy
+msgid "merge:size"
+msgstr "elle est sur une autre taille de goban."
+
+#, fuzzy
+msgid "merge:setup"
+msgstr "elle part d'une autre position (autre handicap ou autres pierres posées)."
+
 # Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
 # `node scripts/i18n-missing.mjs --list fr` lists them. Remove the fuzzy line of each that reads well.
 
@@ -3245,6 +3265,22 @@ msgstr "Goban"
 #, fuzzy
 msgid "progress:color"
 msgstr "Couleur"
+
+#, fuzzy
+msgid "progress:export"
+msgstr "Exporter en CSV"
+
+#, fuzzy
+msgid "progress:export-hint"
+msgstr "Enregistrer les {count} parties affichées dans un fichier CSV, pour un tableur"
+
+#, fuzzy
+msgid "progress:exported"
+msgstr "{count} parties enregistrées dans {file}."
+
+#, fuzzy
+msgid "progress:export-failed"
+msgstr "Impossible d'enregistrer le fichier CSV : {error}"
 
 #, fuzzy
 msgid "progress:search"

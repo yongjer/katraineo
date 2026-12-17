@@ -1465,6 +1465,26 @@ msgstr "Actualización disponible"
 msgid "check for updates"
 msgstr "Buscar actualizaciones al iniciar"
 
+#, fuzzy
+msgid "merge:menu"
+msgstr "Fusionar otra partida con esta…"
+
+#, fuzzy
+msgid "merge:done"
+msgstr "Se fusionó {file}: {positions} posiciones nuevas y {comments} comentarios añadidos a posiciones que ya estaban."
+
+#, fuzzy
+msgid "merge:failed"
+msgstr "No se pudo fusionar la partida: {error}"
+
+#, fuzzy
+msgid "merge:size"
+msgstr "es de otro tamaño de tablero."
+
+#, fuzzy
+msgid "merge:setup"
+msgstr "empieza en otra posición (otro hándicap u otras piedras colocadas)."
+
 # Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
 # `node scripts/i18n-missing.mjs --list es` lists them. Remove the fuzzy line of each that reads well.
 
@@ -3285,6 +3305,22 @@ msgstr "Tablero"
 #, fuzzy
 msgid "progress:color"
 msgstr "Color"
+
+#, fuzzy
+msgid "progress:export"
+msgstr "Exportar CSV"
+
+#, fuzzy
+msgid "progress:export-hint"
+msgstr "Guardar las {count} partidas mostradas como archivo CSV, para una hoja de cálculo"
+
+#, fuzzy
+msgid "progress:exported"
+msgstr "Se guardaron {count} partidas en {file}."
+
+#, fuzzy
+msgid "progress:export-failed"
+msgstr "No se pudo guardar el archivo CSV: {error}"
 
 #, fuzzy
 msgid "progress:search"

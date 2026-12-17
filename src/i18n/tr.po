@@ -1487,6 +1487,26 @@ msgstr "Güncelleme var"
 msgid "check for updates"
 msgstr "Başlangıçta güncellemeleri denetle"
 
+#, fuzzy
+msgid "merge:menu"
+msgstr "Başka bir oyunu bununla birleştir…"
+
+#, fuzzy
+msgid "merge:done"
+msgstr "{file} birleştirildi: {positions} yeni konum, mevcut konumlara {comments} yorum eklendi."
+
+#, fuzzy
+msgid "merge:failed"
+msgstr "Oyun birleştirilemedi: {error}"
+
+#, fuzzy
+msgid "merge:size"
+msgstr "farklı bir tahta boyutunda."
+
+#, fuzzy
+msgid "merge:setup"
+msgstr "başka bir konumdan başlıyor (farklı handikap veya yerleştirilmiş taşlar)."
+
 # Added with Katraineo 2.3.0 as machine-assisted drafts, marked fuzzy until a native speaker has reviewed them:
 # `node scripts/i18n-missing.mjs --list tr` lists them. Remove the fuzzy line of each that reads well.
 
@@ -3307,6 +3327,22 @@ msgstr "Tahta"
 #, fuzzy
 msgid "progress:color"
 msgstr "Renk"
+
+#, fuzzy
+msgid "progress:export"
+msgstr "CSV olarak dışa aktar"
+
+#, fuzzy
+msgid "progress:export-hint"
+msgstr "Gösterilen {count} oyunu elektronik tablo için CSV dosyası olarak kaydet"
+
+#, fuzzy
+msgid "progress:exported"
+msgstr "{count} oyun {file} dosyasına kaydedildi."
+
+#, fuzzy
+msgid "progress:export-failed"
+msgstr "CSV dosyası kaydedilemedi: {error}"
 
 #, fuzzy
 msgid "progress:search"
