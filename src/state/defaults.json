@@ -53,7 +53,8 @@
         "rules": "japanese",
         "clear_cache": false,
         "setup_move": 100,
-        "setup_advantage": 20
+        "setup_advantage": 20,
+        "setup_random": false
     },
     "trainer": {
         "theme": "theme:normal",

@@ -429,7 +429,13 @@ export class Game {
    * the game in a collapsed branch. With a move number and target score, generates a game that reaches roughly
    * that score for Black by that move ("Set up Position").
    */
-  selfplay(untilMove: number | "end", targetBAdvantage: number | null = null) {
+  /** AI self-play to the end, or (Set up Position) to `untilMove` aiming at Black's lead `targetBAdvantage`, then
+   * `onFinished` with the position it got to. */
+  selfplay(
+    untilMove: number | "end",
+    targetBAdvantage: number | null = null,
+    onFinished: ((node: GameNode) => void) | null = null,
+  ) {
     const engine = this.engine;
     if (!engine) return;
     const cn = this.currentNode;
@@ -460,6 +466,7 @@ export class Game {
       if (setup) {
         if (node.depth >= (untilMove as number) || cands[0]?.move === "pass") {
           this.setCurrentNode(node);
+          onFinished?.(node);
           return;
         }
         const until = untilMove as number;
@@ -498,6 +505,7 @@ export class Game {
       }
       if (move.isPass) {
         if (this.currentNode === cn) this.setCurrentNode(node);
+        onFinished?.(node);
         return;
       }
       const next = new GameNode(node, undefined, move);

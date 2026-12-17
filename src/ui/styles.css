@@ -2584,6 +2584,15 @@ button.primary.small {
 }
 
 /* ---------------------------------------------------------------- mistake deck */
+/* the bar of a position whose score is to be guessed (src/ui/GuessBar.tsx), laid out as the quiz bar */
+.guess-form {
+  display: contents;
+}
+
+.guess-input {
+  width: 6em;
+}
+
 .quiz-bar {
   display: flex;
   flex-wrap: wrap;

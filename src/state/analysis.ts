@@ -3,12 +3,14 @@
 
 import { MODE_ANALYZE } from "../core/constants";
 import type { ExtraAnalysisMode, Game, NewGameSettings } from "../core/game";
+import type { GameNode } from "../core/gameNode";
 import { Move } from "../core/move";
 import { addTsumegoFrame } from "../core/tsumego";
 import { get, refresh, set } from "./appState";
 import { updateConfig } from "./configState";
 import { clearStatus } from "./engineState";
 import { guardUnsaved, markDirty, newGame } from "./files";
+import { randomTarget, scoreGuessOf, setScoreGuess } from "./scoreGuess";
 
 export function analyzeExtra(mode: ExtraAnalysisMode, kwargs: Parameters<Game["analyzeExtra"]>[1] = {}) {
   const game = get().game;
@@ -52,27 +54,42 @@ export function selfplayToEnd() {
   refresh();
 }
 
-/** New game, then AI self-play until `untilMove` aiming for `blackScore` ("Set up Position"). */
-export function setupPosition(settings: NewGameSettings, untilMove: number, blackScore: number) {
+/**
+ * New game, then AI self-play until `untilMove` aiming for `blackScore` ("Set up Position"). With `random`, the score
+ * aimed at is drawn between -blackScore and +blackScore, and the position's score is to be guessed
+ * (src/state/scoreGuess.ts).
+ */
+export function setupPosition(settings: NewGameSettings, untilMove: number, blackScore: number, random = false) {
   updateConfig((c) => {
     c.game.setup_move = untilMove;
     c.game.setup_advantage = blackScore;
+    c.game.setup_random = random;
   });
   newGame(settings);
   const game = get().game!;
+  const target = random ? randomTarget(blackScore) : blackScore;
+  if (random)
+    setScoreGuess(game, { settings, untilMove, range: blackScore, position: null, guess: null, answer: null });
+  const finished = (node: GameNode) => {
+    const guess = scoreGuessOf(game);
+    if (guess && !guess.position) {
+      guess.position = node;
+      refresh();
+    }
+  };
   const start = () => {
     if (get().game !== game || !game.active) return;
     if (!game.root.analysisExists) {
       setTimeout(start, 100); // self-play steers from the root score
       return;
     }
-    game.selfplay(untilMove, blackScore);
+    game.selfplay(untilMove, target, finished);
   };
   start();
 }
 
-export function requestSetupPosition(settings: NewGameSettings, untilMove: number, blackScore: number) {
-  guardUnsaved(() => setupPosition(settings, untilMove, blackScore));
+export function requestSetupPosition(settings: NewGameSettings, untilMove: number, blackScore: number, random = false) {
+  guardUnsaved(() => setupPosition(settings, untilMove, blackScore, random));
 }
 
 export function tsumegoFrame(ko: boolean, margin: number) {

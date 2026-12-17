@@ -10,6 +10,7 @@ import { getEngine } from "./engineState";
 import { markDirty } from "./files";
 import { updateQuiz } from "./deck";
 import { updateHumanComparison } from "./human";
+import { guessHidesAnalysis } from "./scoreGuess";
 
 const mistakeSoundPlayed = new WeakSet<GameNode>();
 
@@ -54,7 +55,9 @@ function updateState() {
     players[cn.nextPlayer].type === PLAYER_AI &&
     !cn.children.length &&
     !game.endResult &&
-    !(teaching && cn.autoUndo === null)
+    !(teaching && cn.autoUndo === null) &&
+    // a position whose score is to be guessed stays as it was made until the guess
+    !guessHidesAnalysis(game)
   ) {
     void aiMove(cn);
   }

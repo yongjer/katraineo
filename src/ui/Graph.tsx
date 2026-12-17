@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { t } from "../core/i18n";
-import { aiLocked, goTo, updateConfig, useStore } from "../state/store";
+import { analysisHiddenBy, goTo, hiddenMessage, updateConfig, useStore } from "../state/store";
 import { pointLossRange, pointLossSeries } from "./graphData";
 import { evalColor } from "./theme";
 
@@ -16,7 +16,7 @@ export function Graph() {
   const tick = useStore((s) => s.tick);
   const show = useStore((s) => s.config.ui.graph);
   const trainer = useStore((s) => s.config.trainer);
-  const locked = useStore(aiLocked);
+  const hiddenBy = useStore(analysisHiddenBy);
   const ref = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
 
@@ -52,10 +52,10 @@ export function Graph() {
   }, [game, tick]);
 
   if (!game || !data) return null;
-  if (locked)
+  if (hiddenBy)
     return (
       <div className="graph panel locked">
-        <span className="muted">{t("lock:hidden")}</span>
+        <span className="muted">{t(hiddenMessage(hiddenBy))}</span>
       </div>
     );
   const { nodes, losses, scorePath, winratePath, scoreRange, lossRange, current, x } = data;

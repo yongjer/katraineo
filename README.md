@@ -322,6 +322,13 @@ middle line and White's above it; point at a bar to see its move and loss, click
 You can customize thresholds, colours (including a colourblind-friendly palette), and SGF feedback output under
 *General & Engine Settings* (<kbd>F8</kbd>).
 
+### Guess the score
+
+*New Game* → *Set up Position* makes a position by AI self-play, aimed at a score for Black. With *Random score, to
+guess it*, the score aimed at is drawn at random (up to the lead you set, for either side), KataGo's view stays hidden,
+and a bar above the board asks how many points Black leads by. *Check* shows KataGo's score and how far off you were,
+with your average for the session; *Another position* makes the next one.
+
 ### AI opponents
 
 Calibrated opponents sit at the top of *AI Settings* (<kbd>F7</kbd>) with an estimated rank readout:

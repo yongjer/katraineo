@@ -1341,6 +1341,39 @@ msgstr "Target score for Black:"
 msgid "setup position move number"
 msgstr "Generate game until move:"
 
+msgid "setup:random"
+msgstr "Random score, to guess it"
+
+msgid "setup:random-hint"
+msgstr "KataGo's view stays hidden until you say how many points Black leads by."
+
+msgid "setup:random-range"
+msgstr "Largest lead, either side:"
+
+msgid "guess:title"
+msgstr "Guess the score"
+
+msgid "guess:making"
+msgstr "Making a position to guess: move {move} of {until}…"
+
+msgid "guess:ask"
+msgstr "Black's lead in points (negative: White's)"
+
+msgid "guess:check"
+msgstr "Check"
+
+msgid "guess:result"
+msgstr "KataGo: {answer}. Your guess: {guess}, {off} points off."
+
+msgid "guess:session"
+msgstr "Guessed this session: {count}, {average} points off on average."
+
+msgid "guess:another"
+msgstr "Another position"
+
+msgid "guess:hidden"
+msgstr "Hidden until you guess the score"
+
 #. distance of wall to existing stones
 msgid "tsumego:walldistance"
 msgstr "Distance of wall"
